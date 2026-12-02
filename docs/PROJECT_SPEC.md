@@ -1,5 +1,17 @@
 # Fanta Claus — specifiche funzionali
 
+## Destinazione operativa — 30 novembre 2026
+
+L'utente richiede l'uso del progetto Supabase online esistente anche per le prove e conferma il deployment futuro su Vercel, dominio `https://fanta-claus.vercel.app`. Dopo inventario e prove isolate ha autorizzato esplicitamente il bootstrap 2026 e il ritiro degli accessi applicativi alle sette tabelle 2025, conservandone tutte le righe nel database. Non è richiesta ora l'importazione dello storico nella nuova versione; non è stato prodotto o certificato un backup ripristinabile.
+
+Modello 2026 installato online: una partita ufficiale **inattiva**, iscrizioni chiuse, gestione di più simulazioni disponibile, nessuna simulazione creata. L'utente ha salvato esposizione del solo schema `fc_api`, template e callback Auth; diagnostica cloud e home/API Next contro il cloud verificate. Primo invio Magic Link accettato, un account Auth creato: conferma email/profilo e ruolo admin ancora da completare. Restano consegna email reale/SMTP pubblico, prove A/B/admin e configurazione Vercel. Il runtime Docker rimane un'alternativa esplicita. Regole di gioco e B07–B09 restano da implementare; collegamento e migrazione non equivalgono al completamento del gioco o a un collaudo isolato dalla produzione. Dettagli nel [runbook](IDENTITY_EDITION_RUNBOOK.md#supabase-online-e-vercel--30-novembre-2026); le sezioni datate sotto sono snapshot precedenti.
+
+## Allineamento B06 — 20 novembre 2026
+
+Requisiti R26-01–R26-09 e decisioni aperte invariati. Implementati runtime Supabase locale reale e gestione amministrativa di più simulazioni persistenti: nome, partecipanti fittizi senza Auth, configurazione iscrizioni, tempo reale/congelato, stato derivato e cancellazione selettiva con conferma. Le sole fasi disponibili sono preparazione e iscrizioni aperte/chiuse; sorteggio, TeamBuilder, regali, voti e classifica richiedono B07–B09. Nessun algoritmo di gioco duplicato o regola 2025 trasferita.
+
+Una fixture privilegiata, esplicitamente locale e a scadenza, consente di provare account, profili e iscrizioni con l'ufficiale inattiva. Non viene installata dalle migrazioni né abilitata dall'avvio ordinario. Autenticazione Magic Link e ruoli rimangono quelli reali. Stato delle verifiche, limiti sullo storico e istruzioni in [audit](AUDIT_REPORT.md) e [runbook](IDENTITY_EDITION_RUNBOOK.md); le sezioni precedenti B03–B05 sotto sono snapshot storici.
+
 ## Allineamento tecnico B03+B04+B05 — 20 novembre 2026
 
 Requisiti R26-01–R26-09 e decisioni D01–D11 **invariati**. Le indicazioni «non implementato» degli snapshot sottostanti sono storiche; per lo stato attuale valgono questa sezione, l'[architettura](ARCHITECTURE.md) e il [runbook](IDENTITY_EDITION_RUNBOOK.md).

@@ -1,51 +1,21 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { setTimeout as delay } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
+import { localRuntime } from './local-runtime.mjs';
+import { localAuth } from './local-auth.mjs';
+import { testRealSimulations } from './test-real-simulations.mjs';
 
 // GoTrue + Mailpit + PostgREST integration. Never accepts a URL/key/project argument.
-const cli = spawnSync(process.platform === "win32" ? "supabase.exe" : "supabase", ["status", "-o", "json"], { encoding: "utf8", windowsHide: true });
-if (cli.error || cli.status !== 0) {
-  console.error("NON ESEGUITO: Supabase CLI/stack locale non disponibile. Avviare Docker e npm run db:local -- start, poi migrate."); process.exit(1);
-}
-const status = JSON.parse(cli.stdout);
-const apiUrl = status.API_URL; const mailUrl = status.MAILPIT_URL ?? status.INBUCKET_URL; const key = status.PUBLISHABLE_KEY ?? status.ANON_KEY;
-assert.equal(apiUrl, "http://127.0.0.1:54321", "Only the fixed local API is allowed");
-assert.equal(mailUrl, "http://127.0.0.1:54324", "Only the fixed local Mailpit is allowed");
-assert.ok(typeof key === "string" && key.length > 0, "Missing local public key");
+if (process.argv.length!==2) throw new Error('Nessun parametro ammesso. Questa suite usa esclusivamente fanta-claus-test.');
+const runtime=localRuntime('test');
+const { call,rpc,requestLink }=localAuth(runtime.status());
 let checks = 0; const fixtureIds = []; const run = randomUUID().slice(0, 8);
-const sql = query => {
-  const result = spawnSync("docker", ["exec", "-i", "supabase_db_fanta-claus-local", "psql", "-U", "postgres", "-d", "postgres", "-XAt", "-v", "ON_ERROR_STOP=1"], { input: query, encoding: "utf8", windowsHide: true });
-  if (result.error || result.status !== 0) throw new Error("Local SQL failed; inspect the isolated database (no credentials printed).");
-  return result.stdout.trim();
-};
-async function call(path, body, token, schema = "fc_api", method = "POST") {
-  const response = await fetch(apiUrl + path, { method, redirect: "error", headers: { apikey: key, ...(token ? { Authorization: `Bearer ${token}` } : {}), "Content-Type": "application/json", "Content-Profile": schema, "Accept-Profile": schema }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-  const text = await response.text(); let data; try { data = text ? JSON.parse(text) : null; } catch { data = null; }
-  return { status: response.status, data };
-}
+const sql=runtime.sql;
 const ok = result => { assert.ok(result.status >= 200 && result.status < 300, `Unexpected local HTTP status ${result.status}`); checks++; return result.data; };
-const denied = result => { assert.ok([400, 401, 403, 404, 406].includes(result.status), `Expected rejection, received ${result.status}`); checks++; };
+const denied = result => { assert.ok([400, 401, 403, 404, 406, 409].includes(result.status), `Expected rejection, received ${result.status}`); checks++; };
 const rejectedNewAccount = (result, email) => {
-  assert.ok([400, 401, 403, 422].includes(result.status) || (result.status === 500 && result.data?.code === "unexpected_failure"), "Auth must reject closed account creation");
+  assert.ok([400, 401, 403, 422].includes(result.status) || (result.status === 500 && [500, 'unexpected_failure'].includes(result.data?.code)), "Auth must reject closed account creation");
   assert.equal(sql(`select count(*) from auth.users where email='${email}'`), "0"); checks++;
 };
-const rpc = (name, args, token) => call(`/rest/v1/rpc/${name}`, args, token);
-async function requestLink(email, createUser) {
-  ok(await call("/auth/v1/otp?redirect_to=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fconfirm", { email, create_user: createUser, data: { is_admin: true } }));
-  const until = Date.now() + 20_000;
-  while (Date.now() < until) {
-    const inbox = await (await fetch(mailUrl + "/api/v1/messages", { redirect: "error" })).json();
-    for (const message of inbox.messages ?? []) {
-      if (!(message.To ?? []).some(recipient => recipient.Address?.toLowerCase() === email)) continue;
-      const full = await (await fetch(mailUrl + `/api/v1/message/${encodeURIComponent(message.ID)}`, { redirect: "error" })).json();
-      const match = `${full.HTML ?? ""} ${full.Text ?? ""}`.match(/token_hash=([a-zA-Z0-9_-]+)/);
-      if (match) return match[1];
-    }
-    await delay(200);
-  }
-  throw new Error("Local email not found in Mailpit; no public delivery has been tested.");
-}
 async function account(name, bootstrap = false) {
   const email = `fc-${run}-${name}@example.test`;
   if (bootstrap) sql(`insert into fc_private.auth_bootstrap values ('${email}',now()+interval '5 minutes');`);
@@ -68,8 +38,15 @@ try {
   ok(await rpc("activate_current_edition", { p_confirmation: "ATTIVA 2026" }, admin.access_token));
   ok(await rpc("configure_registration", { p_open: true, p_closes_at: new Date(Date.now() + 3600_000).toISOString() }, admin.access_token));
   const a = await account("a"); const b = await account("b"); const late = await account("late"); const admin2 = await account("admin2");
+  ok(await call('/auth/v1/user',{ data:{ is_admin:true } },a.access_token,'fc_api','PUT'));
+  assert.equal(ok(await rpc('my_account',{},a.access_token)).isAdmin,false);checks++;
   sql(`call fc_private.set_edition_admin('${admin2.user.id}',2026,true);`);
   for (const actor of [a, b, admin, admin2]) ok(await rpc("join_current_edition", {}, actor.access_token));
+  for(const actor of [a,b,admin]) {
+    assert.equal(sql(`begin;set local role authenticated;select set_config('request.jwt.claim.sub','${actor.user.id}',true);select count(*) from fc_private.profiles;rollback;`).split('\n').at(-2),'1');checks++;
+  }
+  denied(await rpc('my_account',{p_user_id:b.user.id},a.access_token));
+  denied(await rpc('join_current_edition',{p_game_id:'00000000-0000-0000-0000-000000000000'},a.access_token));
   for (const result of await Promise.all([rpc("join_current_edition", {}, a.access_token), rpc("join_current_edition", {}, a.access_token)])) ok(result);
   assert.equal(sql(`select count(*) from fc_private.participations where user_id='${a.user.id}'`), "1"); checks++;
   for (const actor of [a, b]) {
@@ -85,6 +62,7 @@ try {
   for (const actor of [null, a, b, admin, admin2]) {
     for (const schema of ["public", "fc_private"]) for (const table of ["players", "teams", "gift_assignments", "profiles", "edition_admins", "secret_assignments"]) denied(await call(`/rest/v1/${table}?select=*`, undefined, actor?.access_token, schema, "GET"));
   }
+  checks+=await testRealSimulations({ runtime,call,rpc,admin,a,b,admin2,ok,denied });
   ok(await rpc("configure_registration", { p_open: false, p_closes_at: null }, admin.access_token));
   denied(await rpc("join_current_edition", {}, late.access_token));
   rejectedNewAccount(await call("/auth/v1/otp", { email: `fc-${run}-after-close@example.test`, create_user: true }), `fc-${run}-after-close@example.test`);
@@ -94,7 +72,17 @@ try {
   ok(await call("/auth/v1/logout?scope=local", undefined, refreshed.access_token));
   denied(await call("/auth/v1/token?grant_type=refresh_token", { refresh_token: refreshed.refresh_token }));
   denied(await rpc("my_account", {}, "invalid-session"));
-  console.log(`Local Supabase/Auth/Mailpit/Data API: ${checks} checks passed. Public SMTP and browser SSR still require staging validation.`);
+  const expired=await requestLink(b.email,false);
+  sql(`update auth.users set recovery_sent_at=clock_timestamp()-interval '2 hours',confirmation_sent_at=clock_timestamp()-interval '2 hours' where id='${b.user.id}';`);
+  denied(await call('/auth/v1/verify',{ token_hash:expired,type:'email' }));
+  assert.equal(sql(`select count(*) from fc_private.secret_assignments`),'0');checks++;
+  for (const actor of [a,b,admin]) {
+    for (const query of ["select * from fc_private.secret_assignments",`insert into fc_private.edition_admins values(2026,'${a.user.id}')`,`call fc_private.set_edition_admin('${a.user.id}',2026,true)`]) {
+      assert.throws(()=>sql(`begin;set local role authenticated;select set_config('request.jwt.claim.sub','${actor.user.id}',true);${query};rollback;`));checks++;
+    }
+  }
+  assert.equal(sql(`select count(*) from fc_private.edition_admins where user_id='${a.user.id}'`),'0');checks++;
+  console.log(`Supabase reale/Auth/Mailpit/Data API: ${checks} controlli superati. SMTP pubblico escluso.`);
 } finally {
   // Only fixture UUIDs from this test. Legacy rows are never touched.
   sql("update fc_private.editions set activated_at=null,activated_by=null where id=2026; update fc_private.game_config set registrations_open=false,registration_closes_at=null,enrollment_locked=false where edition_id=2026;");

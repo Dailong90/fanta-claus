@@ -8,7 +8,7 @@ export const AVATARS = [
 export type AvatarId = typeof AVATARS[number]["id"];
 export type Profile = { firstName: string; lastName: string; avatarId: AvatarId };
 export type Account = { userId: string; email: string; profile: Profile | null; isAdmin: boolean; participating: boolean };
-export type EditionStatus = { editionId: typeof CURRENT_EDITION; active: boolean; registrationsOpen: boolean };
+export type EditionStatus = { editionId: typeof CURRENT_EDITION; active: boolean; registrationsOpen: boolean; localRehearsal?: boolean };
 export type AdminEdition = EditionStatus & { closesAt: string | null; locked: boolean };
 export function isAvatar(value: unknown): value is AvatarId { return AVATARS.some(avatar => avatar.id === value); }
 function object(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
@@ -22,7 +22,8 @@ export function parseAccount(value: unknown): Account {
 }
 export function parseEdition(value: unknown): EditionStatus {
   if (!object(value) || value.editionId !== CURRENT_EDITION || typeof value.active !== "boolean" || typeof value.registrationsOpen !== "boolean") throw new Error("Edizione non valida.");
-  return { editionId: CURRENT_EDITION, active: value.active, registrationsOpen: value.registrationsOpen };
+  if (value.localRehearsal !== undefined && typeof value.localRehearsal !== 'boolean') throw new Error('Ambiente non valido.');
+  return { editionId: CURRENT_EDITION, active: value.active, registrationsOpen: value.registrationsOpen, ...(value.localRehearsal === true ? { localRehearsal: true } : {}) };
 }
 export function parseAdminEdition(value: unknown): AdminEdition {
   const edition = parseEdition(value);

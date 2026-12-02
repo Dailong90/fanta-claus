@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { authConfig, authCookieOptions } from "@/lib/supabase/config";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (request.nextUrl.pathname.startsWith("/api/") && !/^\/api\/(auth\/|profile|edition|enrollment|session|logout|admin\/(edition|participants))/.test(request.nextUrl.pathname)) return response;
+  if (request.nextUrl.pathname.startsWith("/api/") && !/^\/api\/(auth\/|profile|edition|enrollment|session|logout|admin\/(edition|participants|simulations))/.test(request.nextUrl.pathname)) return response;
   const { url, key } = authConfig();
   const supabase = createServerClient(url, key, {
     cookieOptions: authCookieOptions(),

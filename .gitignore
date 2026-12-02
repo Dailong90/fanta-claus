@@ -14,9 +14,13 @@
 /coverage
 /.npm-cache/
 /test-results/
+/.local/
+/playwright-report/
 
 # next.js
 /.next/
+/.next-local/
+/.next-e2e/
 /out/
 
 # production

@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { Alert, Button, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { AVATARS, parseAccount, type Account, type EditionStatus } from "@/lib/identity-contracts";
 import { logout, notifyAuthChanged, requestJson } from "@/lib/clientApi";
+import { useHydrated } from '@/lib/useHydrated';
 export default function ProfileEditor({ initialAccount, edition }: { initialAccount: Account; edition: EditionStatus }) {
   const [account, setAccount] = useState(initialAccount); const [firstName, setFirstName] = useState(""); const [lastName, setLastName] = useState("");
   const [avatarId, setAvatarId] = useState(account.profile?.avatarId ?? "santa");
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [saved, setSaved] = useState(""); const router = useRouter();
+  const [saving, setBusy] = useState(false); const [error, setError] = useState(""); const [saved, setSaved] = useState(""); const router = useRouter();
+  const hydrated = useHydrated(); const busy = saving || !hydrated;
   async function save(event: React.FormEvent) {
     event.preventDefault(); if (busy) return; setBusy(true); setError(""); setSaved("");
     try {
@@ -26,6 +28,7 @@ export default function ProfileEditor({ initialAccount, edition }: { initialAcco
     catch { setError("Logout non riuscito. Riprova."); setBusy(false); }
   }
   return <Stack spacing={3}>
+    {edition.localRehearsal && <Alert severity="info">Collaudo locale: profilo e iscrizioni di prova. La partita ufficiale resta inattiva.</Alert>}
     <Typography>Email verificata: {account.email}</Typography>
     <Stack component="form" spacing={2} onSubmit={save}>
       {account.profile ? <><Typography>{account.profile.firstName} {account.profile.lastName}</Typography><Typography variant="body2">Per correggere nome e cognome contatta un amministratore.</Typography></> : <><Typography>Completa il profilo. Dopo il primo salvataggio potrai modificare soltanto l’avatar.</Typography>

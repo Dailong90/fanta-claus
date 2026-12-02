@@ -31,7 +31,8 @@ it("refreshes at lock and ignores an older summary after a late save acknowledge
     return Promise.reject(new Error("Unexpected fixture request"));
   }));
   render(<ProfiloClientShell playerId="owner" initialName="Owner" initialIsAdmin={false} />);
-  await screen.findByText("Builder fixture"); expect(fixture.acknowledge).toBeTypeOf("function");
+  await screen.findByText("Builder fixture");
+  await waitFor(() => expect(fixture.acknowledge).toBeTypeOf("function"));
   await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
   await waitFor(() => expect(reads).toBe(1)); expect(screen.queryByText("Builder fixture")).toBeNull();
   await act(async () => fixture.acknowledge?.());

@@ -11,11 +11,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test",
+    "check:supabase": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-supabase.mjs",
     "build:isolated": "node scripts/build-isolated.mjs",
     "test:smoke": "node scripts/smoke-isolated.mjs",
     "test:db": "node tests/db-integration.mjs",
     "test:supabase": "node scripts/test-supabase-local.mjs",
-    "db:local": "node scripts/supabase-local.mjs"
+    "db:local": "node scripts/supabase-local.mjs",
+    "dev:local": "node scripts/dev-local.mjs",
+    "local:prepare": "node scripts/prepare-local.mjs",
+    "test:local": "node scripts/test-local.mjs",
+    "test:e2e": "node scripts/e2e-local.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -32,6 +37,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.17",
+    "@playwright/test": "1.65.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/node": "24.19.2",
@@ -40,6 +46,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "29.1.1",
+    "supabase": "3.2.0",
     "typescript": "^5",
     "vitest": "5.1.1"
   },

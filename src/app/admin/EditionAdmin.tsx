@@ -17,7 +17,8 @@ export default function EditionAdmin({ initialEdition, initialParticipants }: { 
   }
   return <Stack spacing={3}>
     <Alert severity={edition.active ? "success" : "info"}>{edition.active ? "Edizione 2026 attivata." : "Edizione 2026 inattiva. Attivare soltanto dopo il collaudo."}</Alert>
-    {!edition.active && <Stack component="form" spacing={2} onSubmit={event => { event.preventDefault(); void mutate("POST", { confirmation }); }}>
+    {edition.localRehearsal && <Alert severity="warning">Collaudo locale: account e iscrizioni di prova abilitati. L’ufficiale resta inattiva.</Alert>}
+    {!edition.active && !edition.localRehearsal && <Stack component="form" spacing={2} onSubmit={event => { event.preventDefault(); void mutate("POST", { confirmation }); }}>
       <TextField label="Scrivi ATTIVA 2026 per confermare" value={confirmation} onChange={event => setConfirmation(event.target.value)} disabled={busy} />
       <Button type="submit" disabled={busy || confirmation !== "ATTIVA 2026"}>Attiva manualmente l’edizione 2026</Button>
     </Stack>}
@@ -25,8 +26,8 @@ export default function EditionAdmin({ initialEdition, initialParticipants }: { 
     <Typography>Chiusura configurata (UTC): {edition.closesAt ? new Date(edition.closesAt).toISOString() : "nessuna"}.</Typography>
     {edition.locked && <Alert severity="info">Nuove iscrizioni bloccate definitivamente per questa partita.</Alert>}
     <Stack component="form" spacing={2} onSubmit={event => { event.preventDefault(); if (deadline && Number.isFinite(Date.parse(deadline))) void mutate("PATCH", { open: true, closesAt: new Date(deadline).toISOString() }); }}>
-      <TextField required type="datetime-local" label="Nuova chiusura iscrizioni (ora del dispositivo)" value={deadline} onChange={event => setDeadline(event.target.value)} disabled={busy || !edition.active} slotProps={{ inputLabel: { shrink: true } }} />
-      <Button type="submit" disabled={busy || !edition.active || !deadline || edition.locked}>Apri / aggiorna le iscrizioni</Button>
+      <TextField required type="datetime-local" label="Nuova chiusura iscrizioni (ora del dispositivo)" value={deadline} onChange={event => setDeadline(event.target.value)} disabled={busy || (!edition.active && !edition.localRehearsal)} slotProps={{ inputLabel: { shrink: true } }} />
+      <Button type="submit" disabled={busy || (!edition.active && !edition.localRehearsal) || !deadline || edition.locked}>Apri / aggiorna le iscrizioni</Button>
       <Button onClick={() => void mutate("PATCH", { open: false, closesAt: null })} disabled={busy}>Chiudi le iscrizioni</Button>
     </Stack>
     {message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}

@@ -8,7 +8,7 @@ Integrati i **50 PNG originali** di `public/assets/avatars/`, numerazione contin
 - Nel profilo, immagine corrente e **Cambia avatar** aprono il selettore con scelta attuale selezionata. Occupati disabilitati, conferma atomica, avatar precedente liberato soltanto a salvataggio riuscito. Nome e cognome restano modificabili soltanto dagli amministratori nei percorsi esistenti.
 - Unicità nel database, sessione verificata e RPC personali; nessun ID utente accettato per le modifiche. I profili esistenti con avatar emoji mantengono il valore salvato e riservano il PNG corrispondente.
 
-L'utente ha successivamente richiesto il push per la prova online e autorizzato esplicitamente la migrazione Supabase: applicata come `20261203114528_exclusive_avatars`, con conservazione verificata delle 24 tabelle preesistenti. Nessuna apertura delle iscrizioni o attivazione ufficiale. Verifiche e limiti nell'audit; pubblicazione della nuova interfaccia da registrare dopo il push.
+L'utente ha successivamente richiesto il push per la prova online e autorizzato esplicitamente la migrazione Supabase: applicata come `20261203114528_exclusive_avatars`, con conservazione verificata delle 24 tabelle preesistenti. Interfaccia pubblicata su **https://fanta-claus.vercel.app** dal commit `879e541`, inviato al branch `codex/b01-b02`. Nessuna apertura delle iscrizioni o attivazione ufficiale. Verifiche e limiti nell'audit; prova con il proprio account ancora affidata all'utente.
 
 ## Partecipazione reale alle simulazioni — 3 dicembre 2026
 

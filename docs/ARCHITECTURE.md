@@ -12,6 +12,8 @@ Migrazione sorgente `20261203105558_exclusive_avatars.sql`, applicata online con
 
 La UI riusa MUI e i token esistenti: radio native, tre colonne su mobile/cinque su schermi più ampi, occupato/selezionato anche tramite testo, dialogo con griglia scorrevole e azioni visibili. Caricamento, retry e conflitti non modificano il profilo confermato; dopo conflitto la disponibilità viene ricaricata, senza sostituire la scelta manuale. Nessuna dipendenza o variazione al lockfile. Test SQL ripetibili con `npm run test:db` e `npm run test:avatars:postgres` (quest'ultimo crea soltanto un PostgreSQL temporaneo senza rete, porte o volumi).
 
+Rilascio Production **`dpl_2XFfLmDUHL6PtxK7NQ76aCRhWLko`**, READY e assegnato a **https://fanta-claus.vercel.app**. Sorgente GitHub dal commit `879e541183540606c74d7d3bf264fe0f9a16e57b`, branch `codex/b01-b02`, con sorgenti/asset identici al build verificato. Il push comprende anche il codice B07 già pubblicato e non ancora committato; confronto con lo snapshot del rilascio precedente eseguito. Nessun merge o aggiornamento di `main`. I successivi aggiornamenti documentali non cambiano l'artefatto applicativo.
+
 ## Account reale nelle simulazioni — 3 dicembre 2026
 
 Migrazione sorgente `20261203093246_simulation_accounts.sql`, registrata online come `20261203094205_simulation_accounts`. Nuova tabella privata `simulation_accounts`: al massimo un account reale per simulazione, FK al profilo e alla simulazione, identificativo partecipante autonomo, RLS forzata e nessun grant diretto ai client. La cancellazione della simulazione rimuove la membership; il profilo/Auth dell'account resta intatto. `game_roster` integra questa identità mantenendo immutato il ramo dell'ufficiale e il motore Secret Santa B07.

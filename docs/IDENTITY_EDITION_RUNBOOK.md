@@ -1,6 +1,91 @@
-# B03–B06 — avvio locale, collaudo e migrazione controllata
+# B03–B07 — avvio locale, collaudo e migrazione controllata
 
-**Aggiornamento del 2 dicembre:** richiesta pubblicazione delle modifiche su Vercel per proseguire le prove online. Preflight applicativo superato; commit/push e controllo env/deployment in preparazione. Mantenere Site URL `https://fanta-claus.vercel.app` e callback esatte HTTPS: la precedente proposta di passare temporaneamente Site URL al locale è superata. Prima dell'aggiornamento di main verificare su Vercel Production le tre variabili della tabella sotto. Dopo la release verificare home 2026, `/api/edition`, login e callback, poi richiedere un nuovo Magic Link. Non riutilizzare i link precedenti e non attivare l'ufficiale. Gli snapshot datati sotto conservano la storia delle prove locali/cloud.
+## Avatar esclusivi — 3 dicembre 2026
+
+Migrazione online autorizzata `20261203114528_exclusive_avatars`, sorgente `20261203105558_exclusive_avatars.sql`. Non rieseguire la catena consolidata con `db push`. Catalogo privato e chiave generata UNIQUE: i quattro ID precedenti restano salvati e riservano il PNG equivalente. Un profilo esistente, dati delle 24 tabelle preesistenti conservati; nessuna iscrizione aperta. Bundle con guardie in `.local/avatar-work/cloud.sql`.
+
+Dopo la pubblicazione: accedere al proprio Profilo → **Cambia avatar**, verificare selezione corrente e occupati → scegliere un disponibile → **Salva avatar**. Immagine aggiornata dopo successo, invariata dopo refresh/logout/nuovo accesso; nome e cognome senza campi modificabili. Nei nuovi account, **Automatico** è la scelta iniziale; prima libera assegnata soltanto al salvataggio. Le iscrizioni restano distinte dal profilo e non vanno aperte implicitamente per questa prova. Il catalogo è riservato ai profili reali, i fittizi non lo occupano.
+
+Verifiche ripetibili: `npm test -- --maxWorkers=2`, `npm run test:db`; `npm run test:avatars:postgres` usa un nuovo container PostgreSQL 16 senza rete/porte/volumi da immagine locale già presente, lo verifica tramite etichetta e lo elimina al termine. Non resetta il collaudo personale né usa il cloud. Browser isolato con fixture: screenshot e runner in `.local/avatar-work/`; non sostituisce le sessioni reali HTTPS A/B.
+
+Recupero: prima del commit una qualsiasi violazione delle guardie annulla tutta la transazione. Una migrazione con duplicati fallisce senza riassegnare profili. Dopo nuove assegnazioni numeriche conservare schema/catalogo e correggere l'app in avanti: la vecchia versione accetta soltanto quattro ID e non è un rollback compatibile. Non eliminare profili, non usare il rollback totale identity sul cloud; eventuale ripristino dati richiede procedura e autorizzazione dedicate. Il dump/restore provato riguarda fixture isolate, non certifica un backup di produzione.
+
+## Prova dal proprio account, online — 3 dicembre 2026
+
+Nuova prova già preparata: **[Prova Secret Santa — io + 29](https://fanta-claus.vercel.app/admin/simulazioni/0b4fdf1b-4136-4679-84be-e37cb52bb265)**. Contiene l'account admin reale esistente e 29 fittizi. Iscrizioni impostate aperte con scadenza a un'ora dalla preparazione; nessun sorteggio o sblocco eseguito dall'agente su questa partita.
+
+1. Nella nuova prova, togliere **Iscrizioni aperte** e premere **Salva configurazione**.
+2. **Avvia sorteggio → Conferma**: attesi 30 assegnazioni, 30 destinatari distinti, 0 autoassegnazioni.
+3. **Sblocca risultati → Conferma**.
+4. **Vai al mio profilo**: nella scheda della simulazione, premere **Scopri il destinatario**. Ricaricamento e nuovo accesso devono conservare il destinatario già rivelato.
+5. **Gestisci simulazione** riapre la stessa prova. Il menu admin **Simulazioni** riapre sempre l'elenco persistito, indipendentemente dalla pagina di provenienza.
+
+Per ulteriori prove: menu **Simulazioni**, nome e **Partecipo anch’io** selezionato → **Crea simulazione**; aprire le iscrizioni con scadenza futura e generare i **29 partecipanti fittizi**. Togliendo la spunta alla creazione rimane la prova ordinaria con 30 fittizi. La prova precedente `9d108d22-52f6-472b-a074-4657ab7e0dd6` è conservata con i suoi 30 sorteggi; non viene riaperta né modificata. Il proprio profilo nell'ufficiale resta separato dalle schede delle simulazioni.
+
+Migrazione cloud `20261203094205_simulation_accounts`; sorgente versionata `20261203093246_simulation_accounts.sql`. Snapshot e manifest del nuovo rilascio in `.local/simulation-accounts-release/`. Non ripristinare il vecchio `game_roster` o cancellare `simulation_accounts` dopo un sorteggio con account reali: la membership è necessaria a interpretare i destinatari persistiti. Un recupero richiede conservazione di schema/dati e correzione coordinata dell'app; nessun rollback totale locale sul cloud.
+
+## Percorso operativo corrente: online — 3 dicembre 2026
+
+**Aprire https://fanta-claus.vercel.app.** L'utente ha confermato Supabase online per tutte le prove e autorizzato migrazioni/pubblicazione. Le istruzioni Docker e le precedenti consegne locali sotto restano riferimenti storici; non sono l'ambiente da usare per il collaudo richiesto.
+
+- Accesso con la propria email reale già verificata. Sul cloud esistono un account, un profilo e un admin dell'edizione, preservati. Non usare `admin@example.test` o Mailpit: appartengono esclusivamente alle fixture locali.
+- Dopo l'accesso, aprire **Amministrazione 2026 → Simulazioni**. Il percorso di prova B07 descritto sotto (crea simulazione, genera 30 fittizi, chiudi iscrizioni, sorteggia, sblocca e apri il profilo fittizio) ora usa il database online. Non attivare l'edizione ufficiale per provare le simulazioni.
+- Deployment Production `dpl_A4UUk24XPvTUcVZoM2C31A4sBZyq`, dominio assegnato e verificato; env server dello stesso progetto Supabase e callback origin HTTPS esatto. Le due migrazioni B07 sono applicate come unico bundle cloud `20261203090346_secret_santa_and_scheduler_b07`. Il bootstrap remoto precedente rimane `20261130164413`: non rieseguire in blocco i file locali con CLI.
+- Superati 38 controlli HTTP/browser sul sito pubblico, inclusi campi attivi, reload, desktop/mobile/tastiera, errore/retry intercettati e protezioni anonime. Nessuna email reale inviata nella verifica: la consegna alla casella e il completamento della sessione HTTPS sono da provare dall'utente. Nessun token o sessione reale acquisito dall'agente.
+- Snapshot dei 145 sorgenti pubblicati, manifest con hash e SQL applicato in `.local/online-release/`. Pubblicazione diretta tramite plugin Vercel dal working tree: Git non è stato committato o pushato. Per un recupero applicativo, il deployment precedente è `dpl_6UCYwuaJBjbneRvkcgMjRsizxdrR`; conservare le nuove tabelle e i dati e non usare il rollback totale `identity-local.sql` sul cloud. Eventuali interventi DB correttivi richiedono inventario aggiornato; non eliminare le assegnazioni dopo il collaudo.
+
+La transazione di rilascio ha verificato l'invarianza di tutte le 18 tabelle preesistenti, compreso lo storico 2025; non è un backup esterno ripristinabile. Ufficiale ancora inattiva, iscrizioni chiuse, nessun sorteggio programmato. Dettagli e rilievi advisor nell'audit.
+
+## B07 — collaudo manuale Secret Santa, 3 dicembre 2026
+
+Il modulo nuovo e le due migrazioni sono soltanto locali. Vercel e il progetto Supabase online conservano il deployment/schema precedenti; non usarli per collaudare B07 prima di una futura migrazione/pubblicazione esplicitamente autorizzata. Il server personale cloud sulla porta 3003 non è il collaudo isolato. `.env.local` è preservato: i comandi sotto forzano il loopback in memoria.
+
+**Comando per B07: `npm run dev:local`.** `npm run dev` segue invece il database configurato in `.env.local`, attualmente remoto. Se è già in esecuzione sulla porta 3000, fermarlo con Ctrl+C prima di avviare lo stack locale. La pagina bianca segnalata nel collaudo è stata corretta nel codice; non occorre cancellare dati o modificare gli env.
+
+Avvio personale persistente (Docker Desktop con Linux containers):
+
+```powershell
+npm run db:local -- start dev
+npm run db:local -- migrate dev
+npm run local:prepare
+npm run dev:local
+```
+
+App **http://localhost:3000**, email locali **http://127.0.0.1:54324**, Studio locale **http://127.0.0.1:54323**. L'avvio ordinario non cancella dati né attiva l'ufficiale. `local:prepare` abilita la finestra locale e prepara esclusivamente l'admin di fixture `admin@example.test`, con Auth reale; nessun admin remoto aggiunto. Se server/fixture risultano già avviati nella consegna, aprire direttamente app e Mailpit. Il collaudo browser è a carico dell'utente per sua richiesta del 3 dicembre.
+
+**Consegna del 3 dicembre:** ambiente personale già avviato, app/API e Mailpit raggiungibili. Non occorre ripetere la preparazione; aprire direttamente i due indirizzi e seguire il percorso sotto. Se il processo viene arrestato, `npm run dev:local` conserva la partita e la riapre senza reset.
+
+### Accesso, profilo e iscrizione
+
+1. In una finestra privata aprire la home e «Accedi con la tua email». Per l'admin locale usare `admin@example.test`, «Ho già un account», inviare il link. In Mailpit aprire l'ultima email di quella casella e seguire «Conferma e accedi» nello stesso browser. Nessuna password né link/token da copiare nei log.
+2. In un altro profilo browser registrare `utente.a@example.test`, aprire la relativa email Mailpit, inserire nome/cognome/avatar e salvare. Verificare che il profilo non equivalga ancora all'iscrizione; premere «Iscriviti al 2026». Ripetere per `utente.b@example.test`.
+3. Ricaricare: avatar/iscrizione persistono. Provare cambio avatar; nome/cognome non sono modificabili dall'utente. Dall'admin aggiornare l'elenco e correggere un nome tramite «Modifica».
+
+### Simulazione completa con 30 fittizi
+
+1. Admin → «Gestisci simulazioni» → nome → «Crea simulazione».
+2. Configurare una chiusura futura, selezionare «Iscrizioni aperte» e salvare. «Genera 30 partecipanti» crea l'intero roster; verificare lista e totale 30.
+3. Deselezionare «Iscrizioni aperte» e salvare. Impostare data/ora futura del sorteggio e «Programma sorteggio», oppure «Avvia sorteggio» e confermare. Per provare davvero il job scegliere un orario prossimo, lasciare il browser chiuso e tornare dopo il primo minuto utile.
+4. Verificare 30 assegnazioni, 30 destinatari distinti e zero autoassegnazioni. Prima dello sblocco, «Apri profilo» deve mostrare attesa e nessun destinatario.
+5. Prima di sbloccare, provare «Annulla sorteggio» e confermare: assegnazioni eliminate, iscrizioni ancora bloccate. Eseguire di nuovo il sorteggio.
+6. «Sblocca risultati» e confermare. «Apri profilo» di un fittizio → «Scopri il destinatario»: apertura del biglietto, nome/cognome/avatar; «Mostra subito» interrompe solo l'animazione. Ricaricare: il nome è già disponibile. Provare altri fittizi, smartphone/tastiera e preferenza movimento ridotto del sistema/browser.
+7. Creare una seconda simulazione indipendente. Eliminare la prima con conferma del nome: la seconda, l'ufficiale e lo storico devono restare invariati. L'eliminazione cancella soltanto i dati di quella simulazione.
+
+### Ciclo degli utenti reali, soltanto sul locale
+
+Con gli account A/B iscritti, admin → chiusura iscrizioni → sorteggio → verifica attesa nei profili → sblocco → scoperta personale. Nessuna mappa nel pannello admin; l'admin usa il proprio profilo per il proprio risultato. Provare logout e nuovo Magic Link dopo la chiusura: accesso consentito, stesso destinatario e nessuna animazione obbligatoria. Una nuova registrazione/iscrizione deve essere respinta. Non attivare l'edizione remota.
+
+Il primo sorteggio riuscito blocca definitivamente il roster di quella partita, anche dopo annullamento. `local:prepare` rifiuta di riaprire una partita bloccata. Per ripetere più cicli usare nuove simulazioni; nessun reset del database personale è introdotto.
+
+### Controlli automatici e recupero
+
+`npm run lint`, `npm run typecheck`, `npm test -- --maxWorkers=1`, `npm run test:db`, `npm run build:isolated`. `npm run test:local` ricostruisce esclusivamente **fanta-claus-test** (porte 55321–55324) e verifica anche B07 con Auth, RLS/ACL, concorrenza e cron reali: non eseguirlo sul database personale o cloud. Il runner `npm run test:e2e` è aggiornato ma il collaudo browser finale non viene eseguito dall'agente dopo la richiesta dell'utente.
+
+Job locale: `fanta-claus-secret-santa`, una verifica al minuto. Monitorare i run nello Studio/Cron; l'admin mostra un errore sintetico e il prossimo tentativo resta automatico. I ritardi per sospensione/indisponibilità DB vengono recuperati alla ripresa; non è promessa puntualità al secondo. Nessun segreto cron da configurare su Vercel. Il rollback locale protetto rimuove soltanto questo job; un futuro intervento remoto richiede inventario aggiornato, riallineamento della cronologia cloud già consolidata, backup e autorizzazione dedicata. Non applicare automaticamente tutte le migrazioni locali al progetto online.
+
+Consegna email pubblica/SMTP e applicazione cloud delle nuove migrazioni restano fuori dalle prove locali. Le email di questo collaudo sono intercettate da Mailpit e non raggiungono caselle esterne. Per arrestare Next usare Ctrl+C nel suo terminale; per fermare lo stack personale `npm run db:local -- stop dev` (dati conservati).
+
+**Aggiornamento del 2 dicembre — pubblicazione completata:** `main` locale/remoto e `codex/b01-b02` allineati a `918afdc`, con aggiornamento fast-forward senza nuovi commit. Configurate e rilette le tre variabili soltanto in Vercel Production: `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` corrispondono a `.env.local`; `APP_ORIGIN` usa il dominio HTTPS. Nessun valore riportato nei log o nei documenti; `.env.local` preservato. Deployment `dpl_6UCYwuaJBjbneRvkcgMjRsizxdrR` **READY**, dominio `https://fanta-claus.vercel.app` assegnato. Superati 34 controlli HTTP/browser Edge: home 2026, API edizione, login idratato, callback HTTPS senza codice, protezioni anonime e mobile; zero errori browser, richieste fallite o asset mancanti. **Ufficiale inattiva, iscrizioni chiuse, fixture assente**, anche dopo le prove. Invio form intercettato nel browser: nessuna email inviata o scrittura DB. Restano nuovo Magic Link reale, conferma/profilo/primo admin, SMTP e prove cloud A/B/admin. Mantenere Site URL e callback esatte HTTPS; non riutilizzare i link precedenti né attivare l'ufficiale. Gli snapshot datati sotto conservano la storia delle prove locali/cloud.
 
 ## Supabase online e Vercel — 30 novembre 2026
 
@@ -13,6 +98,8 @@ L'utente ha confermato il salvataggio delle callback locali 3003/Vercel e dei te
 Restano consegna/conferma e accesso email reale, primo admin, prove cloud A/B/admin e simulazioni dal pannello, env/deployment Vercel. Impostazioni salvate dichiarate dall'utente, senza lettura amministrativa indipendente: il plugin non gestisce Auth/SMTP e manca il runtime UI. SMTP pubblico per tutti i partecipanti non certificato dal solo invio accettato alla prima casella. B07–B09 rimangono da implementare.
 
 ### Modulo bloccato su «Caricamento…»
+
+**Nuova evidenza del 3 dicembre, locale B07:** riprodotto anche in Edge pulito un ciclo di ricaricamenti Next con `HMR hash mismatch`; i soli HTTP 200 e il ricaricamento del browser non lo risolvevano. Ripristinato il server fermando i processi Next del solo repository sulla porta 3000 (IPv4 e IPv6), archiviando `.next-local` in `.local/next-local-before-login-recovery` e riavviando il solo ambiente locale con cache nuova. Il primo arresto del server IPv4 non era sufficiente. Nessun reset DB o modifica env. Server personale lasciato attivo su `http://localhost:3000`: 22 controlli browser superati, compreso Magic Link reale locale, conferma, profilo admin e logout, senza errori runtime/reload HMR. Screenshot/script in `.local/`, evidenze e limiti nell'audit. Il motivo iniziale dell'incoerenza non è accertato. In caso di recidiva acquisire l'errore HMR e controllare entrambi gli ascolti della porta prima di intervenire; non attribuirlo automaticamente al browser dell'utente. La nota del 2 dicembre sotto resta uno snapshot distinto.
 
 Il form resta disabilitato finché React non è avviato nel browser. Il messaggio sulle iscrizioni chiuse non blocca l'accesso degli account esistenti. Se mancano anche la navbar e il pulsante «Invia link di accesso», verificare prima il caricamento JavaScript: ricaricare con Ctrl+Shift+R, poi confrontare lo stesso URL in un browser/sessione pulita. Eventuali estensioni, cache o impostazioni del browser sono ipotesi da verificare, non cause già accertate.
 

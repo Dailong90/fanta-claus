@@ -20,7 +20,7 @@ try {
   const account = await rpc('my_account',{},session.access_token);
   if (account.status!==200) throw new Error('Lettura account locale fallita.');
   if (!account.data.profile) {
-    const profile = await rpc('create_profile',{ p_first_name:'Admin',p_last_name:'Collaudo',p_avatar_id:'santa' },session.access_token);
+    const profile = await rpc('create_profile',{ p_first_name:'Admin',p_last_name:'Collaudo',p_avatar_id:null },session.access_token);
     if (profile.status!==200) throw new Error('Creazione profilo admin locale fallita.');
   }
   if (!/^[0-9a-f-]{36}$/.test(session.user.id)) throw new Error('UUID Auth locale inatteso.');

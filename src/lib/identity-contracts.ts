@@ -1,3 +1,4 @@
+import { isChristmasAvatar, type ChristmasAvatarId } from './avatars';
 export const CURRENT_EDITION = 2026;
 export const AVATARS = [
   { id: "santa", label: "Babbo Natale", symbol: "🎅" },
@@ -5,12 +6,12 @@ export const AVATARS = [
   { id: "elf", label: "Elfo", symbol: "🧝" },
   { id: "snowman", label: "Pupazzo di neve", symbol: "⛄" },
 ] as const;
-export type AvatarId = typeof AVATARS[number]["id"];
+export type AvatarId = typeof AVATARS[number]["id"] | ChristmasAvatarId;
 export type Profile = { firstName: string; lastName: string; avatarId: AvatarId };
 export type Account = { userId: string; email: string; profile: Profile | null; isAdmin: boolean; participating: boolean };
 export type EditionStatus = { editionId: typeof CURRENT_EDITION; active: boolean; registrationsOpen: boolean; localRehearsal?: boolean };
 export type AdminEdition = EditionStatus & { closesAt: string | null; locked: boolean };
-export function isAvatar(value: unknown): value is AvatarId { return AVATARS.some(avatar => avatar.id === value); }
+export function isAvatar(value: unknown): value is AvatarId { return isChristmasAvatar(value) || AVATARS.some(avatar => avatar.id === value); }
 function object(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null && !Array.isArray(value); }
 export function parseProfile(value: unknown): Profile {
   if (!object(value) || typeof value.firstName !== "string" || !value.firstName || typeof value.lastName !== "string" || !value.lastName || !isAvatar(value.avatarId)) throw new Error("Profilo non valido.");

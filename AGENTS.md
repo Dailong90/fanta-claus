@@ -28,6 +28,19 @@ Il codice corrente è autorevole per il comportamento implementato. I documenti 
 13. Evitare output inutilmente verbosi e diff integrali nei report.
 14. Segnalare errori, rischi o scelte architetturali non ottimali, anche se derivano da implementazioni precedenti.
 
+## Decisioni permanenti UX/UI — 2 dicembre 2026
+
+Queste decisioni esplicite dell'utente valgono per ogni nuova pagina e revisione dell'interfaccia, incluse le pagine amministrative. Consultarle prima di lavorare sulla UI; non richiedere all'utente di ripeterle.
+
+- Prima di progettare una pagina o introdurre nuovi contenuti visibili, chiedere cosa l'utente vuole mostrare, quali azioni rendere disponibili e quali informazioni escludere. Riutilizzare le decisioni già concordate senza chiedere nuovamente conferma; chiarire solo gli aspetti ancora aperti.
+- Non aggiungere autonomamente testi esplicativi, istruzioni ridondanti, disclaimer, note tecniche, avvisi sullo sviluppo o elenchi di funzionalità future, soprattutto nelle pagine degli utenti normali. Concordare prima i nuovi testi visibili.
+- Rendere comprensibili percorsi e azioni tramite gerarchia visiva, disposizione, componenti, etichette concise e stati chiari. Quando un controllo richiede una spiegazione aggiuntiva per essere capito, rivedere prima la UX.
+- Tenere architettura, permessi interni, limiti implementativi, stato del collaudo e roadmap nella documentazione. Mostrare nel prodotto soltanto informazioni concordate utili a una decisione o a un'azione dell'utente; applicare lo stesso criterio all'admin.
+- Conservare etichette accessibili e feedback essenziali di errore, caricamento e successo, con formulazioni brevi concordate; non sostituire i testi visibili con sole icone incomprensibili o tooltip indispensabili.
+- Per realizzare o riprogettare una pagina, scegliere e usare la migliore skill UX/UI disponibile e pertinente allo stack e al risultato richiesto, leggendo le relative istruzioni. Se manca una skill adeguata, dichiararlo prima di procedere; non inventare disponibilità o applicare skill solo per nome.
+- Verificare gerarchia, coerenza con il design esistente, mobile, tastiera, accessibilità e stati dell'interazione. Non considerare conclusa una pagina soltanto perché compila.
+- Una richiesta di implementazione tecnica non autorizza nuovi contenuti, note o flussi visibili non concordati. Una volta definiti contenuti e obiettivi, risolvere autonomamente i dettagli esecutivi coerenti con tali decisioni.
+
 ## Workflow di una sessione
 
 1. Leggere questo file e controllare branch, stato Git e modifiche locali. Preservare il lavoro esistente.

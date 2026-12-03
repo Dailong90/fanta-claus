@@ -4,29 +4,19 @@ import { Alert, Button, FormControlLabel, Radio, RadioGroup, Stack, TextField, T
 import { requestJson } from "@/lib/clientApi";
 import { isObject } from "@/lib/contracts";
 import { useHydrated } from '@/lib/useHydrated';
-export default function MagicLinkForm({ registrationsOpen, invalidLink }: { registrationsOpen: boolean; invalidLink: boolean }) {
-  const [email, setEmail] = useState(""); const [intent, setIntent] = useState("login");
-  const [saving, setBusy] = useState(false); const [message, setMessage] = useState(""); const [error, setError] = useState(invalidLink ? "Link scaduto, già utilizzato o non valido. Richiedi un nuovo link." : "");
-  const hydrated = useHydrated(); const busy = saving || !hydrated;
-  async function submit(event: React.FormEvent) {
-    event.preventDefault(); if (busy) return; setBusy(true); setMessage(""); setError("");
-    try {
-      const message = await requestJson("/api/auth/magic-link", value => {
-        if (!isObject(value) || value.ok !== true || typeof value.message !== "string") throw new Error("Risposta non valida."); return value.message;
-      }, { method: "POST", body: JSON.stringify({ email, intent }) }); setMessage(message);
-    } catch (error) { setError(error instanceof Error ? error.message : "Invio non riuscito."); }
-    finally { setBusy(false); }
-  }
-  return <Stack component="form" onSubmit={submit} spacing={2}>
-    <Typography>Nessuna password: ti invieremo un link per verificare l’email e accedere.</Typography>
-    <RadioGroup aria-label="Tipo di accesso" value={intent} onChange={event => setIntent(event.target.value)}>
-      <FormControlLabel value="login" control={<Radio disabled={busy} />} label="Ho già un account" />
-      <FormControlLabel value="register" control={<Radio disabled={busy || !registrationsOpen} />} label="Crea un nuovo account" />
+export default function MagicLinkForm({ registrationsOpen, invalidLink, register = false }: { registrationsOpen:boolean;invalidLink:boolean;register?:boolean }) {
+  const [email,setEmail]=useState('');const [intent,setIntent]=useState(register && registrationsOpen?'register':'login');
+  const [saving,setBusy]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState(invalidLink?'Link scaduto o non valido. Richiedine uno nuovo.':'');
+  const hydrated=useHydrated();const busy=saving || !hydrated;
+  async function submit(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setMessage('');setError('');
+    try{const msg=await requestJson('/api/auth/magic-link',v=>{if(!isObject(v)||v.ok!==true||typeof v.message!=='string')throw new Error('Risposta non valida.');return v.message;},{method:'POST',body:JSON.stringify({email,intent})});setMessage(msg);}catch(e){setError(e instanceof Error?e.message:'Invio non riuscito.');}finally{setBusy(false);}}
+  return <Stack component="form" onSubmit={submit} spacing={2.5}>
+    <RadioGroup aria-label="Tipo di accesso" value={intent} onChange={e=>{setIntent(e.target.value);setMessage('');}} sx={{gap:.5}}>
+      <FormControlLabel value="login" control={<Radio disabled={busy}/>} label="Ho già un account"/><FormControlLabel value="register" control={<Radio disabled={busy || !registrationsOpen}/>} label="Crea un nuovo account"/>
     </RadioGroup>
-    {!registrationsOpen && <Alert severity="info">Le nuove iscrizioni sono chiuse. L’accesso agli account esistenti resta disponibile.</Alert>}
-    <TextField type="email" label="Email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} disabled={busy} slotProps={{ htmlInput: { maxLength: 254 } }} />
-    <Button type="submit" variant="contained" disabled={busy}>{!hydrated ? 'Caricamento…' : saving ? "Invio in corso…" : "Invia link di accesso"}</Button>
+    {!registrationsOpen && <Typography variant="body2" color="text.secondary">Nuove iscrizioni chiuse</Typography>}
+    <TextField type="email" label="Email" autoComplete="email" autoCapitalize="none" required value={email} onChange={e=>setEmail(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:254}}}/>
+    <Button type="submit" variant="contained" size="large" disabled={busy}>{!hydrated?'Caricamento…':saving?'Invio in corso…':'Invia link di accesso'}</Button>
     {message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
-    <Typography variant="body2">La creazione dell’account e l’iscrizione al 2026 sono due passaggi distinti. Completa il profilo e conferma l’iscrizione dopo l’accesso.</Typography>
   </Stack>;
 }

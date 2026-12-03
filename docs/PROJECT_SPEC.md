@@ -1,5 +1,38 @@
 # Fanta Claus — specifiche funzionali
 
+## Avatar natalizi esclusivi — 3 dicembre 2026
+
+Integrati i **50 PNG originali** di `public/assets/avatars/`, numerazione continua 001–050, senza rinomine o duplicazioni. La raccolta è riservata ai profili degli account reali: il completamento del profilo prenota l'avatar anche prima dell'iscrizione distinta al 2026. I personaggi fittizi delle simulazioni conservano le quattro scelte precedenti e non consumano questa disponibilità.
+
+- Nel completamento del profilo dopo Magic Link, scelta facoltativa in griglia responsive; **Automatico** assegna il primo numero libero al salvataggio. Un conflitto manuale richiede una nuova scelta. Con tutti gli avatar occupati il profilo non viene creato parzialmente; l'account Auth resta accessibile.
+- Nel profilo, immagine corrente e **Cambia avatar** aprono il selettore con scelta attuale selezionata. Occupati disabilitati, conferma atomica, avatar precedente liberato soltanto a salvataggio riuscito. Nome e cognome restano modificabili soltanto dagli amministratori nei percorsi esistenti.
+- Unicità nel database, sessione verificata e RPC personali; nessun ID utente accettato per le modifiche. I profili esistenti con avatar emoji mantengono il valore salvato e riservano il PNG corrispondente.
+
+L'utente ha successivamente richiesto il push per la prova online e autorizzato esplicitamente la migrazione Supabase: applicata come `20261203114528_exclusive_avatars`, con conservazione verificata delle 24 tabelle preesistenti. Nessuna apertura delle iscrizioni o attivazione ufficiale. Verifiche e limiti nell'audit; pubblicazione della nuova interfaccia da registrare dopo il push.
+
+## Partecipazione reale alle simulazioni — 3 dicembre 2026
+
+L'utente ha approvato una prova con **il proprio account reale + 29 fittizi**, con il destinatario visibile nella propria pagina Profilo, e ha richiesto il ritorno immediato alla gestione dopo aver cambiato pagina. Ogni nuova simulazione può includere il creatore tramite **Partecipo anch’io** (selezionato inizialmente); togliendo la spunta resta disponibile la prova con soli 30 fittizi. Nessun altro account può essere indicato dal client e nessun account reale viene aggiunto retroattivamente alle simulazioni già sorteggiate.
+
+La partecipazione è persistita separatamente da quella ufficiale; il profilo mostra le proprie simulazioni e il relativo Secret Santa, anche con l'ufficiale inattiva. Per tornare alla gestione sono disponibili **Simulazioni** nel menu admin e **Gestisci simulazione** nella scheda personale; dalla gestione, **Vai al mio profilo**. Le anteprime amministrative rimangono limitate ai fittizi: neppure un admin può usarle per leggere il destinatario di un account reale. I dati della precedente prova restano conservati. Implementazione e collaudo operativo esclusivamente sul Supabase online autorizzato; nessun avvio di fixture Docker.
+
+## Destinazione di collaudo confermata — 3 dicembre 2026
+
+L'utente ha ribadito che tutte le prove operative devono usare direttamente **Supabase online** e ha autorizzato quanto necessario per pubblicare la versione attuale. Destinazione corrente: **https://fanta-claus.vercel.app**, con il progetto Supabase `fanta-claus` esistente. Pubblicato B07 e applicate online le due migrazioni mancanti in un'unica transazione, senza modificare i dati esistenti, attivare l'ufficiale o aprire le iscrizioni. Le precedenti consegne e procedure locali sono snapshot storici, non il percorso richiesto per il collaudo attuale. I test unitari restano isolati; non avviare fixture Docker per sostituire le prove online richieste. Se una decisione incerta comporta un cambio di destinazione o ambito, chiedere prima all'utente. Il collaudo operativo prosegue con l'account reale già presente e le simulazioni sul sito pubblicato; evidenze e limiti nell'audit.
+
+## B07 — perimetro approvato e implementazione locale, 3 dicembre 2026
+
+La richiesta «Secret Santa definitivo» autorizza il percorso completo account Magic Link → profilo → iscrizione distinta → partecipanti → sorteggio → sblocco → rivelazione personale, comprese le integrazioni necessarie a home, accesso, amministrazione e simulazioni. **Chiarimento esplicito dell'utente dopo il primo collaudo:** B07 deve utilizzare l'identità visiva e i componenti esistenti, conservando logo, sfondo, palette e stile dei bottoni. Il precedente ampliamento a un restyling è stato rifiutato e rimosso; non costituisce una decisione approvata. B10 resta separato; TeamBuilder, voti e classifica sono fuori ambito. Testi essenziali, nessun nuovo slogan o banner di sviluppo/roadmap nelle schermate. Il collaudo browser finale è affidato all'utente su sua richiesta; le prove automatiche e DB rimangono a carico di Codex.
+
+- Ruoli per edizione esistenti conservati. Nessun amministratore ufficiale aggiunto e nessuna email/identità hardcoded come autorizzazione. Gli account amministrativi delle sole fixture isolate restano strumenti di test.
+- Unico motore per iscritti reali e fittizi, con casualità crittografica, destinatari unici, nessuna autoassegnazione e minimo due iscritti. Coppie reciproche e cicli multipli sono ammessi.
+- Iscrizioni definitivamente bloccate dal primo sorteggio riuscito, anche se annullato prima dello sblocco. L'annullamento elimina soltanto le assegnazioni di quella partita e rimuove la relativa programmazione. Nessuna riapertura implicita, procedura straordinaria o modifica alle squadre future.
+- Sorteggio programmato nel DB ogni minuto e avvio manuale condividono controlli e transazione. Lo sblocco è manuale e definitivo. Prima dello sblocco nessun destinatario viene restituito; dopo, solo quello del partecipante autenticato. Admin senza accesso alle coppie altrui.
+- Primo recupero del nome tramite POST personale autenticato, con prima rivelazione persistita. GET successivi restituiscono lo stesso destinatario senza obbligare a ripetere l'animazione. Il biglietto animato React/CSS dura 1,1 secondi, è saltabile e rispetta movimento ridotto; non determina l'assegnazione.
+- Simulazioni: generazione di 30 fittizi in partita vuota e aperta; statistiche aggregate delle invarianti; osservazione personale consentita soltanto per fittizi appartenenti alla simulazione verificata, con lo stesso componente di rivelazione.
+
+Date e orari inseriti nell'ora del dispositivo, convertiti in timestamptz; ufficiale governata dal tempo del database, simulazioni dall'adattatore B06. Il calendario ufficiale resta da impostare. D04/D05/D07/D08 e le eccezioni D09 restano aperte per i blocchi pertinenti. B07 è implementato localmente: nessuna migrazione remota, pubblicazione o attivazione autorizzata/eseguita. Stato dei test e limiti nell'audit; procedura manuale nel runbook.
+
 ## Destinazione operativa — 30 novembre 2026
 
 L'utente richiede l'uso del progetto Supabase online esistente anche per le prove e conferma il deployment futuro su Vercel, dominio `https://fanta-claus.vercel.app`. Dopo inventario e prove isolate ha autorizzato esplicitamente il bootstrap 2026 e il ritiro degli accessi applicativi alle sette tabelle 2025, conservandone tutte le righe nel database. Non è richiesta ora l'importazione dello storico nella nuova versione; non è stato prodotto o certificato un backup ripristinabile.

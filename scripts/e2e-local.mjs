@@ -34,7 +34,7 @@ try {
     const ctx=await browser.newContext({ viewport:{width:1280,height:900},reducedMotion:'reduce' });
     await ctx.route('**/*',route=>{ const url=new URL(route.request().url());return ['localhost','127.0.0.1'].includes(url.hostname)?route.continue():route.abort(); });
     const page=await ctx.newPage();page.setDefaultTimeout(45000);page.on('pageerror',error=>errors.push(error.message));
-    page.on('console',msg=>{ if(msg.type()==='error' && /hydration|did not match|server rendered/i.test(msg.text())) errors.push(msg.text()); });
+    page.on('console',msg=>{ if(msg.type()==='error' && !/Failed to load resource/.test(msg.text())) errors.push(msg.text()); });
     return {ctx,page};
   }
   async function login(page,email,register=false) {
@@ -71,8 +71,8 @@ try {
   const initialAccess=await accessToken(a.ctx);
   const initialExpiry=JSON.parse(Buffer.from(initialAccess.split('.')[1],'base64url').toString()).exp;
   eq((await (await a.ctx.request.get(endpoints.appOrigin+'/api/profile')).json()).participating,false,'account is separate from membership');
-  await a.page.getByLabel('Avatar',{exact:true}).click();await a.page.getByRole('option',{name:/Renna/}).click();await a.page.getByRole('button',{name:'Salva profilo',exact:true}).click();await expect(a.page.getByRole('status').filter({hasText:'Profilo salvato'})).toBeVisible();
-  await a.page.reload();await expect(a.page.getByLabel('Avatar',{exact:true})).toHaveText(/Renna/);checks++;
+  await a.page.getByRole('radio',{name:'Renna',exact:true}).check();await a.page.getByRole('button',{name:'Salva profilo',exact:true}).click();await expect(a.page.getByRole('status').filter({hasText:'Profilo salvato'})).toBeVisible();
+  await a.page.reload();await expect(a.page.getByRole('radio',{name:'Renna',exact:true})).toBeChecked();checks++;
   await a.page.getByRole('button',{name:'Iscriviti al 2026',exact:true}).click();await expect(a.page.getByText('Sei iscritto all’edizione 2026.',{exact:true})).toBeVisible();checks++;
   eq((await a.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations')).status(),403);
   eq((await a.ctx.request.patch(endpoints.appOrigin+'/api/profile',{data:{avatarId:'elf',userId:'someone-else'}})).status(),400);
@@ -98,8 +98,8 @@ try {
   await admin.page.getByRole('button',{name:'Salva configurazione',exact:true}).click();
   await expect(admin.page.getByRole('status').filter({hasText:'Modifiche salvate'})).toBeVisible();
   await admin.page.getByLabel(/^Nome fittizio\s*\*?$/).fill('Elfo');await admin.page.getByLabel(/^Cognome fittizio\s*\*?$/).fill('Locale');
-  await admin.page.getByRole('button',{name:'Aggiungi partecipante fittizio',exact:true}).click();await expect(admin.page.getByRole('button',{name:'Salva Elfo Locale',exact:true})).toBeVisible();checks++;
-  await admin.page.reload();await expect(admin.page.getByRole('button',{name:'Salva Elfo Locale',exact:true})).toBeVisible();checks++;
+  await admin.page.getByRole('button',{name:'Aggiungi partecipante fittizio',exact:true}).click();await expect(admin.page.getByRole('link',{name:'Apri profilo di Elfo Locale',exact:true})).toBeVisible();checks++;
+  await admin.page.reload();await expect(admin.page.getByRole('link',{name:'Apri profilo di Elfo Locale',exact:true})).toBeVisible();checks++;
   await admin.page.getByRole('button',{name:'Avanza di un giorno',exact:true}).click();
   await expect(admin.page.getByRole('alert').filter({hasText:/Iscrizioni chiuse · 1/})).toBeVisible();checks++;
   await admin.page.getByRole('link',{name:'Tutte le simulazioni',exact:true}).click();await create('Browser seconda '+tag);
@@ -111,9 +111,53 @@ try {
   await expect(admin.page.getByRole('link',{name:'Browser seconda '+tag,exact:true})).toBeVisible();await expect(admin.page.getByRole('link',{name:'Browser prima '+tag,exact:true})).toHaveCount(0);checks+=2;
   eq((await admin.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations/'+first)).status(),403);
   eq((await admin.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations/'+second)).status(),200);
+  // B07 uses the same controls, engine and reveal component for simulated and real members.
+  const b07out=resolve(root,'.local/e2e');mkdirSync(b07out,{recursive:true});
+  const dateInput=delta=>{const d=new Date(Date.now()+delta);return new Date(d.getTime()-d.getTimezoneOffset()*60_000).toISOString().slice(0,16);};
+  async function confirmAction(page,name){await page.getByRole('button',{name,exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Conferma',exact:true}).click();await expect(page.getByRole('dialog')).toHaveCount(0);checks++;}
+  async function saveSimulation(){const persisted=admin.page.waitForResponse(r=>r.url().includes('/api/admin/simulations/')&&r.request().method()==='PATCH');await admin.page.getByRole('button',{name:'Salva configurazione',exact:true}).click();eq((await persisted).status(),200);await expect(admin.page.getByRole('status').filter({hasText:'Modifiche salvate'})).toBeVisible();}
+  await create('Secret Santa 30 '+tag);const thirty=admin.page.url().split('/').pop();
+  await admin.page.getByLabel('Chiusura iscrizioni (ora del dispositivo)',{exact:true}).fill(dateInput(3600_000));
+  await admin.page.getByLabel('Iscrizioni aperte',{exact:true}).check();await saveSimulation();
+  await admin.page.getByRole('button',{name:'Genera 30 partecipanti',exact:true}).click();
+  await expect(admin.page.getByRole('link',{name:/^Apri profilo di /})).toHaveCount(30);checks++;
+  await admin.page.getByLabel('Iscrizioni aperte',{exact:true}).uncheck();await saveSimulation();
+  await admin.page.getByLabel('Data e ora del sorteggio (ora del dispositivo)',{exact:true}).fill(dateInput(7200_000));await admin.page.getByRole('button',{name:'Programma sorteggio',exact:true}).click();
+  await expect(admin.page.getByText('Programmazione salvata.',{exact:true})).toBeVisible();checks++;
+  await confirmAction(admin.page,'Avvia sorteggio');await expect(admin.page.getByText('30 assegnazioni · 0 autoassegnazioni',{exact:true})).toBeVisible();checks++;
+  await confirmAction(admin.page,'Annulla sorteggio');await confirmAction(admin.page,'Avvia sorteggio');await confirmAction(admin.page,'Sblocca risultati');
+  await admin.page.screenshot({path:resolve(b07out,'secret-admin-desktop.png'),fullPage:false});
+  await admin.page.getByRole('link',{name:/^Apri profilo di /}).first().click();
+  await expect(admin.page.getByRole('heading',{name:'Profilo simulato',exact:true})).toBeVisible();
+  await admin.page.emulateMedia({reducedMotion:'no-preference'});await admin.page.setViewportSize({width:390,height:844});
+  await expect(admin.page.getByRole('button',{name:'Scopri il destinatario',exact:true})).toBeVisible();await admin.page.screenshot({path:resolve(b07out,'secret-ready-mobile.png'),fullPage:true});
+  const revealRequest=admin.page.waitForResponse(r=>r.url().includes('/participants/')&&r.url().endsWith('/secret-santa')&&r.request().method()==='POST');
+  await admin.page.getByRole('button',{name:'Scopri il destinatario',exact:true}).focus();await admin.page.keyboard.press('Enter');
+  const revealed=await(await revealRequest).json();eq(Object.keys(revealed).sort(),['phase','recipient','scheduledAt'],'reveal response has no mapping');
+  await expect(admin.page.locator('[data-reveal-state="revealing"]')).toBeVisible();checks++;
+  await expect(admin.page.locator('[data-reveal-state="revealed"]')).toBeVisible();await expect(admin.page.getByRole('heading',{name:revealed.recipient.firstName+' '+revealed.recipient.lastName,exact:true})).toBeFocused();checks++;
+  eq(await admin.page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'mobile reveal has no overflow');await admin.page.screenshot({path:resolve(b07out,'secret-revealed-mobile.png'),fullPage:true});
+  await admin.page.reload();await expect(admin.page.locator('[data-reveal-state="revealed"]')).toBeVisible();await expect(admin.page.getByRole('button',{name:'Scopri il destinatario',exact:true})).toHaveCount(0);checks++;
+  const real=await(await a.ctx.request.get(endpoints.appOrigin+'/api/profile')).json();
+  eq((await admin.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations/'+thirty+'/participants/'+real.userId+'/secret-santa')).status(),403,'fixture path cannot reveal a real participant');
+  const simState=await(await admin.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations/'+thirty)).json();
+  for(const person of simState.participants){const path=endpoints.appOrigin+'/api/admin/simulations/'+thirty+'/participants/'+person.id+'/secret-santa';const response=await admin.ctx.request.post(path,{data:{}});eq(response.status(),200);}
+  const stats=await(await admin.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations/'+thirty+'/secret-santa')).json();eq([stats.assignmentCount,stats.distinctRecipientCount,stats.selfAssignmentCount],[30,30,0]);
+  await b.page.getByRole('button',{name:'Iscriviti al 2026',exact:true}).click();await expect(b.page.getByText('Sei iscritto all’edizione 2026.',{exact:true})).toBeVisible();
+  await admin.page.goto(endpoints.appOrigin+'/admin');await admin.page.getByRole('button',{name:'Chiudi le iscrizioni',exact:true}).click();await admin.page.getByRole('button',{name:'Conferma chiusura',exact:true}).click();await expect(admin.page.getByRole('dialog')).toHaveCount(0);
+  await confirmAction(admin.page,'Avvia sorteggio');
+  const before=await(await a.ctx.request.get(endpoints.appOrigin+'/api/secret-santa')).json();eq(before.recipient,null,'official draw stays hidden before unlock');
+  await confirmAction(admin.page,'Sblocca risultati');await a.page.reload();await a.page.setViewportSize({width:390,height:844});
+  await expect(a.page.getByRole('button',{name:'Scopri il destinatario',exact:true})).toBeVisible();await a.page.getByRole('button',{name:'Scopri il destinatario',exact:true}).click();
+  await expect(a.page.locator('[data-reveal-state="revealed"]')).toBeVisible();await expect(a.page.getByText('Mostra subito',{exact:true})).toHaveCount(0);checks++;
+  const officialReveal=await(await a.ctx.request.get(endpoints.appOrigin+'/api/secret-santa')).json();eq(officialReveal.phase,'revealed');eq(Object.keys(officialReveal.recipient).sort(),['avatarId','firstName','lastName']);
+  eq((await b.ctx.request.get(endpoints.appOrigin+'/api/secret-santa?userId='+real.userId)).status(),400,'personal API refuses another identity');
+  await a.page.reload();await expect(a.page.locator('[data-reveal-state="revealed"]')).toBeVisible();eq((await(await a.ctx.request.get(endpoints.appOrigin+'/api/secret-santa')).json()).recipient,officialReveal.recipient);
+  await a.page.screenshot({path:resolve(b07out,'official-profile-mobile.png'),fullPage:true});
+  await admin.page.getByRole('link',{name:'Gestisci simulazioni',exact:true}).click();await admin.page.getByRole('link',{name:'Secret Santa 30 '+tag,exact:true}).click();await admin.page.getByRole('button',{name:'Elimina simulazione',exact:true}).click();await admin.page.getByLabel('Conferma nome simulazione',{exact:true}).fill('Secret Santa 30 '+tag);await admin.page.getByRole('button',{name:'Conferma eliminazione',exact:true}).click();await expect(admin.page.getByRole('link',{name:'Secret Santa 30 '+tag,exact:true})).toHaveCount(0);eq((await admin.ctx.request.get(endpoints.appOrigin+'/api/admin/simulations/'+second)).status(),200,'another simulation survives');
   const cookies=await admin.ctx.cookies();eq(cookies.filter(c=>/^sb-/.test(c.name)).every(c=>c.httpOnly && c.sameSite==='Lax'),true,'HttpOnly session');
   const close=await admin.ctx.request.patch(endpoints.appOrigin+'/api/admin/edition',{data:{open:false,closesAt:null}});eq(close.status(),200);
-  eq((await b.ctx.request.post(endpoints.appOrigin+'/api/enrollment',{data:{}})).status(),403);
+  eq((await b.ctx.request.post(endpoints.appOrigin+'/api/enrollment',{data:{}})).status(),200,'already enrolled retry remains idempotent');
   eq((await anon.ctx.request.post(endpoints.appOrigin+'/api/auth/magic-link',{data:{email:`closed-${tag}@example.test`,intent:'register'}})).status(),403);
   console.log('E2E: Auth, profili, iscrizioni, simulazioni e cancellazione selettiva superati. Verifico refresh dopo scadenza JWT reale.');
   // PostgREST 16 allows 30 seconds of clock skew. Test beyond that documented boundary.
@@ -124,6 +168,7 @@ try {
   await a.page.getByRole('button',{name:'Esci',exact:true}).last().click();await expect(a.page.getByRole('heading',{name:'Accedi con la tua email',exact:true})).toBeVisible();
   eq((await a.ctx.request.get(endpoints.appOrigin+'/api/profile')).status(),401);
   await login(a.page,emailA);await expect(a.page.getByText('Sei iscritto all’edizione 2026.',{exact:true})).toBeVisible();checks++;
+  await expect(a.page.locator('[data-reveal-state="revealed"]')).toBeVisible();eq((await(await a.ctx.request.get(endpoints.appOrigin+'/api/secret-santa')).json()).recipient,officialReveal.recipient,'same recipient after logout and a new Magic Link');
   await a.page.goto(endpoints.appOrigin+'/');await a.page.getByRole('link',{name:'Vai al profilo',exact:true}).click();await expect(a.page.getByText('Anna Browser',{exact:true})).toBeVisible();checks++;
   const out=resolve(root,'.local/e2e');mkdirSync(out,{recursive:true});await admin.page.screenshot({path:resolve(out,'simulations.png'),fullPage:true,caret:'initial'});await a.page.screenshot({path:resolve(out,'profile.png'),fullPage:true,caret:'initial'});
   await admin.page.setViewportSize({width:390,height:844});await admin.page.reload();

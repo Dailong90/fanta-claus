@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { localRuntime } from './local-runtime.mjs';
 import { localAuth } from './local-auth.mjs';
 import { testRealSimulations } from './test-real-simulations.mjs';
+import { testRealSecretSanta } from './test-real-secret-santa.mjs';
 
 // GoTrue + Mailpit + PostgREST integration. Never accepts a URL/key/project argument.
 if (process.argv.length!==2) throw new Error('Nessun parametro ammesso. Questa suite usa esclusivamente fanta-claus-test.');
@@ -23,7 +24,7 @@ async function account(name, bootstrap = false) {
   const session = ok(await call("/auth/v1/verify", { token_hash: tokenHash, type: "email" }));
   assert.match(session.user.id, /^[0-9a-f-]{36}$/); fixtureIds.push(session.user.id);
   denied(await call("/auth/v1/verify", { token_hash: tokenHash, type: "email" }));
-  ok(await rpc("create_profile", { p_first_name: name, p_last_name: "Fixture", p_avatar_id: "santa" }, session.access_token));
+  ok(await rpc("create_profile", { p_first_name: name, p_last_name: "Fixture", p_avatar_id: null }, session.access_token));
   return { ...session, email };
 }
 // Do not alter a local stack containing a game or existing profiles.
@@ -55,14 +56,16 @@ try {
     denied(await rpc("correct_participant_name", { p_user_id: b.user.id, p_first_name: "Attack", p_last_name: "Name" }, actor.access_token));
     denied(await rpc("create_profile", { p_first_name: "Changed", p_last_name: "Name", p_avatar_id: "elf" }, actor.access_token));
   }
-  ok(await rpc("set_avatar", { p_avatar_id: "elf" }, a.access_token));
-  assert.equal(ok(await rpc("my_account", {}, b.access_token)).profile.avatarId, "santa"); checks++;
+  const beforeB=ok(await rpc("my_account", {}, b.access_token)).profile.avatarId;
+  ok(await rpc("set_avatar", { p_avatar_id: "050" }, a.access_token));
+  assert.equal(ok(await rpc("my_account", {}, b.access_token)).profile.avatarId, beforeB); checks++;
   denied(await rpc("set_avatar", { p_avatar_id: "https://evil.test/avatar" }, a.access_token));
   ok(await rpc("correct_participant_name", { p_user_id: a.user.id, p_first_name: "Corrected", p_last_name: "Fixture" }, admin2.access_token));
   for (const actor of [null, a, b, admin, admin2]) {
     for (const schema of ["public", "fc_private"]) for (const table of ["players", "teams", "gift_assignments", "profiles", "edition_admins", "secret_assignments"]) denied(await call(`/rest/v1/${table}?select=*`, undefined, actor?.access_token, schema, "GET"));
   }
   checks+=await testRealSimulations({ runtime,call,rpc,admin,a,b,admin2,ok,denied });
+  checks+=await testRealSecretSanta({ runtime,call,rpc,admin,a,b,admin2,late,ok,denied });
   ok(await rpc("configure_registration", { p_open: false, p_closes_at: null }, admin.access_token));
   denied(await rpc("join_current_edition", {}, late.access_token));
   rejectedNewAccount(await call("/auth/v1/otp", { email: `fc-${run}-after-close@example.test`, create_user: true }), `fc-${run}-after-close@example.test`);

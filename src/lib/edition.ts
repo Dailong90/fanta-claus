@@ -8,6 +8,8 @@ export async function currentEdition() {
   return parseEdition(data);
 }
 export function rpcFailure(error: { code: string }) {
+  if (error.code === 'PAV01') throw new ApiError(409, 'Avatar occupato. Scegline un altro.');
+  if (error.code === 'PAV02') throw new ApiError(409, 'Tutti gli avatar sono occupati.');
   if (error.code === "42501") throw new ApiError(403, "Operazione non consentita o iscrizioni chiuse.");
   if (error.code === "23505") throw new ApiError(409, "Il profilo esiste già. Ricarica la pagina.");
   if (["23514", "23502", "23503", "22023", "22P02"].includes(error.code)) throw new ApiError(400, "Dati non validi o profilo incompleto.");

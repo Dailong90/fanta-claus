@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Button, Stack, Typography } from "@mui/material";
+import { Alert, Button, Stack } from "@mui/material";
 import { notifyAuthChanged, requestJson } from "@/lib/clientApi";
 import { useHydrated } from '@/lib/useHydrated';
 export default function ConfirmLink({ tokenHash }: { tokenHash: string | null }) {
@@ -16,7 +16,7 @@ export default function ConfirmLink({ tokenHash }: { tokenHash: string | null })
     } catch (error) { setError(error instanceof Error ? error.message : "Accesso non riuscito."); setBusy(false); }
   }
   return <Stack spacing={2}>
-    {tokenHash ? <><Typography>Prosegui soltanto se hai richiesto tu questo link. Il link può essere utilizzato una sola volta.</Typography><Button variant="contained" disabled={busy} onClick={confirm}>{!hydrated ? 'Caricamento…' : saving ? "Accesso in corso…" : "Conferma e accedi"}</Button></> : <Alert severity="error">Link scaduto o non valido.</Alert>}
+    {tokenHash ? <Button variant="contained" disabled={busy} onClick={confirm}>{!hydrated ? 'Caricamento…' : saving ? "Accesso in corso…" : "Conferma e accedi"}</Button> : <Alert severity="error">Link scaduto o non valido.</Alert>}
     {error && <Alert severity="error">{error}</Alert>}<Link href="/login">Richiedi un nuovo link</Link>
   </Stack>;
 }

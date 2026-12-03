@@ -6,7 +6,7 @@ import * as list from '@/app/api/admin/simulations/route';
 import * as detail from '@/app/api/admin/simulations/[id]/route';
 import * as participants from '@/app/api/admin/simulations/[id]/participants/route';
 const id='00000000-0000-0000-0000-000000000111';
-const sim={ id,name:'Test',createdAt:'2026-11-20T12:00:00Z',revision:0,now:'2026-11-20T12:00:00Z',frozenAt:null,closesAt:null,registrationsOpen:false,locked:false,phase:'setup',participants:[] };
+const sim={ id,name:'Test',createdAt:'2026-11-20T12:00:00Z',revision:0,now:'2026-11-20T12:00:00Z',frozenAt:null,closesAt:null,registrationsOpen:false,locked:false,phase:'setup',participants:[],personalParticipant:null,participating:false };
 const context={ params:Promise.resolve({ id }) };
 const req=(body:unknown,method='POST',origin='https://game.test')=>new Request('https://game.test/api/admin/simulations/'+id,{ method,headers:{ 'content-type':'application/json',origin },body:JSON.stringify(body) });
 beforeEach(()=>{ state.admin=false;state.logged=false;state.rpc.mockReset().mockImplementation(async(name:string)=>({ data:name==='list_simulations'?[sim]:sim,error:null })); });
@@ -18,6 +18,14 @@ it.each([false,true])('protects every method before database access, logged=%s',
 it('creates and reads persisted simulations',async()=>{
   state.logged=state.admin=true;expect((await list.POST(req({ name:'Test' }))).status).toBe(201);expect(state.rpc).toHaveBeenCalledWith('create_simulation',{ p_name:'Test' });
   expect((await detail.GET(req({}),context)).status).toBe(200);expect((await list.GET()).status).toBe(200);
+});
+it('creates personal participation only through the session-bound constructor',async()=>{
+  state.logged=state.admin=true;
+  expect((await list.POST(req({name:'Test',participate:true}))).status).toBe(201);
+  expect(state.rpc).toHaveBeenCalledWith('create_personal_simulation',{p_name:'Test'});
+});
+it.each([{name:'Test',participate:'true'},{name:'Test',participate:null},{name:'Test',participate:true,userId:id}])('rejects manipulated personal participation %j',async body=>{
+  state.logged=state.admin=true;expect((await list.POST(req(body))).status).toBe(400);expect(state.rpc).not.toHaveBeenCalled();
 });
 it.each([{ name:'Test',editionId:2027 },{ name:'Test',isAdmin:true },{ name:'\u0000' },{ name:23 }])('rejects untrusted creation %j',async body=>{
   state.logged=state.admin=true;expect((await list.POST(req(body))).status).toBe(400);expect(state.rpc).not.toHaveBeenCalled();

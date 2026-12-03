@@ -2,15 +2,17 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Avatar, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { AVATARS, type AvatarId } from '@/lib/identity-contracts';
 import { PHASES, parseSimulation, type Simulation, type SimulatedParticipant } from '@/lib/simulation-contracts';
 import { requestJson } from '@/lib/clientApi';
 import { useHydrated } from '@/lib/useHydrated';
+import SecretSantaAdmin from '@/components/secret-santa/SecretSantaAdmin';
+import type { SecretStatus } from '@/lib/secret-santa-contracts';
 function localDate(value: string | null) {
   if (!value) return ''; const date = new Date(value); return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0,16);
 }
-export default function SimulationEditor({ initial }: { initial: Simulation }) {
+export default function SimulationEditor({ initial, initialSecret }: { initial: Simulation; initialSecret: SecretStatus }) {
   const [sim, setSim] = useState(initial); const [saving, setBusy] = useState(false); const [error, setError] = useState(''); const [message, setMessage] = useState('');
   const hydrated = useHydrated(); const busy = saving || !hydrated;
   const [remove, setRemove] = useState(false); const [confirmation, setConfirmation] = useState(''); const router = useRouter();
@@ -33,28 +35,24 @@ export default function SimulationEditor({ initial }: { initial: Simulation }) {
   return <Stack spacing={3}>
     <Link href="/admin/simulazioni">Tutte le simulazioni</Link>
     <Typography component="h2" variant="h5">{sim.name}</Typography>
-    <Alert severity="info">{PHASES[sim.phase]} · {sim.participants.length} partecipanti fittizi</Alert>
-    <Typography>Tempo autorevole (UTC): {new Date(sim.now).toISOString()} · {sim.frozenAt ? 'congelato' : 'orologio database'}. Versione {sim.revision}.</Typography>
-    <Typography variant="body2">Lo stato è aggiornato alla lettura dal database. Ricarica per verificare le scadenze con orologio reale.</Typography>
+    <Alert severity="info">{PHASES[sim.phase]} · {sim.participants.length + (sim.personalParticipant ? 1 : 0)} {sim.personalParticipant ? 'partecipanti' : 'partecipanti fittizi'}</Alert>
+    <Typography variant="body2">{new Date(sim.now).toLocaleString('it-IT')} · {sim.frozenAt ? 'Tempo congelato' : 'Tempo reale'}</Typography>
     <Button disabled={busy} onClick={() => void reload()}>Ricarica stato</Button>
     {busy && <Typography role="status">Operazione in corso…</Typography>}{message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
-    <SimulationConfig key={`${sim.revision}:${sim.now}`} sim={sim} busy={busy} save={body => mutate(path,'PATCH',body)} />
+    <SimulationConfig key={`configuration:${sim.revision}`} sim={sim} busy={busy} save={body => mutate(path,'PATCH',body)} />
+    <SecretSantaAdmin key={`secret:${sim.id}:${sim.revision}`} initial={initialSecret} endpoint={`${path}/secret-santa`} disabled={busy} onChange={action => { if (action !== 'schedule') void reload(); }} />
+    {sim.personalParticipant && <Stack spacing={1}><Typography component="h2" variant="h6">{sim.personalParticipant.firstName} {sim.personalParticipant.lastName}</Typography>{sim.participating && <Button component={Link} href={`/profilo#simulazione-${sim.id}`} variant="outlined">Vai al mio profilo</Button>}</Stack>}
     <Stack spacing={1}>
       <Typography component="h2" variant="h6">Tempo simulato</Typography>
-      <Typography variant="body2">Questi comandi usano la configurazione salvata. Nessun’altra partita cambia orologio.</Typography>
       <Button disabled={busy} onClick={() => clock(new Date(Date.parse(sim.now) + 3600_000).toISOString())}>Avanza di un’ora</Button>
       <Button disabled={busy} onClick={() => clock(new Date(Date.parse(sim.now) + 86400_000).toISOString())}>Avanza di un giorno</Button>
       <Button disabled={busy || !sim.frozenAt} onClick={() => clock(null)}>Usa orologio reale</Button>
     </Stack>
     <Typography component="h2" variant="h6">Partecipanti fittizi</Typography>
-    <Typography variant="body2">Per aggiungerli, apri le iscrizioni con una scadenza successiva al tempo della simulazione. Non vengono creati account o email.</Typography>
+    {sim.phase === 'registration_open' && sim.participants.length === 0 && <Button variant="contained" disabled={busy} onClick={() => void mutate(`${path}/generate`,'POST',{})}>{sim.personalParticipant ? 'Genera 29 partecipanti fittizi' : 'Genera 30 partecipanti'}</Button>}
     {sim.phase === 'registration_open' && <ParticipantForm key={`new:${sim.revision}`} busy={busy} submit={body => mutate(`${path}/participants`,'POST',body)} />}
     {sim.participants.length === 0 && <Typography>Nessun partecipante fittizio.</Typography>}
-    {sim.participants.map(p => <Stack key={`${p.id}:${sim.revision}`} spacing={1}>
-      <ParticipantForm participant={p} busy={busy} submit={body => mutate(`${path}/participants`,'PATCH',{ ...body, participantId:p.id })} />
-      <Button disabled={busy || sim.locked} color="error" onClick={() => void mutate(`${path}/participants`,'DELETE',{ participantId:p.id })}>Rimuovi {p.firstName} {p.lastName}</Button>
-    </Stack>)}
-    <Alert severity="info">Disponibili preparazione e iscrizioni. Secret Santa, squadre, regali, voti e classifica richiedono B07–B09.</Alert>
+    {sim.participants.map(p => <SimulationParticipantRow key={`${p.id}:${sim.revision}`} participant={p} gameId={sim.id} busy={busy} locked={sim.locked} update={body => mutate(`${path}/participants`,'PATCH',{...body,participantId:p.id})} remove={() => mutate(`${path}/participants`,'DELETE',{participantId:p.id})} />)}
     <Button color="error" disabled={busy} onClick={() => { setRemove(true); setConfirmation(''); }}>Elimina simulazione</Button>
     <Dialog open={remove} onClose={() => { if (!busy) setRemove(false); }} aria-labelledby="delete-simulation-title">
       <DialogTitle id="delete-simulation-title">Elimina {sim.name}</DialogTitle>
@@ -73,6 +71,13 @@ function SimulationConfig({ sim, busy, save }: { sim: Simulation; busy: boolean;
     <FormControlLabel label="Congela tempo della simulazione" control={<Checkbox checked={frozen} disabled={busy} onChange={e => setFrozen(e.target.checked)} />} />
     {frozen && <TextField type="datetime-local" required label="Tempo simulato (ora del dispositivo)" value={time} onChange={e => setTime(e.target.value)} disabled={busy} slotProps={{ inputLabel:{ shrink:true } }} />}
     <Button type="submit" variant="contained" disabled={busy}>Salva configurazione</Button>
+  </Stack>;
+}
+function SimulationParticipantRow({participant:p,gameId,busy,locked,update,remove}:{participant:SimulatedParticipant;gameId:string;busy:boolean;locked:boolean;update:(body:Record<string,unknown>)=>Promise<void>;remove:()=>Promise<void>}) {
+  const [edit,setEdit]=useState(false);const [confirm,setConfirm]=useState(false);const name=p.firstName+' '+p.lastName;
+  return <Stack spacing={1.5} sx={{borderBottom:'1px solid',borderColor:'divider',pb:2}}><Stack direction="row" alignItems="center" gap={1.5} flexWrap="wrap"><Avatar sx={{bgcolor:'background.default'}}>{AVATARS.find(a=>a.id===p.avatarId)?.symbol}</Avatar><Typography sx={{flex:1,minWidth:100,overflowWrap:'anywhere'}}>{name}</Typography><Button component={Link} href={`/admin/simulazioni/${gameId}/partecipanti/${p.id}`} color="secondary" aria-label={'Apri profilo di '+name}>Apri profilo</Button><Button disabled={busy} onClick={()=>setEdit(!edit)} aria-expanded={edit} aria-label={'Modifica '+name}>Modifica</Button></Stack>
+    {edit && <><ParticipantForm participant={p} busy={busy} submit={update}/><Button color="error" disabled={busy || locked} onClick={()=>setConfirm(true)}>Rimuovi {name}</Button></>}
+    <Dialog open={confirm} onClose={()=>{if(!busy)setConfirm(false);}} aria-labelledby={'remove-'+p.id}><DialogTitle id={'remove-'+p.id}>Rimuovi {name}</DialogTitle><DialogActions><Button autoFocus disabled={busy} onClick={()=>setConfirm(false)}>Indietro</Button><Button color="error" disabled={busy} onClick={()=>void remove()}>Conferma rimozione</Button></DialogActions></Dialog>
   </Stack>;
 }
 function ParticipantForm({ participant, busy, submit }: { participant?: SimulatedParticipant; busy: boolean; submit:(body:Record<string,unknown>)=>Promise<void> }) {

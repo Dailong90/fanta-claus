@@ -7,7 +7,7 @@ import { SignJWT } from "jose";
 
 // HTTP/SSR integration with a loopback stub, never evidence of GoTrue/PostgREST/RLS.
 const ids = { a: "00000000-0000-0000-0000-000000000001", b: "00000000-0000-0000-0000-000000000002", admin: "00000000-0000-0000-0000-000000000003" };
-const accounts = Object.fromEntries(Object.entries(ids).map(([name, id]) => [id, { userId: id, email: `${name}@example.test`, profile: { firstName: name, lastName: "Fixture", avatarId: "santa" }, isAdmin: name === "admin", participating: false }]));
+const accounts = Object.fromEntries(Object.entries(ids).map(([name, id]) => [id, { userId: id, email: `${name}@example.test`, profile: { firstName: name, lastName: "Fixture", avatarId: {a:'009',b:'002',admin:'003'}[name] }, isAdmin: name === "admin", participating: false }]));
 const tokens = new Map(); const refreshes = new Map(); let refreshCount = 0; let legacyAccess = 0; let otpRequests = 0;
 const edition = { editionId: 2026, active: false, registrationsOpen: false };
 async function session(uid, expired = false) {
@@ -65,7 +65,18 @@ try {
     await delay(250);
   }
   check((await call("/api/profile")).status === 401, "anon profile");
-  const home = await call("/"); check(home.status === 200, "SSR home"); const html = await home.text(); check(html.includes("2026") && !html.includes("historical-a"), "only 2026 UI");
+  async function checkHome(label, hrefs) {
+    const response = await call("/"); const html = await response.text();
+    check(response.status === 200 && !html.includes('Functions cannot be passed directly') && !html.includes('NEXT_REDIRECT'), `SSR home ${label}`);
+    check(html.includes('alt="Fanta Claus 2026"') && hrefs.every(href => html.includes(`href="${href}"`)), `home navigation ${label}`);
+    check(html.includes("2026") && !html.includes("historical-a"), `only 2026 UI ${label}`);
+    check(html.includes('fantaclaus.png') && html.includes('#ef4444') && html.includes('#facc15') && !html.includes('Georgia') && !html.includes('Un nome. Un regalo. Una sorpresa.'), `existing Fanta Claus identity ${label}`);
+  }
+  await checkHome('anonymous closed', ['/login']);
+  edition.registrationsOpen = true;
+  await checkHome('anonymous open', ['/login', '/login?mode=register']);
+  edition.registrationsOpen = false;
+  const login = await call('/login'); check(login.status === 200, 'SSR login');
   for (const path of ["/api/categories", "/api/awards", "/api/leaderboard", "/api/votes", "/api/team", "/api/admin/gifts", "/api/admin/base-data"]) check((await call(path)).status === 410, path);
   check((await call("/api/login", { code: "OLD" })).status === 410, "old login disabled");
   check((await call("/api/auth/magic-link", { email: "a@example.test", intent: "register" })).status === 403, "registration closed");
@@ -74,14 +85,16 @@ try {
   const signed = await call("/api/auth/confirm", { tokenHash: "valid-a" }); check(signed.status === 200, "SSR cookie login");
   check(signed.headers.getSetCookie().some(cookie => /HttpOnly/i.test(cookie) && /SameSite=lax/i.test(cookie) && /Secure/i.test(cookie)), "cookie security flags");
   const own = await call("/api/profile"); check(own.status === 200, "persistent cookie session"); check((await own.json()).email === "a@example.test", "own verified profile");
+  await checkHome('participant', ['/profilo']);
   check((await call("/profilo")).status === 200, "SSR profile after refresh/navigation");
   check((await call("/api/profile", { avatarId: "elf", userId: ids.b }, "PATCH")).status === 400, "no body impersonation");
-  check((await call("/api/profile", { avatarId: "elf" }, "PATCH")).status === 200, "own avatar persisted");
+  check((await call("/api/profile", { avatarId: "016" }, "PATCH")).status === 200, "own avatar persisted");
   check((await call("/api/admin/edition")).status === 403, "ordinary user denied admin");
   await call("/api/auth/confirm", { tokenHash: "expired-a" });
   check((await call("/api/profile")).status === 200 && refreshCount > 0, "expired access token refresh via proxy");
   check((await call("/api/logout", {})).status === 200, "real signOut invoked"); check((await call("/api/profile")).status === 401, "cookie removed on logout");
   await call("/api/auth/confirm", { tokenHash: "valid-admin" }); check((await call("/api/admin/edition")).status === 200, "admin role from DB");
+  await checkHome('admin', ['/profilo', '/admin']);
   check((await call("/api/admin/edition", { confirmation: "yes" })).status === 400, "manual confirmation required");
   check((await call("/api/admin/edition", { confirmation: "ATTIVA 2026" })).status === 200, "explicit activation in stub only");
   check(legacyAccess === 0, "no request to historical tables");

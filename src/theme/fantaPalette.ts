@@ -47,3 +47,15 @@ export const fantaPalette = {
   snowDots:
     "radial-gradient(#facc15 1px, transparent 1px), radial-gradient(#fecaca 1px, transparent 1px)",
 };
+
+export const fantaPrimaryButtonSx = {
+  '&:not(.Mui-disabled)': {
+    backgroundImage: fantaPalette.buttonGradient,
+    color: fantaPalette.buttonText,
+    boxShadow: '0 10px 25px rgba(0,0,0,0.25)',
+    '&:hover': {
+      backgroundImage: fantaPalette.buttonGradientHover,
+      boxShadow: '0 12px 30px rgba(0,0,0,0.3)',
+    },
+  },
+} as const;

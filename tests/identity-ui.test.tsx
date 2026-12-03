@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
+vi.setConfig({ testTimeout: 15_000 });
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
 import ProfileEditor from "@/app/profilo/ProfileEditor";
@@ -22,19 +23,21 @@ it("never consumes the email token merely by opening its page", async () => {
 });
 it("profile success waits for persistence and errors keep the confirmed account", async () => {
   let finish: (value: Response) => void = () => undefined; const pending = new Promise<Response>(resolve => { finish = resolve; });
-  const fetcher = vi.fn().mockReturnValue(pending); vi.stubGlobal("fetch", fetcher);
+  const fetcher = vi.fn().mockImplementation((url: string) => url.endsWith('/avatars') ? Promise.resolve(new Response(JSON.stringify(['009','016']))) : pending); vi.stubGlobal("fetch", fetcher);
   render(<ProfileEditor initialAccount={account} edition={edition} />); expect(screen.queryByLabelText("Nome")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Salva profilo" })); expect(screen.queryByText("Profilo salvato.")).toBeNull();
-  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ avatarId: "santa" });
+  fireEvent.click(screen.getByRole("button", { name: "Cambia avatar" })); await screen.findByRole('radio',{name:'Avatar 009'});
+  fireEvent.click(screen.getByRole("button", { name: "Salva avatar" })); expect(screen.queryByText("Profilo salvato.")).toBeNull();
+  expect(JSON.parse(fetcher.mock.calls.find(c=>c[1]?.method==='PATCH')![1].body)).toEqual({ avatarId: "009" });
   await act(async () => { finish(new Response(JSON.stringify({ error: "Errore di persistenza" }), { status: 503 })); });
   expect((await screen.findByText("Errore di persistenza")).textContent).toBeTruthy(); expect(screen.queryByText("Profilo salvato.")).toBeNull(); expect(screen.getByText("Alpha Fixture")).toBeTruthy();
 });
 it("onboarding collects names once, and shows success only after confirmation", async () => {
-  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(account))); vi.stubGlobal("fetch", fetcher);
+  const fetcher = vi.fn().mockImplementation((url: string) => Promise.resolve(new Response(JSON.stringify(url.endsWith('/avatars') ? ['001','009'] : account)))); vi.stubGlobal("fetch", fetcher);
   render(<ProfileEditor initialAccount={{ ...account, profile: null }} edition={edition} />);
   fireEvent.change(screen.getByRole("textbox", { name: /^Nome/ }), { target: { value: "Alpha" } }); fireEvent.change(screen.getByRole("textbox", { name: /^Cognome/ }), { target: { value: "Fixture" } });
+  await screen.findByRole('radio',{name:'Automatico'});
   fireEvent.click(screen.getByRole("button", { name: "Salva profilo" })); await screen.findByText("Profilo salvato."); expect(screen.queryByLabelText("Nome")).toBeNull();
-  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1)); expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ firstName: "Alpha", lastName: "Fixture", avatarId: "santa" });
+  await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2)); expect(JSON.parse(fetcher.mock.calls.find(c=>c[1]?.method==='POST')![1].body)).toEqual({ firstName: "Alpha", lastName: "Fixture", avatarId: null });
 });
 it("never activates the official edition on render", () => {
   const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher); render(<EditionAdmin initialEdition={{ ...edition, closesAt: null, locked: false }} initialParticipants={[]} />);

@@ -20,7 +20,7 @@ try {
   assert.deepEqual(snapshot(),before,'all seven historical tables preserved');
   sql(readFileSync(resolve(root,'supabase/migrations/202611200002_quarantine_legacy.sql'),'utf8'));
   assert.deepEqual(snapshot(),before,'quarantine is repeatable');
-  assert.equal(sql("select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='fc_private' and c.relkind='r' and c.relrowsecurity and c.relforcerowsecurity"),'11');
+  assert.equal(sql("select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='fc_private' and c.relkind='r' and c.relrowsecurity and c.relforcerowsecurity"),'17');
   assert.equal(sql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('fc_api','fc_private') and p.prosecdef and (not coalesce(p.proconfig @> array['search_path=\"\"'],false) or not exists(select 1 from pg_roles r where r.oid=p.proowner and (r.rolsuper or r.rolbypassrls)))"),'0');
   assert.equal(sql("select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace cross join lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a where n.nspname in ('fc_api','fc_private') and a.grantee=0 and a.privilege_type='EXECUTE'"),'0');
   assert.equal(sql("select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace cross join unnest(array['anon','authenticated','service_role']) r where n.nspname='fc_private' and c.relkind='r' and has_table_privilege(r,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')"),'0');

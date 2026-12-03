@@ -5,6 +5,7 @@ const state = vi.hoisted(() => ({ user: null as { id: string; email: string; ema
 vi.mock("@/lib/supabase/server", () => ({ userClient: async () => ({ auth: { getUser: async () => ({ data: { user: state.user }, error: state.userError }), signInWithOtp: state.signIn, verifyOtp: state.verify, exchangeCodeForSession: state.exchange, signOut: state.signOut }, rpc: state.rpc }) }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: state.setCookie }) }));
 import * as profile from "@/app/api/profile/route";
+import * as avatars from '@/app/api/profile/avatars/route';
 import * as enrollment from "@/app/api/enrollment/route";
 import * as admin from "@/app/api/admin/edition/route";
 import * as participants from "@/app/api/admin/participants/route";
@@ -23,9 +24,29 @@ beforeEach(() => {
   state.rpc.mockReset().mockImplementation(async (name: string) => ({ data: ["edition_status", "admin_registration", "activate_current_edition", "configure_registration"].includes(name) ? state.edition : state.account, error: null }));
 });
 function login(admin = false) { state.user = { id: "a", email: "a@example.test", email_confirmed_at: "2026-11-20" }; state.account.isAdmin = admin; }
+it.each([null, undefined])('omitted avatar uses the database allocator: %s', async avatarId => {
+  login(); const response=await profile.POST(request('api/profile',{firstName:'A',lastName:'Fixture',avatarId}));
+  expect(response.status).toBe(200);expect(state.rpc).toHaveBeenCalledWith('create_profile',{p_first_name:'A',p_last_name:'Fixture',p_avatar_id:null});
+});
+it.each(['PAV01','PAV02'])('returns comprehensible allocation conflict %s', async code => {
+  login();state.rpc.mockImplementation(async (name:string)=>name==='my_account'?{data:state.account,error:null}:{data:null,error:{code}});
+  const response=await profile.PATCH(request('api/profile',{avatarId:'016'},'PATCH'));
+  expect(response.status).toBe(409);expect((await response.json()).error).toMatch(/occupat/);
+});
+it.each(['santa','051','001-grandmother.png',true,'',0])('rejects invalid real profile avatar %s',async avatarId=>{
+  login(); expect((await profile.PATCH(request('api/profile',{avatarId},'PATCH'))).status).toBe(400);
+});
+it('availability authenticates, refuses caller IDs, and sends no participant data',async()=>{
+  expect((await avatars.GET(new Request('https://game.test/api/profile/avatars'))).status).toBe(401);
+  login();state.rpc.mockImplementation(async(name:string)=>({data:name==='my_account'?state.account:['001','009'],error:null}));
+  expect((await avatars.GET(new Request('https://game.test/api/profile/avatars?userId=b'))).status).toBe(400);
+  const response=await avatars.GET(new Request('https://game.test/api/profile/avatars'));
+  expect(response.status).toBe(200);expect(await response.json()).toEqual(['001','009']);expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(state.rpc).toHaveBeenCalledWith('available_avatars');
+});
 it("never accepts a legacy cookie or caller identity as a Supabase session", async () => {
   expect((await profile.GET()).status).toBe(401); expect(await (await session.GET()).json()).toEqual({ player: null });
-  expect((await profile.PATCH(request("api/profile", { avatarId: "elf", userId: "b", isAdmin: true }))).status).toBe(401); expect(state.rpc).not.toHaveBeenCalled();
+  expect((await profile.PATCH(request("api/profile", { avatarId: "016", userId: "b", isAdmin: true }))).status).toBe(401); expect(state.rpc).not.toHaveBeenCalled();
 });
 it("checks confirmed email, expired session and service failure separately", async () => {
   login(); state.user!.email_confirmed_at = null; expect((await profile.GET()).status).toBe(401);
@@ -33,20 +54,20 @@ it("checks confirmed email, expired session and service failure separately", asy
   state.userError = { name: "AuthRetryableFetchError", status: 503 }; expect((await profile.GET()).status).toBe(503);
 });
 it("rejects an inconsistent RPC identity", async () => { login(); state.account.userId = "b"; await expect(currentAccount()).rejects.toThrow(/Identità/); });
-it.each([{ avatarId: "elf", userId: "b" }, { avatarId: "elf", firstName: "Attack" }, { avatarId: "elf", isAdmin: true }, { avatarId: "https://evil.test/avatar" }])("rejects manipulated profile %j", async body => {
+it.each([{ avatarId: "016", userId: "b" }, { avatarId: "016", firstName: "Attack" }, { avatarId: "016", isAdmin: true }, { avatarId: "https://evil.test/avatar" }])("rejects manipulated profile %j", async body => {
   login(); expect((await profile.PATCH(request("api/profile", body, "PATCH"))).status).toBe(400); expect(state.rpc.mock.calls.every(([name]) => name === "my_account")).toBe(true);
 });
 it("writes only the current avatar and relies on DB confirmation", async () => {
-  login(); expect((await profile.PATCH(request("api/profile", { avatarId: "elf" }, "PATCH"))).status).toBe(200);
-  expect(state.rpc).toHaveBeenCalledWith("set_avatar", { p_avatar_id: "elf" });
+  login(); expect((await profile.PATCH(request("api/profile", { avatarId: "016" }, "PATCH"))).status).toBe(200);
+  expect(state.rpc).toHaveBeenCalledWith("set_avatar", { p_avatar_id: "016" });
   state.rpc.mockImplementation(async (name: string) => name === "my_account" ? { data: state.account, error: null } : { data: null, error: { code: "42501" } });
-  expect((await profile.PATCH(request("api/profile", { avatarId: "elf" }, "PATCH"))).status).toBe(403);
+  expect((await profile.PATCH(request("api/profile", { avatarId: "016" }, "PATCH"))).status).toBe(403);
 });
 it("validates initial names and refuses reinitialization when DB says profile exists", async () => {
-  login(); expect((await profile.POST(request("api/profile", { firstName: "A", lastName: "Fixture", avatarId: "elf" }))).status).toBe(200);
-  expect((await profile.POST(request("api/profile", { firstName: "\u0000", lastName: "Fixture", avatarId: "elf" }))).status).toBe(400);
+  login(); expect((await profile.POST(request("api/profile", { firstName: "A", lastName: "Fixture", avatarId: "016" }))).status).toBe(200);
+  expect((await profile.POST(request("api/profile", { firstName: "\u0000", lastName: "Fixture", avatarId: "016" }))).status).toBe(400);
   state.rpc.mockImplementation(async (name: string) => name === "my_account" ? { data: state.account, error: null } : { data: null, error: { code: "23505" } });
-  expect((await profile.POST(request("api/profile", { firstName: "Changed", lastName: "Fixture", avatarId: "elf" }))).status).toBe(409);
+  expect((await profile.POST(request("api/profile", { firstName: "Changed", lastName: "Fixture", avatarId: "016" }))).status).toBe(409);
 });
 it.each(["userId", "editionId", "gameId", "owner_id"])("enrollment refuses caller field %s", async key => {
   login(); expect((await enrollment.POST(request("api/enrollment", { [key]: "other" }))).status).toBe(400); expect(state.rpc).not.toHaveBeenCalledWith("join_current_edition");

@@ -1,5 +1,43 @@
 # B03–B07 — avvio locale, collaudo e migrazione controllata
 
+## Home e profilo — 4 dicembre 2026
+
+Versione corrente su **https://fanta-claus.vercel.app**, deployment `dpl_2yde7uiqbosEpBUb22mbNaJTKzu3` READY. L'utente conferma risolto SMTP dopo correzione della password; le indicazioni sui blocchi sotto documentano le diagnosi precedenti. Conferma iniziale mantenuta; reset email reale ancora da verificare separatamente.
+
+La home accompagna iscrizione, attesa estrazione e attesa sblocco. Dopo lo sblocco premere **Scopri nel profilo**, quindi **Scopri il destinatario** nella scheda della propria partita: la lettera mostra «Devi fare il regalo a…». Tornando alla home compare il messaggio di preparare il regalo e dell'avvio successivo del Fanta Claus. L'apertura di un partecipante non cambia lo stato degli altri; il nome resta nel profilo. Le partite precedenti rimangono accessibili dalle rispettive schede.
+
+Migrazione sorgente `20261204085339_secret_santa_home_profile.sql`, online `20261204090856_secret_santa_home_profile`. Applicata con controllo transazionale di conteggi/impronte di dominio, storico e Auth invariati; solo definizioni/grant delle due RPC di metadati. Non rieseguire la catena consolidata con `db push`. Per recuperare l'app si può ripristinare il deployment precedente mantenendo le nuove RPC compatibili; nessun reset/rimozione di sorteggi o rivelazioni.
+
+## Prova con colleghi mediante link — 3 dicembre 2026
+
+**Invio email da sbloccare:** il 3 dicembre la registrazione pubblica restituisce `over_email_send_rate_limit`, confermato dai log Auth. Controllare [Authentication → SMTP](https://supabase.com/dashboard/project/oxmvhxoozkfqrkvxgtyp/auth/smtp) e [Authentication → Rate Limits](https://supabase.com/dashboard/project/oxmvhxoozkfqrkvxgtyp/auth/rate-limits). Se è attivo il servizio integrato, configurare un SMTP personalizzato per raggiungere gli indirizzi dei colleghi; se è già personalizzato, verificare quota email Supabase e limiti del provider. Non disabilitare la conferma email. Prima di considerare disponibile il flusso pubblico verificare invio, ricezione e conferma da una casella reale. Non serve ricreare la partita.
+
+**Mittente scelto e verifica del 4 dicembre:** casella esistente dell'utente su OVH, con conferma iniziale e recupero password mantenuti. I DNS pubblici indicano `ssl0.ovh.net:465` per submission. In Supabase: mittente e username uguali all'indirizzo completo della casella, nome «Fanta Claus», host `ssl0.ovh.net`, porta `465` con SSL/TLS, password della casella. Parametri nella [guida OVH MX Plan](https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/mx-plan/email-generalities). Inserire la password soltanto nel Dashboard; non chiederla in chat e non salvarla nel repository. Dopo il salvataggio, **Rate Limits → Email** a 100/ora come configurazione proposta per il gruppo, conservando l'intervallo di 60 secondi per indirizzo; i limiti del provider restano indipendenti.
+
+La prima prova dopo la configurazione dichiarata salvata restituisce SMTP **535 Authentication failed**: verificare l'accesso alla webmail OVH con le stesse credenziali, poi username completo e password nei campi SMTP. Se la webmail funziona e l'errore persiste dopo correzione/salvataggio, controllare stato della casella e blocchi di invio nel pannello OVH secondo la [diagnostica ufficiale](https://docs.ovhcloud.com/en/guides/web-cloud/email-and-collaborative-solutions/troubleshooting/diagnostic-advanced); non attribuire automaticamente il problema alla sola password. Configurazione e consegna non ancora certificate: completare registrazione con conferma e recupero password reali prima di chiudere il lavoro. Nessun upgrade Vercel necessario.
+
+1. Accedere come admin sul sito pubblicato e aprire **Simulazioni**. Creare una nuova simulazione; conservare **Partecipo anch’io** per partecipare.
+2. Aprire le iscrizioni, impostare la scadenza, salvare. Per colleghi reali lasciare l'orologio reale.
+3. **Crea link d’invito**, poi **Copia link**, oppure copia dal campo con la tastiera. Condividere il link; non generare fittizi se la prova usa soltanto persone reali.
+4. I colleghi si iscrivono dal link: account, conferma email, profilo, home della partita. Controllare **Partecipanti iscritti** nella gestione.
+5. Premere **Ricarica stato** per aggiornare gli iscritti; chiudere le iscrizioni, salvare, sorteggiare e sbloccare. Dalla home **Scopri nel profilo** conduce alla propria lettera; ciascuno vede solo il proprio risultato nel profilo.
+
+Le partite restano in Simulazioni e nel profilo. Dopo uno sblocco creare una nuova partita per una nuova estrazione, riutilizzando gli account. Lottie successive da `public/assets/animation`.
+
+Sorgente `20261203144035_shared_simulation_invitations.sql`, online `20261203151019_shared_simulation_invitations`. Per recupero preferire correzioni in avanti: dopo l'ingresso di più utenti la vecchia PK su `game_id` non può essere ripristinata senza perdere dati. Si possono sospendere le nuove adesioni chiudendo la singola prova. Nessun reset globale. Conferma Auth senza invio e ricezione reale delle email restano evidenze distinte.
+
+## Password e accessi successivi — 3 dicembre 2026
+
+Pubblicazione completata: Vercel Production `dpl_9g5kWqqScFEbPAkyveF1aSewcBnU`, READY su **https://fanta-claus.vercel.app**. Migrazione cloud `20261203135630_password_authentication`, da sorgente `20261203133018_password_authentication.sql`; 25 tabelle preesistenti invariate. Snapshot locale `.local/password-release/`, 207 file verificati, senza commit/push. Evidenze: 310 test, 270 controlli DB, bundle cloud, 52 E2E isolati e 37 controlli pubblici.
+
+L'accesso principale è ora email/password; il Magic Link resta disponibile. Account esistente già collegato: Profilo → «Imposta o cambia password». Account scollegato o password dimenticata: Accedi → «Password dimenticata?» → email → imposta password. La procedura conserva il medesimo account/profilo/ruolo e non iscrive nuovamente al gioco. Non è impostata una password dall'operatore sul conto dell'utente.
+
+Il recupero cloud conserva il template email Supabase già configurato: il callback supporta il flusso PKCE standard nel browser che ha richiesto il recupero. Non serve cambiare callback, credenziali, provider o SMTP per usare questo percorso. Il template recovery diretto versionato è attivo nella configurazione locale; la sua eventuale installazione cloud non è implicita nella migrazione SQL. Non interpretare il test locale Mailpit come prova della consegna del provider pubblico.
+
+Verifiche ripetibili: `npm run build:isolated`, poi `node scripts/test-password-local.mjs` con Docker disponibile. La suite ricostruisce esclusivamente `fanta-claus-test`, avvia la build Next su 3100, prova password/registrazione/recupero/email e sessioni A/B/admin e arresta lo stack test. Non coinvolge `fanta-claus-local`, account personali o cloud. Il template di collaudo contiene entrambe le forme del link per esercitare anche quello predefinito cloud. Nessun token, password o stato autenticato è scritto negli artefatti di verifica.
+
+Migrazione sorgente `20261203133018_password_authentication.sql`: acquisire prima DDL/ACL correnti; la variante di rilascio confronta conteggi/impronte di tutte le tabelle di dominio e storico, incluso `auth.users`, nella stessa transazione. Non eseguire un `db push` globale: le cronologie precedenti cloud/locali sono consolidate diversamente. Nessun dato va cancellato o rigenerato. Recupero del rilascio: ripristinare l'app precedente mantenendo il guard compatibile con le password. Dopo la prima password impostata **non ripristinare il vecchio guard**, che ne cancellerebbe l'hash alle successive operazioni Auth. Nuove versioni SDK richiedono anche la regressione del callback recovery reale.
+
 ## Avatar esclusivi — 3 dicembre 2026
 
 Migrazione online autorizzata `20261203114528_exclusive_avatars`, sorgente `20261203105558_exclusive_avatars.sql`. Non rieseguire la catena consolidata con `db push`. Catalogo privato e chiave generata UNIQUE: i quattro ID precedenti restano salvati e riservano il PNG equivalente. Un profilo esistente, dati delle 24 tabelle preesistenti conservati; nessuna iscrizione aperta. Bundle con guardie in `.local/avatar-work/cloud.sql`. Versione disponibile su **https://fanta-claus.vercel.app**: deployment `dpl_2XFfLmDUHL6PtxK7NQ76aCRhWLko`, commit applicativo `879e541` pubblicato dal branch `codex/b01-b02`.

@@ -1,6 +1,10 @@
 # Fanta Claus 2026
 
-Next.js, React, TypeScript, Material UI e Supabase. Collaudo locale con Magic Link, profili, iscrizioni e simulazioni amministrative indipendenti. Le regole di Secret Santa, squadre, regali, voti e punteggi arriveranno nei blocchi B07–B09.
+Partite di prova con colleghi: da **Simulazioni**, crea una partita, apri le iscrizioni e genera il link condivisibile. Account e risultati restano conservati. [Procedura completa](docs/IDENTITY_EDITION_RUNBOOK.md#prova-con-colleghi-mediante-link--3-dicembre-2026).
+
+La home mostra le fasi del Secret Santa. Dopo lo sblocco, **Scopri nel profilo** porta alla lettera personale; dopo la scoperta, la home invita a preparare il regalo. [Flusso corrente](docs/IDENTITY_EDITION_RUNBOOK.md#home-e-profilo--4-dicembre-2026).
+
+Next.js, React, TypeScript, Material UI e Supabase. Accesso con email/password o Magic Link, profili, iscrizioni, Secret Santa e simulazioni amministrative indipendenti. Punti e squadre 2026 restano nei blocchi successivi. Prima password, recupero e verifiche nel [runbook](docs/IDENTITY_EDITION_RUNBOOK.md#password-e-accessi-successivi--3-dicembre-2026).
 
 Servono Node 24/npm 11. Su un nuovo checkout installare le dipendenze con `npm ci`.
 
@@ -32,7 +36,7 @@ Per gli avvii successivi dello stack Docker basta `npm run dev:local`, senza res
 
 - App: [localhost:3000](http://localhost:3000).
 - Email locali: [Mailpit](http://127.0.0.1:54324).
-- Admin di collaudo: `admin@example.test`, nessuna password. Richiedere un Magic Link come account esistente, aprire l'email più recente in Mailpit e confermare l'accesso.
+- Admin di collaudo: `admin@example.test`, inizialmente senza password. Richiedere un Magic Link come account esistente, aprire l'email più recente in Mailpit e confermare l'accesso. Dal Profilo è possibile impostare la password per gli accessi successivi.
 - Utenti A/B: registrare dal browser `utente.a@example.test` e `utente.b@example.test`, usando sessioni browser distinte.
 
 La fixture locale dura sette giorni, mantiene inattiva l'ufficiale e non modifica servizi remoti. Dal profilo admin aprire «Amministrazione 2026» → «Gestisci simulazioni».

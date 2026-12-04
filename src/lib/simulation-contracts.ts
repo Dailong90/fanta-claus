@@ -1,15 +1,16 @@
 import { isObject } from '@/lib/contracts';
 import { isAvatar, type Profile } from '@/lib/identity-contracts';
-export type SimulationSummary = { id: string; name: string; createdAt: string };
+export type SimulationSummary = { id: string; name: string; createdAt: string; shared?: boolean };
 export type SimulatedParticipant = Profile & { id: string };
-export type Simulation = SimulationSummary & { revision: number; frozenAt: string | null; now: string; registrationsOpen: boolean; closesAt: string | null; locked: boolean; phase: SimulationPhase; participants: SimulatedParticipant[]; personalParticipant: SimulatedParticipant | null; participating: boolean };
+export type Simulation = SimulationSummary & { revision: number; frozenAt: string | null; now: string; registrationsOpen: boolean; closesAt: string | null; locked: boolean; phase: SimulationPhase; participants: SimulatedParticipant[]; personalParticipant: SimulatedParticipant | null; participating: boolean; realParticipants?: SimulatedParticipant[]; invitationToken?: string | null };
 export const PHASES = { setup: 'Preparazione', registration_open: 'Iscrizioni aperte', registration_closed: 'Iscrizioni chiuse', locked: 'Iscrizioni bloccate' } as const;
 export type SimulationPhase = keyof typeof PHASES;
 export function isUuid(value: unknown): value is string { return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value); }
 export function isTimestamp(value: unknown): value is string { return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value)); }
 function summary(value: unknown): SimulationSummary {
   if (!isObject(value) || !isUuid(value.id) || typeof value.name !== 'string' || !value.name.trim() || !isTimestamp(value.createdAt)) throw new Error('Simulazione non valida.');
-  return { id: value.id, name: value.name, createdAt: value.createdAt };
+  if (value.shared !== undefined && typeof value.shared !== 'boolean') throw new Error('Partita non valida.');
+  return { id: value.id, name: value.name, createdAt: value.createdAt, ...(value.shared === undefined ? {} : { shared: value.shared }) };
 }
 export function parseSimulations(value: unknown): SimulationSummary[] {
   if (!Array.isArray(value)) throw new Error('Elenco simulazioni non valido.');
@@ -26,5 +27,9 @@ export function parseSimulation(value: unknown): Simulation {
   const personalParticipant = value.personalParticipant === null ? null : participant(value.personalParticipant);
   if (value.participating && !personalParticipant) throw new Error('Partecipante della simulazione assente.');
   const participants = value.participants.map(participant);
-  return { ...result, revision: value.revision, now: value.now, frozenAt: value.frozenAt, registrationsOpen: value.registrationsOpen, closesAt: value.closesAt, locked: value.locked, phase: value.phase as SimulationPhase, participants, personalParticipant, participating: value.participating };
+  if (value.realParticipants !== undefined && !Array.isArray(value.realParticipants)) throw new Error('Partecipanti non validi.');
+  if (value.invitationToken !== undefined && value.invitationToken !== null && (typeof value.invitationToken !== 'string' || !/^[0-9a-f]{64}$/.test(value.invitationToken))) throw new Error('Invito non valido.');
+  return { ...result, revision: value.revision, now: value.now, frozenAt: value.frozenAt, registrationsOpen: value.registrationsOpen, closesAt: value.closesAt, locked: value.locked, phase: value.phase as SimulationPhase, participants, personalParticipant, participating: value.participating,
+    ...(Array.isArray(value.realParticipants) ? { realParticipants: value.realParticipants.map(participant) } : {}),
+    ...(value.invitationToken === undefined ? {} : { invitationToken: value.invitationToken }) };
 }

@@ -9,14 +9,22 @@ import { requestJson } from '@/lib/clientApi';
 import { useHydrated } from '@/lib/useHydrated';
 import SecretSantaAdmin from '@/components/secret-santa/SecretSantaAdmin';
 import type { SecretStatus } from '@/lib/secret-santa-contracts';
+import AvatarImage from '@/components/AvatarImage';
 function localDate(value: string | null) {
   if (!value) return ''; const date = new Date(value); return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0,16);
 }
-export default function SimulationEditor({ initial, initialSecret }: { initial: Simulation; initialSecret: SecretStatus }) {
+export default function SimulationEditor({ initial, initialSecret, origin = '' }: { initial: Simulation; initialSecret: SecretStatus; origin?: string }) {
   const [sim, setSim] = useState(initial); const [saving, setBusy] = useState(false); const [error, setError] = useState(''); const [message, setMessage] = useState('');
   const hydrated = useHydrated(); const busy = saving || !hydrated;
   const [remove, setRemove] = useState(false); const [confirmation, setConfirmation] = useState(''); const router = useRouter();
   const path = `/api/admin/simulations/${sim.id}`;
+  const realParticipants = sim.realParticipants ?? (sim.personalParticipant ? [sim.personalParticipant] : []);
+  const invitationUrl = sim.invitationToken ? `${origin}/invito/${sim.invitationToken}` : '';
+  async function copyInvitation() {
+    setError(''); setMessage('');
+    try { await navigator.clipboard.writeText(invitationUrl); setMessage('Link copiato.'); }
+    catch { setError('Copia il link dal campo.'); }
+  }
   async function mutate(url: string, method: string, body: Record<string, unknown>) {
     if (busy) return; setBusy(true); setError(''); setMessage('');
     try { setSim(await requestJson(url, parseSimulation, { method, body: JSON.stringify({ ...body, revision: sim.revision }) })); setMessage('Modifiche salvate.'); }
@@ -35,13 +43,16 @@ export default function SimulationEditor({ initial, initialSecret }: { initial: 
   return <Stack spacing={3}>
     <Link href="/admin/simulazioni">Tutte le simulazioni</Link>
     <Typography component="h2" variant="h5">{sim.name}</Typography>
-    <Alert severity="info">{PHASES[sim.phase]} · {sim.participants.length + (sim.personalParticipant ? 1 : 0)} {sim.personalParticipant ? 'partecipanti' : 'partecipanti fittizi'}</Alert>
+    <Alert severity="info">{PHASES[sim.phase]} · {sim.participants.length + realParticipants.length} {realParticipants.length ? 'partecipanti' : 'partecipanti fittizi'}</Alert>
     <Typography variant="body2">{new Date(sim.now).toLocaleString('it-IT')} · {sim.frozenAt ? 'Tempo congelato' : 'Tempo reale'}</Typography>
     <Button disabled={busy} onClick={() => void reload()}>Ricarica stato</Button>
     {busy && <Typography role="status">Operazione in corso…</Typography>}{message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
     <SimulationConfig key={`configuration:${sim.revision}`} sim={sim} busy={busy} save={body => mutate(path,'PATCH',body)} />
+    <Stack spacing={1.5}>
+      {invitationUrl ? <><TextField label="Link d’invito" value={invitationUrl} fullWidth slotProps={{ htmlInput: { readOnly: true, onFocus: (e: React.FocusEvent<HTMLInputElement>) => e.target.select() } }}/><Button variant="outlined" disabled={busy} onClick={() => void copyInvitation()}>Copia link</Button></> : <Button variant="outlined" disabled={busy || sim.phase !== 'registration_open'} onClick={() => void mutate(`${path}/invitation`, 'POST', {})}>Crea link d’invito</Button>}
+    </Stack>
     <SecretSantaAdmin key={`secret:${sim.id}:${sim.revision}`} initial={initialSecret} endpoint={`${path}/secret-santa`} disabled={busy} onChange={action => { if (action !== 'schedule') void reload(); }} />
-    {sim.personalParticipant && <Stack spacing={1}><Typography component="h2" variant="h6">{sim.personalParticipant.firstName} {sim.personalParticipant.lastName}</Typography>{sim.participating && <Button component={Link} href={`/profilo#simulazione-${sim.id}`} variant="outlined">Vai al mio profilo</Button>}</Stack>}
+    {realParticipants.length > 0 && <Stack spacing={1.5}><Typography component="h2" variant="h6">Partecipanti iscritti</Typography>{realParticipants.map(p => <Stack key={p.id} direction="row" spacing={1.5} alignItems="center"><AvatarImage avatarId={p.avatarId} size={40}/><Typography sx={{overflowWrap:'anywhere'}}>{p.firstName} {p.lastName}</Typography></Stack>)}{sim.participating && <Button component={Link} href={sim.invitationToken ? `/partite/${sim.id}` : `/profilo#simulazione-${sim.id}`} variant="outlined">{sim.invitationToken ? 'Apri partita' : 'Vai al mio profilo'}</Button>}</Stack>}
     <Stack spacing={1}>
       <Typography component="h2" variant="h6">Tempo simulato</Typography>
       <Button disabled={busy} onClick={() => clock(new Date(Date.parse(sim.now) + 3600_000).toISOString())}>Avanza di un’ora</Button>
@@ -49,7 +60,7 @@ export default function SimulationEditor({ initial, initialSecret }: { initial: 
       <Button disabled={busy || !sim.frozenAt} onClick={() => clock(null)}>Usa orologio reale</Button>
     </Stack>
     <Typography component="h2" variant="h6">Partecipanti fittizi</Typography>
-    {sim.phase === 'registration_open' && sim.participants.length === 0 && <Button variant="contained" disabled={busy} onClick={() => void mutate(`${path}/generate`,'POST',{})}>{sim.personalParticipant ? 'Genera 29 partecipanti fittizi' : 'Genera 30 partecipanti'}</Button>}
+    {sim.phase === 'registration_open' && sim.participants.length === 0 && realParticipants.length < 30 && <Button variant="contained" disabled={busy} onClick={() => void mutate(`${path}/generate`,'POST',{})}>{realParticipants.length ? `Genera ${30 - realParticipants.length} partecipanti fittizi` : 'Genera 30 partecipanti'}</Button>}
     {sim.phase === 'registration_open' && <ParticipantForm key={`new:${sim.revision}`} busy={busy} submit={body => mutate(`${path}/participants`,'POST',body)} />}
     {sim.participants.length === 0 && <Typography>Nessun partecipante fittizio.</Typography>}
     {sim.participants.map(p => <SimulationParticipantRow key={`${p.id}:${sim.revision}`} participant={p} gameId={sim.id} busy={busy} locked={sim.locked} update={body => mutate(`${path}/participants`,'PATCH',{...body,participantId:p.id})} remove={() => mutate(`${path}/participants`,'DELETE',{participantId:p.id})} />)}

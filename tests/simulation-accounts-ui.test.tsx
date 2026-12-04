@@ -21,9 +21,9 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('shows persisted simulation participation even when the official game is inactive',async()=>{
  const fetcher=vi.fn().mockResolvedValue(new Response(JSON.stringify({phase:'waiting',recipient:null,scheduledAt:null})));vi.stubGlobal('fetch',fetcher);
  render(<AppThemeProvider><EditionFrame title="Il tuo profilo"><ProfileEditor initialAccount={account} edition={{editionId:2026,active:false,registrationsOpen:false}} initialSimulations={[sim]}/></EditionFrame></AppThemeProvider>);
- expect(screen.getByRole('heading',{name:sim.name})).toBeTruthy();
+ expect(screen.queryByRole('heading',{name:sim.name})).toBeNull();
  expect(screen.getByRole('link',{name:'Gestisci simulazione'}).getAttribute('href')).toBe('/admin/simulazioni/'+sim.id);
- await screen.findByText('In attesa dello sblocco');
+ await screen.findByText('Gli elfi stanno preparando il sorteggio… ancora un po’ di pazienza!');
  await waitFor(()=>expect(fetcher).toHaveBeenCalled());
  expect(fetcher.mock.calls.every(c=>c[0]==='/api/profile/simulations/'+sim.id+'/secret-santa')).toBe(true);
  review('profile');

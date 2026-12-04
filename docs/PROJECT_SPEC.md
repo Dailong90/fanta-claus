@@ -1,5 +1,73 @@
 # Fanta Claus — specifiche funzionali
 
+## Scadenza iscrizioni nella home — 4 dicembre 2026
+
+Nel benvenuto della home, finché le iscrizioni ufficiali sono aperte, sostituire il chip «Iscrizioni aperte» con «Iscrizioni aperte fino al», data e ora salvate nella partita e conto alla rovescia con giorni, ore, minuti e secondi. Verde del tema, cifre grandi e font serif coerente con il titolo; layout responsive. Data e ora italiane in `Europe/Rome`. Alla scadenza o alla chiusura anticipata ritornano «Iscrizioni chiuse» e accesso, senza azione di iscrizione. Le proroghe si aggiornano senza ricaricamento. Rimuovere «Iscriviti per partecipare e scoprire a chi fare il regalo.» dal componente di benvenuto condiviso. Nessuna modifica alle iscrizioni o ai sorteggi; pubblicazione online richiesta espressamente.
+
+## Profilo e lettera riapribile — 4 dicembre 2026
+
+Revisione richiesta: avatar premibile con matita sovrapposta in basso a destra, senza pulsante testuale separato; nome ed email conservati. Rimuovere dal profilo il blocco informativo «Edizione 2026»/stato iscrizioni e il nome della partita usato nei test. L'azione di iscrizione resta disponibile nella finestra aperta, ove già prevista; collegamenti alla partita e gestione amministrativa conservati. L'utente indica una sola partita alla volta come esperienza prevista: questa revisione visiva non introduce vincoli nuovi sulle partecipazioni esistenti.
+
+Dopo la scoperta personale, valorizzare «Devi fare il regalo a…», avatar e nome del destinatario dentro la lettera aperta, con busta visibile dietro. Comandi «Chiudi lettera» e «Apri lettera» per ripetere l'animazione nei due versi. La chiusura nasconde il destinatario nella vista corrente; non annulla la rivelazione persistita. Un nuovo accesso mostra direttamente la lettera aperta. Riaperture locali senza ulteriori POST, controlli accessibili da tastiera e rispetto del movimento ridotto. Nessun nuovo testo esplicativo o cambiamento del sorteggio.
+
+**Rifinitura successiva richiesta con pubblicazione diretta:** busta con proporzioni da lettera, circa 3:2, al posto del rettangolo schiacciato; pulsazione non lineare quando chiusa, con due impulsi morbidi e pausa. Apertura con distacco del sigillo, riflesso dorato, piccole scintille e foglio che sale e si assesta. Controlli sotto la lettera gialli come i pulsanti principali. Pacco e promemoria assenti prima e durante la prima scoperta; dopo la prima apertura conclusa restano visibili anche richiudendo e riaprendo la lettera, e ai successivi accessi. Gli effetti rispettano il movimento ridotto e non modificano la persistenza.
+
+## Gestione utenti amministrativa — 4 dicembre 2026
+
+L'utente ha richiesto implementazione e pubblicazione della sezione **Utenti**, accessibile dal menu admin e dall'amministrazione. Struttura confermata: ricerca per nome/email, elenco paginato di tutti gli account Auth (anche senza conferma o profilo), nome/avatar, email, conferma email, completamento profilo, ultimo accesso, ruolo amministrativo e partecipazioni a ufficiale/simulazioni. Azioni concordate: **Password**, **Partite**, **Elimina**. Nessun destinatario Secret Santa nella UI, nel payload o nelle RPC di gestione utenti.
+
+L'admin può impostare una nuova password senza leggere quella precedente; il salvataggio conserva UUID, profilo, ruoli e partecipazioni. Le partecipazioni 2026 si modificano insieme, anche con iscrizioni chiuse o ufficiale inattiva, purché non sia mai avvenuto il primo sorteggio. Un'aggiunta richiede email confermata e profilo completo. Le partite già sorteggiate rimangono bloccate anche dopo annullamento: regola espressamente confermata dall'utente. Le altre partite dello stesso account restano modificabili. Nessuna attivazione o riapertura delle iscrizioni conseguente a un intervento admin.
+
+L'eliminazione richiede la riscrittura dell'email ed elimina atomicamente account, profilo e adesioni consentite, liberando l'avatar. Partite e storico 2025 si conservano. Protezioni: account proprio, amministratori, partecipanti a partite già sorteggiate e account referenziati nello storico amministrativo non eliminabili da questa sezione. Nessuna gestione o promozione dei ruoli aggiunta. Feedback brevi di persistenza/errore, finestre accessibili e layout responsive nel design esistente.
+
+L'utente ha inoltre autorizzato esplicitamente il collaudo online con quattro account temporanei (uno admin), una simulazione separata e rimozione finale dei soli dati di prova. Stato e limiti delle verifiche nell'audit.
+
+## Attesa nel profilo — 4 dicembre 2026
+
+Su richiesta dell'utente, prima dello sblocco il profilo mostra `Waiting.json` in loop al posto della lettera chiusa. Testo scelto: «Gli elfi stanno preparando il sorteggio… ancora un po’ di pazienza!». Movimento ridotto: primo frame statico; nessun controllo aggiuntivo. Titolo, aggiornamento e data programmata esistenti conservati. Dopo lo sblocco restano lettera, comando di scoperta e apertura personale attuali. La revisione riguarda il componente condiviso di rivelazione, anche nei profili delle simulazioni; le home restano nei propri stati.
+
+**Revisione successiva:** nel profilo rimuovere il titolo visibile «Secret Santa» e la card interna (bordo, sfondo e padding). Animazione e frase direttamente nella card principale, con Waiting più grande: 300/360 px, adattato alla larghezza disponibile. La lettera pronta e la scoperta rimangono nello stesso spazio senza card aggiuntiva. L'utente richiede la pubblicazione immediata delle modifiche concordate in questo intervento.
+
+**Ultima scelta dell'asset:** `blue loading.json` sostituisce la clessidra Waiting. Stesse dimensioni, posizione centrata, loop, frase e movimento ridotto; pubblicazione richiesta. Gli asset originali restano conservati.
+
+**Dopo la scoperta:** aggiungere `Groovy gift.json` sotto il risultato personale, dopo l'apertura della lettera, conservando nome/avatar e animazione di scoperta esistenti. Frase scelta dall'utente prima dell'integrazione: «Prepara il regalo con cura: il nome resta un segreto tra te e gli elfi!». Nessuna nuova card; animazione centrata e responsive, statica con movimento ridotto. Disponibile anche tornando su un risultato già scoperto; nessuna rivelazione aggiuntiva causata dall'animazione.
+
+Su richiesta successiva rimossa la stellina decorativa sotto il nome, percepita come un «+»; non era un controllo e non aveva una funzione di gioco.
+
+**Presentazione finale richiesta:** tutta la frase verde, con lo stesso carattere Georgia corsivo, peso e dimensione per entrambe le parti. Righe bilanciate, «gli elfi!» mantenuto insieme per evitare l'ultima parola isolata, testo centrato e adattato alla card su mobile e desktop. Parole e significato concordati conservati; questa decisione supera la prima variante a due livelli tipografici.
+
+## Babbo Natale e titolo del benvenuto — revisione del 4 dicembre 2026
+
+Su richiesta dell'utente, il nuovo `Papa Noel, Santa Claus animation.json` sostituisce la renna nel benvenuto. Nella home il logo della card centrale viene rimosso; l'animazione è centrata e più grande (300/360 px, adattata agli schermi piccoli), in loop. Sotto: titolo «Benvenuto al Secret Santa», con «Benvenuto al» verde e «Secret Santa» grande, rosso, corsivo con accento dorato; poi descrizione e azioni già concordate. Il logo della navbar e le home degli iscritti restano nei contesti esistenti. L'utente ha successivamente richiesto di eliminare il tasto pausa: loop senza controlli visibili, statico con movimento ridotto. Questa revisione supera disposizione e ciclo singolo della prima renna sotto.
+
+## Prima Lottie nel benvenuto — 4 dicembre 2026
+
+L'utente ha fornito `public/assets/animation/Reindeer.json` e richiesto integrazione e pubblicazione nella schermata di benvenuto per l'iscrizione. La renna compare tra titolo e descrizione del benvenuto, anche dal link d'invito; nessuna animazione aggiunta alle fasi di chi è già iscritto. Riproduzione di un ciclo di circa 4,8 secondi, statica con movimento ridotto; decorativa e indipendente da iscrizione/dati. Asset originale conservato, senza nuovi testi o controlli.
+
+## Home e scoperta nel profilo — decisioni del 4 dicembre 2026
+
+La home accompagna fino al Secret Santa: accoglienza con breve descrizione e iscrizione; attesa dell'estrazione per chi è iscritto; attesa dello sblocco dopo il sorteggio; «Scopri nel profilo» quando i risultati sono disponibili. La lettera e il nome sono esclusivamente nel profilo della partita, con dicitura «Devi fare il regalo a…» e animazione esistente. Dopo l'apertura personale la home mostra «Prepara il regalo con cura. A breve partirà il Fanta Claus.». Nessuna regola futura anticipata e nessun elenco pubblico dei partecipanti. Questa decisione supera la rivelazione nella home concordata il 3 dicembre.
+
+SMTP: l'utente conferma risolto l'errore correggendo la password della casella. Le quattro identità reali presenti risultano confermate; il recupero email reale non è stato nuovamente collaudato dall'agente.
+
+## Conferma email e invio definitivo — decisione del 3 dicembre 2026
+
+Dopo il blocco SMTP pubblico è stata valutata la registrazione immediata senza verifica. L'utente ha scelto di mantenere la conferma email iniziale, oltre al recupero password via email, poiché SMTP occorre comunque per il recupero. Nessuna disattivazione di Confirm Email o modifica ai controlli di identità; login principale email/password e Magic Link alternativo già concordato conservati.
+
+Il mittente deve sostenere anche l'uso finale con oltre 30 colleghi. L'utente dispone di un account Resend, ma non di un dominio disponibile; dopo il blocco della creazione di una nuova Gmail ha scelto di usare una propria casella già esistente, con nome mittente «Fanta Claus» e quota Supabase adeguata. DNS e submission SMTP individuano OVH per la casella scelta; configurazione dichiarata salvata il 4 dicembre, autenticazione rifiutata alla prima prova e ancora da risolvere. Nessun servizio a pagamento autorizzato. Il volume di utenti non coincide con il volume giornaliero di email. Il flusso pubblico è concluso solo dopo la verifica di invio, ricezione/conferma della registrazione e recupero password reali; lo stato operativo è nell'audit.
+
+## Partite condivise — decisioni del 3 dicembre 2026
+
+Autorizzati implementazione e rilascio: link unico condivisibile per partita, più account reali iscritti durante la sua finestra, anche con ufficiale inattiva/chiusa. Il caso richiesto è creatore + quattro colleghi, senza limite artificiale di cinque. Il creatore può partecipare; i colleghi non diventano admin. Account e partite restano salvati; dopo uno sblocco si ripete creando una nuova partita con gli stessi account.
+
+Dal link si mostra nome e «Iscriviti»; seguono accesso/registrazione, conferma email e profilo, poi adesione e home della partita. Nell'attesa solo «In attesa dell’estrazione», poi «In attesa dello sblocco», con accesso al profilo/cambio avatar e gestione password/logout esistenti. Dopo lo sblocco rivelazione personale nella home. Nessun elenco partecipanti nella pagina normale: resta nella gestione. Gli iscritti possono tornare dal link anche dopo la chiusura. La conferma può proseguire in un altro browser.
+
+Le Lottie saranno fornite dall'utente in `public/assets/animation`; nessun player/asset aggiunto ora. B08/B09 andranno estesi anche alle prove quando saranno implementati con regole approvate. Dati 2025, prove già sorteggiate e ufficiale sono conservati. Evidenze e limiti del rilascio nell'audit.
+
+## Accesso con password — decisione del 3 dicembre 2026
+
+L'utente ha richiesto e autorizzato implementazione completa e pubblicazione: email/password come accesso principale, credenziali salvabili nel browser, sessione riutilizzata e Magic Link conservato come alternativa. Gli account esistenti impostano una password sullo stesso UUID dal Profilo oppure con «Password dimenticata?». I nuovi account scelgono la password all'iscrizione e confermano l'email. Recupero mediante email monouso Supabase, senza creare un nuovo account. Nome, avatar, ruoli e partecipazioni restano associati all'identità originaria. Questa decisione supera il precedente requisito «senza password»; cambio email e collegamento allo storico rimangono fuori ambito. Verifiche e rilascio sono registrati nell'audit.
+
 ## Avatar natalizi esclusivi — 3 dicembre 2026
 
 Integrati i **50 PNG originali** di `public/assets/avatars/`, numerazione continua 001–050, senza rinomine o duplicazioni. La raccolta è riservata ai profili degli account reali: il completamento del profilo prenota l'avatar anche prima dell'iscrizione distinta al 2026. I personaggi fittizi delle simulazioni conservano le quattro scelte precedenti e non consumano questa disponibilità.
@@ -200,9 +268,9 @@ Questi ruoli descrivono lo snapshot storico 2025 e non autorizzano a conservare 
 
 ### R26-02 — Registrazione, autenticazione e profilo
 
-- Sostituire i vecchi codici personali con **Supabase Auth e Magic Link tramite email**, senza password. Il metodo è scelto: password e OTP email non sono alternative funzionali ancora aperte.
+- Sostituire i vecchi codici personali con **Supabase Auth, email/password come accesso principale e Magic Link come alternativa**, secondo la decisione del 3 dicembre 2026. La sessione persistente deve consentire il ritorno senza richiedere nuovamente le credenziali quando ancora valida.
 - Registrazione autonoma, senza approvazione amministrativa e senza filtro sul dominio email. Il link della web app sarà condiviso nel gruppo WhatsApp aziendale: **la disponibilità del link non costituisce una restrizione tecnica agli utenti aziendali** e non verifica l'appartenenza all'azienda.
-- Dopo la chiusura delle iscrizioni gli utenti già registrati devono continuare ad accedere. Il blocco di una nuova iscrizione non deve bloccare la richiesta/uso del Magic Link di un account esistente.
+- Dopo la chiusura delle iscrizioni gli utenti già registrati devono continuare ad accedere, impostare o recuperare la password. Il blocco di una nuova iscrizione non deve bloccare password o Magic Link di un account esistente.
 - Profilo con nome, cognome e avatar scelto da una raccolta predefinita. L'utente può modificare soltanto l'avatar; nome e cognome possono essere corretti dagli amministratori.
 - Identità stabile ricavata da una sessione verificata sul server, condivisa da API e autorizzazioni database. ID in parametri, body, header o localStorage non identificano autorevolmente l'utente e non possono modificarne l'identità o i privilegi.
 - L'eventuale associazione allo storico 2025 richiede una procedura verificata, senza dedurre identità dal nome o da ID forniti dal browser; la conservazione del 2025 non impone di esporlo nell'app.
@@ -282,7 +350,7 @@ I requisiti precedenti sono approvati. La tabella conserva le proposte tecniche 
 | T02 | Transazione DB, coordinamento per partita, vincoli e gestione retry per il sorteggio | Atomicità, unicità, nessuna autoassegnazione; concorrenza tra esecuzione programmata, manuale, annullamento e sblocco |
 | T03 | Meccanismo affidabile per il sorteggio programmato su Vercel, con recupero degli errori | Verificare frequenza, puntualità, limiti, autenticazione del job, retry e costi; nessun provider o piano a pagamento scelto |
 | T04 | Seconda istanza Supabase e deployment di collaudo separato | Isolamento effettivo di credenziali, dati, callback, job, cache e operazioni di eliminazione; più simulazioni indipendenti |
-| T05 | Integrazione Supabase Auth con sessioni server, redirect/callback e consegna Magic Link; valutare SMTP e librerie necessarie | API/compatibilità correnti, limiti, consegna reale e accesso dopo chiusura; scelta del metodo già fissata a Magic Link |
+| T05 | Integrazione Supabase Auth con password, sessioni server, redirect/callback, Magic Link e recupero; valutare SMTP | API/compatibilità correnti, limiti, consegna reale e accesso/recupero dopo chiusura |
 | T06 | Controllo versione/serializzazione delle scritture e strategia per test E2E, tempo e partecipanti fittizi | Nessuna perdita da richieste fuori ordine o più tab; simulazioni distinte dai test reali di sicurezza e database |
 
 ## Registro decisioni e questioni funzionali rimandate
@@ -291,7 +359,7 @@ Gli ID D01–D10 sono conservati per non invalidare i riferimenti dell'audit. «
 
 | ID | Stato dopo il consolidamento | Parte ancora da definire |
 | --- | --- | --- |
-| D01 | Confermati Magic Link Supabase, niente password, registrazione autonoma senza filtro dominio e accesso degli esistenti dopo chiusura | Eventuali casi eccezionali di recupero/cambio email; consegna e sessioni sono verifiche tecniche T05 |
+| D01 | Dal 3 dicembre 2026: email/password principale, Magic Link alternativo, prima password e recupero sullo stesso account; registrazione autonoma senza filtro dominio e accesso degli esistenti dopo chiusura | Cambio email e relativi casi eccezionali; consegna e sessioni sono verifiche tecniche T05 |
 | D02 | Aperta: eventuale collegamento verificato dei partecipanti 2025 alle email | Procedura e necessità di associazione; nessun legame dedotto dal nome e nessuna UI storico richiesta |
 | D03 | Confermati più admin partecipanti, poteri R26-06 e nessuna lettura dei destinatari altrui | Ruolo globale/per edizione, concessione e revoca |
 | D04 | Confermati finestra programmata dopo sorteggio, autosave più conferma facoltativa, squadre incomplete, correzioni admin ed effetto delle esclusioni | Nuove regole di composizione: numero, capitano, moltiplicatori, autoselezione e relativi vincoli; comportamento di squadre senza membri |

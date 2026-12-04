@@ -3,7 +3,7 @@ const state = vi.hoisted(() => ({ user: null as { id: string; email: string; ema
   account: { userId: "a", email: "a@example.test", profile: { firstName: "A", lastName: "Fixture", avatarId: "santa" }, isAdmin: false, participating: false },
   edition: { editionId: 2026, active: false, registrationsOpen: false, closesAt: null, locked: false }, rpc: vi.fn(), signIn: vi.fn(), verify: vi.fn(), exchange: vi.fn(), signOut: vi.fn(), setCookie: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ userClient: async () => ({ auth: { getUser: async () => ({ data: { user: state.user }, error: state.userError }), signInWithOtp: state.signIn, verifyOtp: state.verify, exchangeCodeForSession: state.exchange, signOut: state.signOut }, rpc: state.rpc }) }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ set: state.setCookie }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: state.setCookie, get: () => undefined }) }));
 import * as profile from "@/app/api/profile/route";
 import * as avatars from '@/app/api/profile/avatars/route';
 import * as enrollment from "@/app/api/enrollment/route";
@@ -14,6 +14,7 @@ import * as confirm from "@/app/api/auth/confirm/route";
 import * as callback from "@/app/auth/callback/route";
 import * as logout from "@/app/api/logout/route";
 import * as session from "@/app/api/session/route";
+import * as edition from '@/app/api/edition/route';
 import { currentAccount } from "@/lib/auth";
 import { appOrigin, authConfig, authCookieOptions } from "@/lib/supabase/config";
 import { retiredLegacyRoute } from "@/lib/retiredLegacy";
@@ -24,6 +25,14 @@ beforeEach(() => {
   state.rpc.mockReset().mockImplementation(async (name: string) => ({ data: ["edition_status", "admin_registration", "activate_current_edition", "configure_registration"].includes(name) ? state.edition : state.account, error: null }));
 });
 function login(admin = false) { state.user = { id: "a", email: "a@example.test", email_confirmed_at: "2026-11-20" }; state.account.isAdmin = admin; }
+it('public edition exposes the configured deadline without account or admin data', async () => {
+  state.rpc.mockResolvedValue({ data: { editionId: 2026, active: true, registrationsOpen: true, closesAt: '2026-12-10T18:00:00Z', locked: false, assignments: ['private'] }, error: null });
+  const response = await edition.GET();
+  expect(response.status).toBe(200);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+  expect(await response.json()).toEqual({ editionId: 2026, active: true, registrationsOpen: true, closesAt: '2026-12-10T18:00:00Z' });
+  expect(state.rpc).toHaveBeenCalledWith('edition_status');
+});
 it.each([null, undefined])('omitted avatar uses the database allocator: %s', async avatarId => {
   login(); const response=await profile.POST(request('api/profile',{firstName:'A',lastName:'Fixture',avatarId}));
   expect(response.status).toBe(200);expect(state.rpc).toHaveBeenCalledWith('create_profile',{p_first_name:'A',p_last_name:'Fixture',p_avatar_id:null});
@@ -101,7 +110,10 @@ it("does not enumerate unknown emails and reports rate limit or delivery error",
 it("confirms only an email token hash, including single-use/expired errors", async () => {
   expect((await confirm.POST(request("api/auth/confirm", { tokenHash: "test_hash" }))).status).toBe(200); expect(state.verify).toHaveBeenCalledWith({ token_hash: "test_hash", type: "email" });
   state.verify.mockResolvedValue({ error: { code: "otp_expired" } }); expect((await confirm.POST(request("api/auth/confirm", { tokenHash: "test_hash" }))).status).toBe(400);
-  expect((await confirm.POST(request("api/auth/confirm", { tokenHash: "test_hash", type: "recovery" }))).status).toBe(400);
+  state.verify.mockResolvedValue({ error: null });
+  expect((await confirm.POST(request("api/auth/confirm", { tokenHash: "test_hash", type: "recovery" }))).status).toBe(200);
+  expect(state.verify).toHaveBeenLastCalledWith({ token_hash: 'test_hash', type: 'recovery' });
+  expect((await confirm.POST(request("api/auth/confirm", { tokenHash: "test_hash", type: "sms" }))).status).toBe(400);
 });
 it("refuses cross-origin writes before Auth", async () => {
   expect((await confirm.POST(request("api/auth/confirm", { tokenHash: "test_hash" }, "POST", { origin: "https://evil.test" }))).status).toBe(403); expect(state.verify).not.toHaveBeenCalled();

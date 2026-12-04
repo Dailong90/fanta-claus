@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Link from 'next/link';
 import { Alert, Button, FormControlLabel, Radio, RadioGroup, Stack, TextField, Typography } from "@mui/material";
 import { requestJson } from "@/lib/clientApi";
 import { isObject } from "@/lib/contracts";
@@ -17,6 +18,7 @@ export default function MagicLinkForm({ registrationsOpen, invalidLink, register
     {!registrationsOpen && <Typography variant="body2" color="text.secondary">Nuove iscrizioni chiuse</Typography>}
     <TextField type="email" label="Email" autoComplete="email" autoCapitalize="none" required value={email} onChange={e=>setEmail(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:254}}}/>
     <Button type="submit" variant="contained" size="large" disabled={busy}>{!hydrated?'Caricamento…':saving?'Invio in corso…':'Invia link di accesso'}</Button>
+    <Button component={Link} href="/login" color="inherit">Accedi con password</Button>
     {message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
   </Stack>;
 }

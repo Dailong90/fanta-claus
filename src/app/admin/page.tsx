@@ -13,5 +13,5 @@ export default async function AdminPage() {
   const client = await userClient(); const { data, error } = await client.rpc("admin_participants"); if (error) rpcFailure(error);
   const registration = await client.rpc("admin_registration"); if (registration.error) rpcFailure(registration.error);
   const secret = parseSecretStatus(await secretRpc('secret_admin_status', { p_game_id: null }));
-  return <EditionFrame title="Amministrazione" wide><p><Link href="/admin/simulazioni">Gestisci simulazioni</Link></p><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} /></EditionFrame>;
+  return <EditionFrame title="Amministrazione" wide><p><Link href="/admin/utenti">Gestisci utenti</Link></p><p><Link href="/admin/simulazioni">Gestisci simulazioni</Link></p><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} /></EditionFrame>;
 }

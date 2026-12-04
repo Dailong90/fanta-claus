@@ -39,21 +39,21 @@ try {
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`);
   await db.exec(await readFile(new URL("./sql/legacy-fixture.sql", import.meta.url), "utf8"));
   const before = await snapshot(); await migrate(); check(await snapshot(), before, "every legacy value preserved by migrations");
-  check(await scalar("select fc_api.edition_status() as value"), { editionId: 2026, active: false, registrationsOpen: false }, "inactive, closed by default");
+  check(await scalar("select fc_api.edition_status() as value"), { editionId: 2026, active: false, registrationsOpen: false, closesAt: null }, "inactive, closed by default");
   await fails("insert into auth.users(id,email) values (gen_random_uuid(),'blocked@example.test')", "42501");
   for (const [name, id] of Object.entries(ids)) {
     await db.query("insert into fc_private.auth_bootstrap values ($1, now() + interval '1 hour')", [`${name}@example.test`]);
     await db.query("insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values ($1,$2,$3,'{\"is_admin\":true}')", [id, `${name}@example.test`, name === "unverified" ? null : new Date()]);
   }
   check(await scalar("select count(*)::int as value from fc_private.auth_bootstrap"), 0, "single use bootstrap consumed");
-  // Simulate GoTrue's temporary hash and email confirmation, not a password login.
+  // Email confirmation must preserve a password chosen during signup.
   await db.query("insert into fc_private.auth_bootstrap values ('temporary@example.test', now()+interval '1 hour')");
   const temporary = '00000000-0000-0000-0000-000000000099';
   await db.query("insert into auth.users(id,email,encrypted_password) values ($1,'temporary@example.test','internal-temporary-hash')", [temporary]);
   await db.query("update auth.users set email_confirmed_at=now() where id=$1", [temporary]);
-  check(await scalar("select encrypted_password as value from auth.users where id=$1", [temporary]), null, "confirmation removes temporary hash");
+  check(await scalar("select encrypted_password as value from auth.users where id=$1", [temporary]), 'internal-temporary-hash', "confirmation preserves password hash");
   await actor("anon");
-  check(await scalar("select fc_api.edition_status() as value"), { editionId: 2026, active: false, registrationsOpen: false });
+  check(await scalar("select fc_api.edition_status() as value"), { editionId: 2026, active: false, registrationsOpen: false, closesAt: null });
   await fails("select fc_api.my_account()", "42501");
   await fails("select * from fc_private.profiles", "42501");
   await actor("authenticated", ids.unverified); await fails("select fc_api.my_account()", "42501");
@@ -113,7 +113,11 @@ try {
   await root(); await fails("insert into auth.users(id,email,email_confirmed_at) values (gen_random_uuid(),'after-closure@example.test',now())", "42501");
   await fails("update auth.users set email='impersonation@example.test' where id=$1", "42501", [ids.a]);
   await fails("update auth.users set email_change='other@example.test' where id=$1", "42501", [ids.a]);
-  await fails("update auth.users set encrypted_password='fake-hash' where id=$1", "42501", [ids.a]);
+  await db.query("update auth.users set encrypted_password='fixture-hash' where id=$1", [ids.a]);
+  check(await scalar("select encrypted_password as value from auth.users where id=$1", [ids.a]), 'fixture-hash', 'Auth can set a password without changing identity');
+  await actor('authenticated', ids.a);
+  await fails("update auth.users set encrypted_password='forbidden-hash' where id=$1", '42501', [ids.b]);
+  await root();
   // Other editions and simulations: no general-purpose API accepts a game/edition ID.
   await db.exec("insert into fc_private.editions(id) values (2027); insert into fc_private.games(edition_id,kind) values (2027,'official'),(2026,'simulation'),(2026,'simulation');");
   await db.query("insert into fc_private.participations(game_id,edition_id,user_id) select id,2027,$1 from fc_private.games where edition_id=2027", [ids.late]);
@@ -145,8 +149,8 @@ try {
     for (const table of legacy) check(await scalar("select bool_and(not has_table_privilege($1,$2,p)) as value from unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p", [role, `public.${table}`]), true, `${role} has no legacy grants on ${table}`);
     for (const table of ["editions", "profiles", "edition_admins", "games", "game_config", "participations", "secret_assignments", "auth_bootstrap"]) check(await scalar("select bool_and(not has_table_privilege($1,$2,p)) as value from unnest(array['INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p", [role, `fc_private.${table}`]), true, `${role} has no direct mutations on ${table}`);
   }
-  check(await scalar("select count(*)::int as value from pg_tables where schemaname='fc_private' and rowsecurity"), 17, "all private tables have RLS");
-  check(await scalar("select count(*)::int as value from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='fc_private' and c.relkind='r' and c.relforcerowsecurity"), 17, "RLS forced on all private tables");
+  check(await scalar("select count(*)::int as value from pg_tables where schemaname='fc_private' and rowsecurity"), 19, "all private tables have RLS");
+  check(await scalar("select count(*)::int as value from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='fc_private' and c.relkind='r' and c.relforcerowsecurity"), 19, "RLS forced on all private tables");
   check(await scalar("select count(*)::int as value from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('fc_api','fc_private') and exists(select 1 from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a where a.grantee=0 and a.privilege_type='EXECUTE')"), 0, "no PUBLIC function execution");
   await db.exec("create table fc_private.future_acl_test(id integer); create function fc_api.future_acl_test() returns int language sql as 'select 42';");
   check(await scalar("select has_table_privilege('authenticated','fc_private.future_acl_test','SELECT') as value"), false, "new tables do not inherit client grants");
@@ -161,6 +165,6 @@ try {
   await db.exec(await readFile(new URL("../supabase/rollback/identity-local.sql", import.meta.url), "utf8"));
   check(await snapshot(), before, "rollback never changes legacy values");
   await migrate(); check(await snapshot(), before, "reapply after rollback");
-  check(await scalar("select fc_api.edition_status() as value"), { editionId: 2026, active: false, registrationsOpen: false }, "fresh reapply stays inactive");
+  check(await scalar("select fc_api.edition_status() as value"), { editionId: 2026, active: false, registrationsOpen: false, closesAt: null }, "fresh reapply stays inactive");
   console.log(`PostgreSQL/PGlite: ${checks} checks passed. Auth gateway, Data API and distributed concurrency require local Supabase.`);
 } finally { await db.close(); }

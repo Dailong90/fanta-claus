@@ -19,7 +19,8 @@ if(process.argv[1] && new URL(import.meta.url).pathname.endsWith(process.argv[1]
   const user=async n=>{await root();await db.query("insert into fc_private.auth_bootstrap values($1,now()+interval '1 hour')",[`avatar-${n}@example.test`]);await db.query('insert into auth.users(id,email,email_confirmed_at)values($1,$2,now())',[uid(n),`avatar-${n}@example.test`]);};
   try{
     await db.exec(authFixture);await db.exec(await readFile(new URL('./sql/legacy-fixture.sql',import.meta.url),'utf8'));
-    const sources=await migrationSources();const exclusive=sources.pop();assert.ok(exclusive.file.endsWith('_exclusive_avatars.sql'));
+    const allSources=await migrationSources();const exclusive=allSources.find(source=>source.file.endsWith('_exclusive_avatars.sql'));assert.ok(exclusive);
+    const sources=allSources.filter(source=>source.file<exclusive.file);
     for(const {sql} of sources)await db.exec(sql);
     await user(1);await actor(1);await db.query("select fc_api.create_profile('Existing','Account','santa')");await root();
     const original=await scalar("select jsonb_build_object('userId',user_id,'firstName',first_name,'lastName',last_name,'avatarId',avatar_id,'createdAt',created_at) as value from fc_private.profiles");
@@ -31,6 +32,7 @@ if(process.argv[1] && new URL(import.meta.url).pathname.endsWith(process.argv[1]
     check(await scalar("select to_regclass('fc_private.avatars')::text as value"),null,'failed migration leaves no partial schema');
     await db.query('delete from fc_private.profiles where user_id=$1',[uid(2)]);
     await db.exec(exclusive.sql);
+    for (const {sql} of allSources.filter(source=>source.file>exclusive.file)) await db.exec(sql);
     check(await scalar("select jsonb_build_object('userId',user_id,'firstName',first_name,'lastName',last_name,'avatarId',avatar_id,'createdAt',created_at) as value from fc_private.profiles"),original,'existing profile values preserved');
     await actor(2);check((await scalar('select fc_api.available_avatars() as value')).includes('009'),false,'legacy alias reserves PNG');
     check((await scalar("select fc_api.create_profile('B','Fixture','004') as value")).profile.avatarId,'004','manual registration');

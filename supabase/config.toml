@@ -53,5 +53,9 @@ content_path = "./supabase/templates/magic-link.html"
 subject = "Verifica la tua email per Fanta Claus"
 content_path = "./supabase/templates/magic-link.html"
 
+[auth.email.template.recovery]
+subject = "Imposta la password di Fanta Claus"
+content_path = "./supabase/templates/recovery.html"
+
 [analytics]
 enabled = false

@@ -1,14 +1,34 @@
-import Chip from '@mui/material/Chip';
-import Stack from '@mui/material/Stack';
 import EditionFrame from '@/components/EditionFrame';
-import LinkButton from '@/components/LinkButton';
 import { currentEdition } from '@/lib/edition';
 import { currentAccount } from '@/lib/auth';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { simulationRpc } from '@/lib/simulations';
+import { parseSimulations } from '@/lib/simulation-contracts';
+import { GAME_COOKIE, invitationContext } from '@/lib/invitations';
+import SecretSantaWelcome from '@/components/secret-santa/SecretSantaWelcome';
+import SecretSantaHome from '@/components/secret-santa/SecretSantaHome';
+import RegistrationWelcome from '@/components/secret-santa/RegistrationWelcome';
+import { secretRpc } from '@/lib/secret-santa';
+import { parseSharedGame } from '@/lib/invitation-contracts';
 export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const [edition, account] = await Promise.all([currentEdition(), currentAccount()]);
-  return <EditionFrame title="Fanta Claus 2026" home><Stack spacing={3} alignItems="center">
-    <Chip label={account?.participating ? 'Iscrizione confermata' : edition.registrationsOpen ? 'Iscrizioni aperte' : 'Iscrizioni chiuse'} color={account?.participating ? 'secondary' : 'default'} />
-    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} justifyContent="center" sx={{ width: '100%' }}><LinkButton href={account ? '/profilo' : '/login'} variant="contained" size="large">{account ? 'Vai al profilo' : 'Accedi con la tua email'}</LinkButton>{!account && edition.registrationsOpen && <LinkButton href="/login?mode=register" variant="outlined">Crea un account</LinkButton>}{account?.isAdmin && <LinkButton href="/admin" variant="outlined">Amministrazione 2026</LinkButton>}</Stack>
-  </Stack></EditionFrame>;
+  if (account) {
+    const pending = await invitationContext(true);
+    if (pending && (pending.invitation.registrationsOpen || pending.invitation.participating)) redirect(account.profile ? `/invito/${pending.token}` : '/profilo');
+    const shared = parseSimulations(await simulationRpc('my_simulations')).filter(s => s.shared);
+    const selectedId = (await cookies()).get(GAME_COOKIE)?.value;
+    const selected = shared.find(s => s.id === selectedId) ?? shared[0];
+    if (selected) redirect(`/partite/${selected.id}`);
+    if (account.participating) {
+      const initial = parseSharedGame(await secretRpc('my_secret_home'));
+      return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa"/></EditionFrame>;
+    }
+  }
+  // eslint-disable-next-line react-hooks/purity -- Dynamic Server Component: serialize one request timestamp for identical SSR and hydration.
+  const initialNow = Date.now();
+  return <EditionFrame title="Fanta Claus 2026" home hideHeader><SecretSantaWelcome headingLevel="h1">
+    <RegistrationWelcome initialEdition={edition} initialNow={initialNow} signedIn={Boolean(account)} isAdmin={account?.isAdmin ?? false}/>
+  </SecretSantaWelcome></EditionFrame>;
 }

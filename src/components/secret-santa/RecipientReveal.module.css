@@ -1,30 +1,59 @@
 .card { position: relative; padding: clamp(1.25rem, 5vw, 2.5rem); border: 1px solid var(--secret-border); border-radius: 16px; background: var(--secret-card); color: var(--secret-text); text-align: center; }
+.embedded { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.gift { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; margin-top: 1.5rem; }
+.card .giftMessage { width: 100%; max-width: 32ch; margin: 0; color: var(--secret-green); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.25rem, 4vw, 1.5rem); font-style: italic; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; }
+.keepTogether { white-space: nowrap; }
 .card .title { margin: 0; font-weight: 700; }
 .card .participant { margin-top: .5rem; font-size: .875rem; color: var(--secret-muted); }
-.stage { display: grid; place-items: center; min-height: 330px; padding-top: 1.5rem; }
-.letter { position: relative; width: min(100%,280px); height: 190px; perspective: 900px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 330px; padding-top: 1.5rem; container-type: inline-size; }
+.letter { --envelope-height: clamp(158px, 50vw, 240px); position: relative; width: min(100%, 360px); height: var(--envelope-height); perspective: 900px; transform-origin: 50% 80%; }
+@supports (height: 1cqi) { .letter { --envelope-height: min(66.6667cqi, 240px); } }
 .back,.paper,.front,.flap,.seal { position: absolute; display: block; }
-.back { z-index: 0; inset: 30px 0 0; border-radius: 8px; background: var(--secret-green); box-shadow: var(--secret-shadow); }
-.paper { z-index: 1; bottom: 12px; left: 6%; width: 88%; height: 130px; display: grid; place-items: center; border: 1px solid var(--secret-border); border-radius: 5px; background: var(--secret-paper); color: var(--secret-green); font-size: 2rem; }
-.front { z-index: 3; inset: 30px 0 0; border-radius: 8px; background: var(--secret-envelope); clip-path: polygon(0 0,50% 50%,100% 0,100% 100%,0 100%); }
-.flap { z-index: 4; top: 30px; left: 0; width: 100%; height: 95px; background: var(--secret-envelope); clip-path: polygon(0 0,100% 0,50% 100%); transform-origin: 50% 0; }
-.seal { z-index: 5; top: 95px; left: calc(50% - 23px); width: 46px; height: 46px; display: grid; place-items: center; border: 3px double var(--secret-border); border-radius: 47% 53% 48% 52%; color: var(--secret-text); background: var(--secret-gold); font-size: 1.4rem; transform: rotate(-7deg); }
-.waiting,.animating { display: flex; width: 100%; flex-direction: column; align-items: center; }
-.waiting .letter { opacity: .8; }
-.animating { gap: 24px; }
-.animating .seal { animation: seal 1.1s ease forwards; }
-.animating .flap { animation: flap 1.1s ease forwards; }
-.animating .paper { animation: letter 1.1s ease forwards; }
-.animating .letter { animation: fade 1.1s ease forwards; }
-.recipient { max-width: 100%; animation: appear .3s ease-out both; }
-.avatar { display: grid; width: 92px; height: 92px; margin: auto; place-items: center; border: 1px solid var(--secret-border); border-radius: 50%; background: var(--secret-paper); font-size: 3rem; }
-.card .caption { margin-top: 1.5rem; font-size: .875rem; color: var(--secret-muted); }
-.card .name { margin-top: .5rem; font-weight: 700; font-size: clamp(1.9rem,7vw,2.7rem); line-height: 1.15; overflow-wrap: anywhere; border-radius: 6px; }
-.star { display: block; margin-top: 1.3rem; font-size: 1.25rem; color: var(--secret-green); }
+.back { z-index: 0; inset: auto 0 0; height: var(--envelope-height); border-radius: 10px; background: var(--secret-green); box-shadow: var(--secret-shadow); }
+.paper { z-index: 1; bottom: 12px; left: 6%; width: 88%; height: calc(var(--envelope-height) * .8); display: grid; place-items: center; border: 1px solid var(--secret-border); border-radius: 5px; background: var(--secret-paper); color: var(--secret-green); font-size: 2rem; }
+.front { z-index: 3; inset: auto 0 0; height: var(--envelope-height); border-radius: 10px; background: var(--secret-envelope); clip-path: polygon(0 0,50% 50%,100% 0,100% 100%,0 100%); }
+.flap { z-index: 4; bottom: calc(var(--envelope-height) * .5); left: 0; width: 100%; height: calc(var(--envelope-height) * .5); background: var(--secret-envelope); clip-path: polygon(0 0,100% 0,50% 100%); transform-origin: 50% 0; }
+.seal { z-index: 5; bottom: calc(var(--envelope-height) * .5 - 23px); left: calc(50% - 23px); width: 46px; height: 46px; display: grid; place-items: center; border: 3px double var(--secret-border); border-radius: 47% 53% 48% 52%; color: var(--secret-text); background: var(--secret-gold); font-size: 1.4rem; transform: rotate(-7deg); }
+.seal::after { content: ''; position: absolute; inset: -7px; border: 1px solid #facc15; border-radius: 50%; opacity: 0; }
+.waiting { display: flex; width: 100%; flex-direction: column; align-items: center; }
+.recipientPresentation { display: flex; width: 100%; min-width: 0; flex-direction: column; align-items: center; gap: 1.5rem; }
+.recipientLetter { display: grid; grid-template-rows: 1fr; height: auto; min-height: calc(var(--envelope-height) + 40px); padding: 0 6% 48px; box-sizing: border-box; isolation: isolate; transition: grid-template-rows .85s cubic-bezier(.22,1,.36,1); }
+.recipientLetter .paper { position: relative; left: auto; bottom: auto; width: 100%; height: auto; min-height: 0; overflow: hidden; box-sizing: border-box; box-shadow: 0 8px 24px rgba(0,0,0,.08); transition: transform .85s cubic-bezier(.22,1,.36,1), opacity .45s ease; }
+.recipientLetter .flap { transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.recipientLetter .seal { transition: opacity .25s ease, transform .45s cubic-bezier(.22,1,.36,1); }
+.letterOpen .flap { z-index: 0; transform: rotateX(-175deg); }
+.letterOpen .seal { opacity: 0; transform: translateY(10px) rotate(12deg) scale(.8); }
+.letterClosed .recipientLetter { grid-template-rows: 0fr; }
+.letterClosed .paper { opacity: 0; transform: translateY(90px) scale(.85); }
+.letterClosed .flap { transition-delay: .35s; }
+.letterClosed .seal { transition-delay: .6s; }
+.recipient { max-width: 100%; padding: 1.5rem .75rem calc(var(--envelope-height) - 32px); }
+.avatar { display: grid; width: 84px; height: 84px; margin: auto; place-items: center; border: 1px solid var(--secret-border); border-radius: 50%; background: var(--secret-paper); }
+.card .caption { margin-top: 1rem; font-size: 1rem; font-weight: 600; color: var(--secret-green); text-wrap: balance; }
+.card .name { margin-top: .5rem; font-weight: 800; font-size: clamp(1.5rem,7vw,2.5rem); line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; border-radius: 6px; }
+.name:focus-visible { outline: 3px solid var(--secret-green); outline-offset: 4px; }
+.inviting .letter,.letterClosed .letter { animation: invitation 4.8s cubic-bezier(.22,1,.36,1) infinite; }
+.letterClosed .letter { animation-delay: 1.4s; }
+.inviting .seal::after,.letterClosed .seal::after { animation: sealHalo 4.8s cubic-bezier(.22,1,.36,1) infinite; }
+.inviting:focus-within .letter,.letterClosed:focus-within .letter { animation-play-state: paused; }
+.openingEffects { position: absolute; z-index: 6; inset: 0; pointer-events: none; }
+.openingEffects::before { content: ''; position: absolute; inset: 15% -5% 10%; border-radius: 50%; background: radial-gradient(ellipse,rgba(250,204,21,.36),rgba(250,204,21,0) 68%); opacity: 0; }
+.openingEffects i { position: absolute; left: 50%; bottom: calc(var(--envelope-height) * .5); width: 8px; height: 8px; border-radius: 2px; background: #facc15; opacity: 0; }
+.openingEffects i:nth-child(1) { --spark-x: -95px; --spark-y: -110px; }
+.openingEffects i:nth-child(2) { --spark-x: 100px; --spark-y: -140px; }
+.openingEffects i:nth-child(3) { --spark-x: -65px; --spark-y: -190px; width: 5px; height: 5px; }
+.openingEffects i:nth-child(4) { --spark-x: 55px; --spark-y: -210px; width: 6px; height: 6px; }
+.letterOpen.openEffects .paper { animation: paperLift 1.4s cubic-bezier(.22,1,.36,1) both; }
+.letterOpen.openEffects .flap { animation: flapOpen 1.4s cubic-bezier(.22,1,.36,1) both; }
+.letterOpen.openEffects .seal { animation: sealRelease 1.4s cubic-bezier(.22,1,.36,1) both; }
+.letterOpen.openEffects .openingEffects::before { animation: openingGlow 1.4s ease-out both; }
+.letterOpen.openEffects .openingEffects i { animation: sparkle 1.4s cubic-bezier(.16,1,.3,1) both; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@keyframes seal { 0%,10% { opacity: 1; transform: rotate(-7deg); } 30%,100% { opacity: 0; transform: translateY(10px) rotate(12deg) scale(.8); } }
-@keyframes flap { 0%,16% { z-index: 4; transform: rotateX(0deg); } 52%,100% { z-index: 0; transform: rotateX(-175deg); } }
-@keyframes letter { 0%,30% { transform: translateY(0); } 78%,100% { transform: translateY(-60px); } }
-@keyframes fade { 0%,80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@media(prefers-reduced-motion: reduce) { .recipient,.animating .seal,.animating .flap,.animating .paper,.animating .letter { animation: none; } }
+@keyframes invitation { 0%,38%,100% { transform: translateY(0) rotate(0) scale(1); } 9% { transform: translateY(-5px) rotate(-1deg) scale(1.025); } 16% { transform: translateY(-1px) rotate(.5deg) scale(1.008); } 24% { transform: translateY(-7px) rotate(.7deg) scale(1.035); } }
+@keyframes sealHalo { 0%,6%,38%,100% { opacity: 0; transform: scale(.85); } 12%,24% { opacity: .7; transform: scale(1.05); } 32% { opacity: 0; transform: scale(1.5); } }
+@keyframes sealRelease { 0%,8% { opacity: 1; transform: rotate(-7deg) scale(1); } 18% { opacity: 1; transform: translateY(-5px) rotate(5deg) scale(1.14); } 36%,100% { opacity: 0; transform: translateY(24px) rotate(28deg) scale(.55); } }
+@keyframes flapOpen { 0%,16% { z-index: 4; transform: rotateX(0); } 50%,100% { z-index: 0; transform: rotateX(-175deg); } }
+@keyframes paperLift { 0%,22% { opacity: 0; transform: translateY(90px) rotate(-2deg) scale(.9); } 64% { opacity: 1; transform: translateY(-14px) rotate(.6deg) scale(1.01); } 82% { opacity: 1; transform: translateY(4px) rotate(-.2deg) scale(1); } 100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); } }
+@keyframes openingGlow { 0%,18%,100% { opacity: 0; transform: scale(.65); } 46% { opacity: 1; transform: scale(1.08); } }
+@keyframes sparkle { 0%,24% { opacity: 0; transform: translate(0,0) rotate(45deg) scale(.2); } 38% { opacity: 1; } 86%,100% { opacity: 0; transform: translate(var(--spark-x),var(--spark-y)) rotate(150deg) scale(.4); } }
+@media(prefers-reduced-motion: reduce) { .inviting .letter,.letterClosed .letter,.inviting .seal::after,.letterClosed .seal::after,.letterOpen.openEffects .paper,.letterOpen.openEffects .flap,.letterOpen.openEffects .seal,.letterOpen.openEffects .openingEffects::before,.letterOpen.openEffects .openingEffects i { animation: none; } .recipientLetter,.recipientLetter .paper,.recipientLetter .flap,.recipientLetter .seal { transition: none; } }

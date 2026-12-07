@@ -1,5 +1,7 @@
 # Fanta Claus — architettura rilevata
 
+**Rilascio del 7 dicembre 2026:** i blocchi profili admin/lettera e home Gift descritti sotto sono installati in Production, deployment `dpl_6LmQdWycB7NULcVS6M3DbFeWWUSi`. Migrazione locale `20261207092329_admin_profile_completion_letter_status.sql` applicata singolarmente con versione cloud `20261207105724_admin_profile_completion_letter_status`; nessuna modifica alle righe o ai grant delle tabelle. Mapping, riscontri e recupero nel runbook/audit. Nessun cambiamento architetturale ulteriore per squadre o punteggi.
+
 ## Home con Gift dopo lo sblocco — 7 dicembre 2026
 
 `SecretSantaHome`, condiviso fra ufficiale e partite di prova, mostra `GiftAnimation variant="home"` soltanto nella fase `ready`, conservandolo nello stesso punto anche quando il polling cambia `revealed` da `false` a `true`. Il titolo/messaggio e l’etichetta del collegamento seguono i testi approvati; sotto compare l’anticipazione del Fanta Claus con riferimento ai regali che i colleghi **faranno**. Nessuna nuova azione o apertura del TeamBuilder. Attese, polling, endpoint, contratti e collegamenti al profilo conservati; nessuna richiesta di rivelazione dalla home.

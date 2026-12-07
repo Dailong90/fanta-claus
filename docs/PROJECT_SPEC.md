@@ -1,5 +1,7 @@
 # Fanta Claus — specifiche funzionali
 
+**Stato del 7 dicembre 2026:** completamento profili da admin, indicatore anonimo di apertura lettera e Gift/testi della home pubblicati su https://fanta-claus.vercel.app su richiesta esplicita dell’utente. Migrazione e controlli di conservazione dei dati nell’audit/runbook. Sorteggio e sblocco non eseguiti durante il rilascio; la disponibilità delle nuove viste segue gli stati descritti sotto. Squadre/punteggi 2026 non attivati.
+
 ## Gift nella home e anticipo del Fanta Claus — 7 dicembre 2026
 
 Testi approvati dall’utente: dopo sorteggio e sblocco, la home mostra l’asset originale `Gift.json`, «L’estrazione è fatta!», «Scopri a chi farai il regalo e custodisci il segreto.» e il pulsante esistente **Scopri nel profilo**. Dopo la prima apertura personale **Gift resta nella home**: cambiano soltanto il messaggio in «Ora tocca a te!», «Prepara il regalo con cura e tieni il nome per te.» e il pulsante in **Vai al profilo**. In entrambi i casi segue «Il Fanta Claus sta arrivando!» e «Presto potrai comporre la tua squadra di colleghi e fare punti con i regali che faranno. Inizia a pensare a chi scegliere!». Questa revisione supera i messaggi della home approvati il 4 dicembre; stati di attesa e iscrizione conservati, nessuna nuova azione per il gioco futuro. La rivelazione resta nel profilo e il nome non entra nella home.
@@ -12,7 +14,7 @@ L’utente richiede **Completa profilo** in **Admin → Utenti** per gli account
 
 Nello stesso elenco un’icona della lettera mostra **soltanto l’avvenuta prima apertura nella partita ufficiale 2026**: chiusa/grigia prima dell’apertura, aperta/verde dopo, con nome accessibile e tooltip breve. Nessuna icona per gli account senza lettera nel sorteggio ufficiale corrente, inclusa l’attesa prima del sorteggio. Nessun nome, identificativo, avatar del destinatario, abbinamento o timestamp di apertura nella risposta amministrativa. Le aperture delle simulazioni non contribuiscono all’indicatore; dopo un annullamento non viene mostrato lo stato del sorteggio precedente. Lo stato si aggiorna con il comando **Aggiorna** già presente.
 
-Implementazione e verifiche locali nell’audit; migrazione remota e pubblicazione richiedono una richiesta esplicita distinta. Non sono state modificate le scadenze o le iscrizioni online.
+Implementazione, verifiche isolate e rilascio online autorizzato del 7 dicembre nell’audit. Non sono state modificate le scadenze o le iscrizioni online.
 
 ## Scadenza iscrizioni nella home — 4 dicembre 2026
 

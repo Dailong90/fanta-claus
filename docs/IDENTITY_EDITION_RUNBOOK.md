@@ -1,8 +1,16 @@
 # B03–B07 — avvio locale, collaudo e migrazione controllata
 
+## Rilascio completato — 7 dicembre 2026
+
+Su richiesta esplicita di pubblicazione/push, applicata soltanto la migrazione profili/lettera: sorgente `20261207092329_admin_profile_completion_letter_status.sql`, versione cloud **`20261207105724_admin_profile_completion_letter_status`**. Non riapplicarla e non sincronizzare l’intera cronologia mediante `db push`. Conteggi/impronte delle 31 tabelle applicative/storiche/Auth invariati nello snapshot transazionale `REPEATABLE READ`; nessun reset o modifica dei dati. Confermati 32 partecipanti ufficiali e configurazione invariata, inclusa la scadenza 7 dicembre alle 15:00 Europe/Rome. Dettagli e limiti nell’audit.
+
+App corrente: **https://fanta-claus.vercel.app**, Production **`dpl_6LmQdWycB7NULcVS6M3DbFeWWUSi` READY**, commit sorgente `482b5312a3a50a63bdcb205044c0fef9d1e83c87`. Verificati 242 hash sorgenti, asset Gift originale e risposte anonime delle nuove API. Nessuna prova che modifichi account o partita reali eseguita. L’admin può usare **Admin → Utenti → Completa profilo**; l’eventuale adesione resta separata in **Partite**. L’indicatore lettera comparirà soltanto per chi ha una lettera nel sorteggio ufficiale corrente. Gift e testi della home compaiono dopo sorteggio/sblocco.
+
+Recupero: ripristinare prima l’app precedente **`dpl_CEJJzuKNwUPjmU8YV4A8LtSPV53e`**, compatibile con le nuove RPC, e solo se necessario applicare in transazione `supabase/rollback/admin-profile-letter-status.sql`. Il rollback rimuove le nuove capacità e conserva profili completati, iscrizioni e rivelazioni; verificato nel DB isolato. Nessuna operazione di recupero è stata eseguita online.
+
 ## Profili admin e indicatore lettera — preparazione locale del 7 dicembre 2026
 
-**Nessuna migrazione o pubblicazione di questo blocco è stata eseguita online.** Prima del rilascio serve la richiesta esplicita prevista da `AGENTS.md`. Non occorrono reset, nuove iscrizioni, credenziali degli utenti o modifiche della scadenza.
+**Procedura di preparazione, precedente al rilascio sopra.** L’autorizzazione esplicita richiesta da `AGENTS.md` è successivamente arrivata. Non occorrono reset, nuove iscrizioni, credenziali degli utenti o modifiche della scadenza.
 
 1. Rileggere schema, grant e definizione corrente di `fc_api.admin_users(text,integer)` sul progetto corretto; le verifiche di questa sessione hanno letto solo metadati sanificati. Conservare il lavoro e il branch esistenti. Non usare `db push` sulla cronologia cloud consolidata.
 2. Solo dopo autorizzazione, applicare `supabase/migrations/20261207092329_admin_profile_completion_letter_status.sql` come migrazione singola. Contiene soltanto DDL delle tre funzioni e grant di esecuzione delle due nuove RPC, senza DML. Verificare in transazione conteggi/impronte di dominio, Auth e storico: usare uno snapshot coerente, che non scambi iscrizioni concorrenti di altri utenti per modifiche causate dalla migrazione. Non mostrare dati personali o segreti nei risultati.

@@ -2,11 +2,14 @@
 import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Pagination, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Pagination, Stack, TextField, Tooltip, Typography } from '@mui/material';
+import DraftsRoundedIcon from '@mui/icons-material/DraftsRounded';
+import MailOutlineRoundedIcon from '@mui/icons-material/MailOutlineRounded';
 import AvatarImage from '@/components/AvatarImage';
 import { requestJson, notifyAuthChanged } from '@/lib/clientApi';
 import { parseUserDirectory, parseUserSaved, type ManagedUser, type UserDirectory as Directory } from '@/lib/admin-user-contracts';
 import { fantaPrimaryButtonSx } from '@/theme/fantaPalette';
+import CompleteProfileDialog from './CompleteProfileDialog';
 
 type Editor = { action: 'password' | 'games' | 'delete'; user: ManagedUser };
 const blockLabels = { self: 'Il tuo account', admin: 'Amministratore', drawn: 'Partite già sorteggiate', history: 'Storico amministrativo' };
@@ -17,6 +20,7 @@ export default function UserDirectory({ initial, currentUserId }: { initial: Dir
   const [search, setSearch] = useState(''); const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [message, setMessage] = useState('');
   const [editor, setEditor] = useState<Editor | null>(null); const [dialogError, setDialogError] = useState('');
+  const [profileUser, setProfileUser] = useState<ManagedUser | null>(null);
   const [password, setPassword] = useState(''); const [repeat, setRepeat] = useState('');
   const [confirmation, setConfirmation] = useState(''); const [gameIds, setGameIds] = useState<string[]>([]);
   const firstField = useRef<HTMLInputElement>(null);
@@ -75,13 +79,20 @@ export default function UserDirectory({ initial, currentUserId }: { initial: Dir
           </Stack>
           <Stack spacing={1}>
             <Stack direction="row" gap={1} flexWrap="wrap"><Chip size="small" label={user.emailConfirmed ? 'Email confermata' : 'Email da confermare'} color={user.emailConfirmed ? 'success' : 'warning'}/>
-              <Chip size="small" label={user.profile ? 'Profilo completo' : 'Profilo da completare'} variant="outlined"/></Stack>
+              <Chip size="small" label={user.profile ? 'Profilo completo' : 'Profilo da completare'} variant="outlined"/>
+              {user.officialLetterOpened !== null && <Tooltip title={user.officialLetterOpened ? 'Lettera aperta' : 'Lettera non ancora aperta'}>
+                <Box component="span" role="img" tabIndex={0} aria-label={user.officialLetterOpened ? 'Lettera aperta' : 'Lettera non ancora aperta'}
+                  sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 28, borderRadius: 2, color: user.officialLetterOpened ? 'success.main' : 'text.disabled', boxShadow: user.officialLetterOpened ? '0 0 10px currentColor' : 'none', '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: 2 } }}>
+                  {user.officialLetterOpened ? <DraftsRoundedIcon fontSize="small"/> : <MailOutlineRoundedIcon fontSize="small"/>}
+                </Box>
+              </Tooltip>}</Stack>
             <Typography variant="body2">Ultimo accesso: {date(user.lastSignInAt)}</Typography>
           </Stack>
           <Stack direction="row" gap={1} flexWrap="wrap" sx={{ gridColumn: '1 / -1' }}>
             {user.gameIds.length ? user.gameIds.map(id => <Chip key={id} size="small" variant="outlined" label={directory.games.find(g => g.id === id)?.name ?? 'Partita'}/>) : <Typography variant="body2" color="text.secondary">Nessuna partita</Typography>}
           </Stack>
           <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center" sx={{ gridColumn: '1 / -1', pt: 1, borderTop: '1px solid', borderColor: 'divider' }}>
+            {!user.profile && <Button size="small" color="secondary" disabled={busy || !user.emailConfirmed} aria-label={`Completa profilo di ${user.email}`} onClick={() => { setMessage(''); setProfileUser(user); }}>Completa profilo</Button>}
             <Button size="small" color="secondary" disabled={busy} aria-label={`Password di ${name(user)}`} onClick={() => open('password', user)}>Password</Button>
             <Button size="small" color="secondary" disabled={busy} aria-label={`Partite di ${name(user)}`} onClick={() => open('games', user)}>Partite</Button>
             <Button size="small" color="error" disabled={busy || user.deletionBlock !== null} aria-label={`Elimina ${name(user)}`} onClick={() => open('delete', user)}>Elimina</Button>
@@ -91,6 +102,7 @@ export default function UserDirectory({ initial, currentUserId }: { initial: Dir
       </Box>)}
     </Stack>
     {directory.total > directory.pageSize && <Pagination aria-label="Pagine utenti" count={Math.ceil(directory.total / directory.pageSize)} page={directory.page} disabled={busy} onChange={(_, page) => void load(query, page)} sx={{ alignSelf: 'center' }}/>}
+    {profileUser && <CompleteProfileDialog key={profileUser.id} user={profileUser} onClose={() => setProfileUser(null)} onSaved={() => { setProfileUser(null); setMessage('Profilo salvato.'); void load(); }}/>}
     <Dialog open={editor !== null} onClose={close} fullWidth maxWidth="sm" aria-labelledby="user-action-title" slotProps={{ transition: { onEntered: () => firstField.current?.focus() } }}>
       <Stack component="form" method="post" onSubmit={save}>
         <DialogTitle id="user-action-title">{editor?.action === 'password' ? 'Modifica password' : editor?.action === 'games' ? 'Gestisci partite' : 'Elimina utente'}</DialogTitle>

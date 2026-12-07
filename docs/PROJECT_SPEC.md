@@ -1,5 +1,19 @@
 # Fanta Claus — specifiche funzionali
 
+## Gift nella home e anticipo del Fanta Claus — 7 dicembre 2026
+
+Testi approvati dall’utente: dopo sorteggio e sblocco, la home mostra l’asset originale `Gift.json`, «L’estrazione è fatta!», «Scopri a chi farai il regalo e custodisci il segreto.» e il pulsante esistente **Scopri nel profilo**. Dopo la prima apertura personale **Gift resta nella home**: cambiano soltanto il messaggio in «Ora tocca a te!», «Prepara il regalo con cura e tieni il nome per te.» e il pulsante in **Vai al profilo**. In entrambi i casi segue «Il Fanta Claus sta arrivando!» e «Presto potrai comporre la tua squadra di colleghi e fare punti con i regali che faranno. Inizia a pensare a chi scegliere!». Questa revisione supera i messaggi della home approvati il 4 dicembre; stati di attesa e iscrizione conservati, nessuna nuova azione per il gioco futuro. La rivelazione resta nel profilo e il nome non entra nella home.
+
+**Decisione 2026:** i colleghi della squadra andranno scelti in base ai regali che **faranno**, anziché a quelli che riceveranno. Il criterio di attribuzione è quindi riferito al donatore. In questo blocco si correggono soltanto il testo anticipatorio e i requisiti: nessuna attivazione del TeamBuilder o modifica del calcolo dei punteggi. Formula, categorie, numero dei membri e altre regole saranno strutturati separatamente; il significato dei dati storici 2025 non viene reinterpretato.
+
+## Completamento profili e stato lettera nell’admin — 7 dicembre 2026
+
+L’utente richiede **Completa profilo** in **Admin → Utenti** per gli account senza profilo, con inserimento di nome, cognome e scelta manuale fra gli avatar liberi. L’email deve essere già confermata. L’azione crea il profilo sullo stesso UUID Auth, senza cambiare password, sessioni, ruoli, partecipazioni o configurazione della partita. Non modifica profili già completi, neppure se completati dal proprietario durante l’operazione. Le iscrizioni attuali e lo storico devono essere conservati. La nuova funzione non iscrive automaticamente: resta disponibile la gestione separata **Partite**, con i vincoli post-sorteggio già concordati.
+
+Nello stesso elenco un’icona della lettera mostra **soltanto l’avvenuta prima apertura nella partita ufficiale 2026**: chiusa/grigia prima dell’apertura, aperta/verde dopo, con nome accessibile e tooltip breve. Nessuna icona per gli account senza lettera nel sorteggio ufficiale corrente, inclusa l’attesa prima del sorteggio. Nessun nome, identificativo, avatar del destinatario, abbinamento o timestamp di apertura nella risposta amministrativa. Le aperture delle simulazioni non contribuiscono all’indicatore; dopo un annullamento non viene mostrato lo stato del sorteggio precedente. Lo stato si aggiorna con il comando **Aggiorna** già presente.
+
+Implementazione e verifiche locali nell’audit; migrazione remota e pubblicazione richiedono una richiesta esplicita distinta. Non sono state modificate le scadenze o le iscrizioni online.
+
 ## Scadenza iscrizioni nella home — 4 dicembre 2026
 
 Nel benvenuto della home, finché le iscrizioni ufficiali sono aperte, sostituire il chip «Iscrizioni aperte» con «Iscrizioni aperte fino al», data e ora salvate nella partita e conto alla rovescia con giorni, ore, minuti e secondi. Verde del tema, cifre grandi e font serif coerente con il titolo; layout responsive. Data e ora italiane in `Europe/Rome`. Alla scadenza o alla chiusura anticipata ritornano «Iscrizioni chiuse» e accesso, senza azione di iscrizione. Le proroghe si aggiornano senza ricaricamento. Rimuovere «Iscriviti per partecipare e scoprire a chi fare il regalo.» dal componente di benvenuto condiviso. Nessuna modifica alle iscrizioni o ai sorteggi; pubblicazione online richiesta espressamente.
@@ -298,6 +312,8 @@ Non sono concordati divieti tra coppie, esclusioni di reparto, restrizioni fra a
 
 ### R26-05 — TeamBuilder e persistenza delle squadre
 
+- **Decisione del 7 dicembre 2026:** scelta dei componenti e punti riferiti ai regali che ciascun collega farà, non a quelli che riceverà. Il criterio 2026 riguarda il donatore; formula e categorie restano da definire, senza reinterpretare automaticamente `santa_owner_id` o altri campi storici.
+
 - Il TeamBuilder è disponibile soltanto dopo l'esecuzione riuscita del sorteggio, nella finestra di apertura/chiusura programmata dagli amministratori. L'esecuzione e lo sblocco dei risultati sono eventi distinti: non è richiesto di attendere lo sblocco per il builder.
 - Il TeamBuilder 2025 è un riferimento funzionale. Numero di membri, capitano, moltiplicatori, autoselezione e nuove regole saranno definiti separatamente: non trasferire automaticamente i 7 membri o il capitano x2 nel 2026.
 - Ogni modifica deve essere salvata automaticamente nel database. Il pulsante **«Salva squadra»** conferma esplicitamente il salvataggio corrente, con successo soltanto dopo conferma della persistenza; non introduce un sistema di bozze e conferme obbligatorie.
@@ -363,7 +379,7 @@ Gli ID D01–D10 sono conservati per non invalidare i riferimenti dell'audit. «
 | D02 | Aperta: eventuale collegamento verificato dei partecipanti 2025 alle email | Procedura e necessità di associazione; nessun legame dedotto dal nome e nessuna UI storico richiesta |
 | D03 | Confermati più admin partecipanti, poteri R26-06 e nessuna lettura dei destinatari altrui | Ruolo globale/per edizione, concessione e revoca |
 | D04 | Confermati finestra programmata dopo sorteggio, autosave più conferma facoltativa, squadre incomplete, correzioni admin ed effetto delle esclusioni | Nuove regole di composizione: numero, capitano, moltiplicatori, autoselezione e relativi vincoli; comportamento di squadre senza membri |
-| D05 | Aperta: significato storico di `santa_owner_id` e destinatario dei punti | Campione 2025 approvato; regali, categorie e regole 2026 saranno definiti separatamente |
+| D05 | Confermato il 7 dicembre: nel 2026 contano i regali fatti dai colleghi scelti, con punti riferiti al donatore | Significato storico di `santa_owner_id` e campione 2025 ancora da verificare; formula, categorie e dettagli delle regole 2026 da definire |
 | D06 | Confermate configurazione delle scadenze da admin, programmazione sorteggio e sblocchi/attivazione manuali | Valori delle date, fuso orario ufficiale, altre riaperture e finestre/pubblicazione di voti e classifica |
 | D07 | Confermata riservatezza Secret Santa anche rispetto agli admin applicativi; nessuna UI storico ora | Visibilità delle squadre e del dettaglio dei voti 2026 |
 | D08 | Aperta: votazioni, punteggi e classifica finale | Regole, congelamento, ex aequo e correzioni dopo pubblicazione; non confermare automaticamente la formula 2025 |

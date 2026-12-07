@@ -7,7 +7,7 @@ import UserDirectory from '@/app/admin/utenti/UserDirectory';
 import type { UserDirectory as Directory } from '@/lib/admin-user-contracts';
 const id = '81000000-0000-0000-0000-000000000001', other = '81000000-0000-0000-0000-000000000002', game = '81000000-0000-0000-0000-000000000003';
 const fixture = (): Directory => ({ total: 1, page: 1, pageSize: 25,
-  users: [{ id: other, email: 'anna@example.test', emailConfirmed: true, profile: { firstName: 'Anna', lastName: 'Neve', avatarId: '001' }, isAdmin: false, createdAt: null, lastSignInAt: null, deletionBlock: null, gameIds: [] }],
+  users: [{ id: other, email: 'anna@example.test', emailConfirmed: true, profile: { firstName: 'Anna', lastName: 'Neve', avatarId: '001' }, isAdmin: false, createdAt: null, lastSignInAt: null, deletionBlock: null, gameIds: [], officialLetterOpened: null }],
   games: [{ id: game, name: 'Ufficiale 2026', kind: 'official', locked: false }] });
 beforeEach(() => { vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(fixture())))); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });

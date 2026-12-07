@@ -27,7 +27,7 @@ it('shows preparation after persisted reveal without a recipient or automatic re
   const fetcher = vi.fn(async (_url: string) => new Response(JSON.stringify({ id, name: 'Colleagues', phase: 'ready', revealed: true })));
   vi.stubGlobal('fetch', fetcher);
   render(<GameHome initial={{ id, name: 'Colleagues', phase: 'ready', revealed: true }}/>);
-  expect(screen.getByRole('status').textContent).toBe('Prepara il regalo con cura. A breve partirà il Fanta Claus.');
+  expect(screen.getByRole('status').textContent).toContain('Prepara il regalo con cura e tieni il nome per te.');
   await waitFor(() => expect(fetcher).toHaveBeenCalled());
   expect(fetcher.mock.calls.every(([url]) => url === `/api/partite/${id}`)).toBe(true);
   expect(screen.queryByTestId('personal-reveal')).toBeNull();
@@ -50,7 +50,7 @@ it('updates the welcome-back message when returning from the revealed profile', 
   render(<GameHome initial={{ id, name: 'Colleagues', phase: 'ready', revealed: false }}/>);
   await waitFor(() => expect(fetch).toHaveBeenCalled());
   revealed = true; fireEvent(window, new Event('focus'));
-  await screen.findByText('Prepara il regalo con cura. A breve partirà il Fanta Claus.');
+  await screen.findByText('Prepara il regalo con cura e tieni il nome per te.');
 });
 it('requests signup explicitly and only accepts a validated local destination', async () => {
   const fetcher = vi.fn(async () => new Response(JSON.stringify({ next: '/login?mode=register' }), { headers: { 'content-type': 'application/json' } }));

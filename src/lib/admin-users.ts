@@ -18,6 +18,7 @@ export async function adminUserRpc(name: string, args?: Record<string, unknown>)
     if (error.code === 'PUM01') throw new ApiError(409, 'Le partite già sorteggiate sono bloccate.');
     if (error.code === 'PUM02') throw new ApiError(409, 'Servono email confermata e profilo completo.');
     if (error.code === 'PUM03') throw new ApiError(409, 'Account protetto da eliminazione.');
+    if (error.code === 'PUM04') throw new ApiError(409, 'Serve la conferma dell’email.');
     if (['PT409','40001','40P01'].includes(error.code)) throw new ApiError(409, 'Lo stato è cambiato. Aggiorna e riprova.');
     if (error.code === '23503') throw new ApiError(409, 'Account collegato a dati da conservare.');
     rpcFailure(error);

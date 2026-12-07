@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import Box from '@mui/material/Box';
 import type { AnimationItem } from 'lottie-web';
 
-export default function GiftAnimation() {
+export default function GiftAnimation({ variant = 'profile' }: { variant?: 'profile' | 'home' }) {
   const container = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,7 +16,11 @@ export default function GiftAnimation() {
     let animation: AnimationItem | null = null;
     const updateMotion = () => {
       if (!active || !ready) return;
-      if (motion.matches) animation?.goToAndStop(0, true);
+      if (motion.matches) {
+        // Gift assembles from an empty first frame; keep its completed present visible.
+        const frame = variant === 'home' && animation ? Math.max(0, animation.totalFrames - 1) : 0;
+        animation?.goToAndStop(frame, true);
+      }
       else animation?.play();
     };
 
@@ -25,7 +29,7 @@ export default function GiftAnimation() {
       animation = lottie.loadAnimation({
         container: element,
         renderer: 'svg',
-        path: '/assets/animation/' + encodeURIComponent('Groovy gift.json'),
+        path: variant === 'home' ? '/assets/animation/Gift.json' : '/assets/animation/' + encodeURIComponent('Groovy gift.json'),
         loop: true,
         autoplay: false,
         rendererSettings: { preserveAspectRatio: 'xMidYMid meet' },
@@ -33,7 +37,7 @@ export default function GiftAnimation() {
       animation.addEventListener('DOMLoaded', () => { ready = true; updateMotion(); });
       motion.addEventListener('change', updateMotion);
     }).catch(() => {
-      // Decoration only: the recipient and reminder remain available.
+      // Decoration only: text and profile navigation remain available.
     });
 
     return () => {
@@ -41,7 +45,7 @@ export default function GiftAnimation() {
       motion.removeEventListener('change', updateMotion);
       animation?.destroy();
     };
-  }, []);
+  }, [variant]);
 
-  return <Box ref={container} aria-hidden="true" sx={{ width: { xs: 300, sm: 360 }, maxWidth: '100%', aspectRatio: '1', '& svg': { display: 'block' } }} />;
+  return <Box ref={container} aria-hidden="true" sx={{ width: { xs: 300, sm: 360 }, maxWidth: '100%', aspectRatio: variant === 'home' ? '315 / 280' : '1', alignSelf: 'center', '& svg': { display: 'block' } }} />;
 }

@@ -1,5 +1,17 @@
 # B03–B07 — avvio locale, collaudo e migrazione controllata
 
+## Profili admin e indicatore lettera — preparazione locale del 7 dicembre 2026
+
+**Nessuna migrazione o pubblicazione di questo blocco è stata eseguita online.** Prima del rilascio serve la richiesta esplicita prevista da `AGENTS.md`. Non occorrono reset, nuove iscrizioni, credenziali degli utenti o modifiche della scadenza.
+
+1. Rileggere schema, grant e definizione corrente di `fc_api.admin_users(text,integer)` sul progetto corretto; le verifiche di questa sessione hanno letto solo metadati sanificati. Conservare il lavoro e il branch esistenti. Non usare `db push` sulla cronologia cloud consolidata.
+2. Solo dopo autorizzazione, applicare `supabase/migrations/20261207092329_admin_profile_completion_letter_status.sql` come migrazione singola. Contiene soltanto DDL delle tre funzioni e grant di esecuzione delle due nuove RPC, senza DML. Verificare in transazione conteggi/impronte di dominio, Auth e storico: usare uno snapshot coerente, che non scambi iscrizioni concorrenti di altri utenti per modifiche causate dalla migrazione. Non mostrare dati personali o segreti nei risultati.
+3. Pubblicare l’app verificata dopo la migrazione: il server precedente ignora il nuovo campo, mentre il nuovo parser tollera la sua assenza. Nessuna route o fixture di `.local/` deve essere inclusa nel rilascio.
+4. Verificare API anonime respinte e `no-store`; collaudi autenticati reali con account temporanei soltanto se espressamente autorizzati. Non completare o iscrivere l’account reale del partecipante senza una richiesta che lo identifichi e fornisca i dati corretti. Dopo il rilascio l’admin usa **Completa profilo**, quindi eventualmente **Partite** per l’adesione separata.
+5. Se serve recupero, ripristinare prima l’app precedente, poi eseguire `supabase/rollback/admin-profile-letter-status.sql` in transazione. Il rollback non elimina profili, iscrizioni o rivelazioni. Migrazione e rollback sono stati verificati con un database isolato già popolato.
+
+Verifiche ripetibili: `npm test`, `npm run test:db`, `node tests/admin-users-db.mjs`, `node tests/registration-deadline-db.mjs` e `npm run test:admin-profile:postgres`. L’ultimo comando richiede Docker e un’immagine `postgres:16` già disponibile; crea e rimuove un container identificato, senza rete, volumi, porte pubblicate o accesso ai servizi reali. Build/browser isolati e risultati della sessione sono documentati nell’audit.
+
 ## Home e profilo — 4 dicembre 2026
 
 Versione corrente su **https://fanta-claus.vercel.app**, deployment `dpl_2yde7uiqbosEpBUb22mbNaJTKzu3` READY. L'utente conferma risolto SMTP dopo correzione della password; le indicazioni sui blocchi sotto documentano le diagnosi precedenti. Conferma iniziale mantenuta; reset email reale ancora da verificare separatamente.

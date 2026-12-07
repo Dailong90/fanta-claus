@@ -7,6 +7,7 @@ export type ManagedUser = {
   id: string; email: string; emailConfirmed: boolean; profile: Profile | null;
   createdAt: string | null; lastSignInAt: string | null; isAdmin: boolean;
   deletionBlock: DeletionBlock | null; gameIds: string[];
+  officialLetterOpened: boolean | null;
 };
 export type ManagedGame = { id: string; name: string; kind: 'official' | 'simulation'; locked: boolean };
 export type UserDirectory = { users: ManagedUser[]; games: ManagedGame[]; total: number; page: number; pageSize: number };
@@ -19,9 +20,11 @@ export function parseUserDirectory(value: unknown): UserDirectory {
     if (!isRecord(u) || !isUuid(u.id) || typeof u.email !== 'string' || typeof u.emailConfirmed !== 'boolean'
       || typeof u.isAdmin !== 'boolean' || !nullableDate(u.createdAt) || !nullableDate(u.lastSignInAt)
       || !Array.isArray(u.gameIds) || !u.gameIds.every(isUuid)
+      || (u.officialLetterOpened !== undefined && u.officialLetterOpened !== null && typeof u.officialLetterOpened !== 'boolean')
       || (u.deletionBlock !== null && !['self','admin','drawn','history'].includes(String(u.deletionBlock)))) throw new Error('Utente non valido.');
     return { id: u.id, email: u.email, emailConfirmed: u.emailConfirmed, isAdmin: u.isAdmin,
       profile: u.profile === null ? null : parseProfile(u.profile), createdAt: u.createdAt as string | null,
+      officialLetterOpened: typeof u.officialLetterOpened === 'boolean' ? u.officialLetterOpened : null,
       lastSignInAt: u.lastSignInAt as string | null, deletionBlock: u.deletionBlock as DeletionBlock | null, gameIds: u.gameIds };
   });
   const games = value.games.map((g: unknown): ManagedGame => {

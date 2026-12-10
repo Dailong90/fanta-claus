@@ -63,10 +63,11 @@ export const fantaPrimaryButtonSx = {
 export const fantaRulesButtonSx = {
   '&:not(.Mui-disabled)': {
     ...fantaPrimaryButtonSx['&:not(.Mui-disabled)'],
-    backgroundImage: 'linear-gradient(90deg, #bbf7d0, #16a34a)',
+    backgroundImage: fantaPalette.timerCardGradient,
+    color: fantaPalette.timerTextLight,
     '&:hover': {
       ...fantaPrimaryButtonSx['&:not(.Mui-disabled)']['&:hover'],
-      backgroundImage: 'linear-gradient(90deg, #dcfce7, #22c55e)',
+      backgroundImage: fantaPalette.timerCardGradient,
     },
   },
 } as const;

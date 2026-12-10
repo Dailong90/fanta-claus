@@ -1,9 +1,13 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import AvatarImage from '@/components/AvatarImage';
+import type { ChristmasAvatarId } from '@/lib/avatars';
 import type { FantaAward, FantaCategory } from '@/lib/fanta-contracts';
+import albumStyles from '@/components/team-album/TeamAlbum.module.css';
 import styles from './Rules.module.css';
 
+// Decorative selection from the unassigned avatars, checked on 10 December 2026.
+const heroAvatars = ['007', '012', '024', '032', '036', '037', '046'] as const satisfies readonly ChristmasAvatarId[];
 const pointsFormat = new Intl.NumberFormat('it-IT', { signDisplay: 'exceptZero', maximumFractionDigits: 2 });
 
 function Points({ value }: { value: number }) {
@@ -19,7 +23,11 @@ export default function RulesContent({ categories, awards }: { categories: Fanta
         <Link href="/profilo" className={styles.back}><ArrowBackRoundedIcon aria-hidden="true" />Profilo</Link>
         <div className={styles.titleRow}>
           <h1>Regole<br /><span>Fanta Claus</span></h1>
-          <Image className={styles.gift} src="/assets/avatars/031-gift.png" alt="" width={150} height={150} priority />
+          <div className={`${albumStyles.album} ${styles.avatarCards}`} aria-hidden="true">
+            {heroAvatars.map(avatar => <span key={avatar} className={`${albumStyles.person} ${styles.avatarCard}`}>
+              <span className={`${albumStyles.portrait} ${styles.avatarPortrait}`}><AvatarImage avatarId={avatar} size={110} /></span>
+            </span>)}
+          </div>
         </div>
         <nav className={styles.contents} aria-label="Sezioni del regolamento">
           <a href="#squadra">La squadra</a>

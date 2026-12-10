@@ -1,5 +1,7 @@
 # Fanta Claus — contesto del prodotto
 
+**Ritocchi del regolamento — 10 dicembre 2026:** «Regole» a sinistra dell’azione squadra e con lo stesso gradiente verde della busta. Hero con sette card decorative nello stile della selezione, su due file sfalsate: avatar 007, 012, 024, 032, 036, 037 e 046, scelti fra i liberi con sola lettura al momento della richiesta. Nessuna prenotazione degli avatar o nuova lettura runtime.
+
 **Regole nel profilo — 10 dicembre 2026:** pagina `/profilo/regole`, accessibile soltanto con il gate di collaudo admin esistente. Pulsante «Regole» accanto a «Crea/Modifica squadra», identico nello stile con gradiente verde chiaro/scuro. Regole di composizione già approvate, categorie e premi letti dalla prova personale corrente; nessun valore di gioco inventato. Identità visiva esistente, lettura responsive e ritorno al profilo. Nessuna apertura ai partecipanti o modifica al calcolo.
 
 **Ritocchi del profilo — 10 dicembre 2026:** dicitura «Modificabile fino a» nella hero, seguita dal countdown g/h/m. Anche la consegna regalo mostra soltanto g/h/m, senza secondi. Lottie regalo a sinistra e promemoria a destra sulla stessa riga; seguono «Apri lettera» e busta verde, subito prima delle azioni password/uscita. I collegamenti amministrazione/partita precedono questo blocco. Nessun nuovo testo o cambiamento a dati e regole. Su successiva richiesta esplicita, pubblicato su Vercel; nessun commit/push. Riscontro estetico online affidato all’utente.

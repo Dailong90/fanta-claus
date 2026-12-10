@@ -16,8 +16,8 @@ export default function ProfileTeamHeader({formation,locked,identity,children}:P
       <MainNavbar variant="team" identity={identity}/>
       <TeamFormation {...formation} profile>
         <div className={styles['profile-command']}>
-          <Button component={Link} href="/profilo/squadra" variant="contained" disabled={locked} sx={{...fantaPrimaryButtonSx,...commandSx}}>{complete?'Modifica squadra':'Crea squadra'}</Button>
           <Button component={Link} href="/profilo/regole" variant="contained" sx={{...fantaRulesButtonSx,...commandSx}}>Regole</Button>
+          <Button component={Link} href="/profilo/squadra" variant="contained" disabled={locked} sx={{...fantaPrimaryButtonSx,...commandSx}}>{complete?'Modifica squadra':'Crea squadra'}</Button>
         </div>
       </TeamFormation>
     </div>

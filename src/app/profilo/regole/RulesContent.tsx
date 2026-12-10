@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import AvatarImage from '@/components/AvatarImage';
+import { AlbumPortrait } from '@/components/team-album/TeamFormation';
 import type { ChristmasAvatarId } from '@/lib/avatars';
 import type { FantaAward, FantaCategory } from '@/lib/fanta-contracts';
 import albumStyles from '@/components/team-album/TeamAlbum.module.css';
@@ -25,7 +25,7 @@ export default function RulesContent({ categories, awards }: { categories: Fanta
           <h1>Regole<br /><span>Fanta Claus</span></h1>
           <div className={`${albumStyles.album} ${styles.avatarCards}`} aria-hidden="true">
             {heroAvatars.map(avatar => <span key={avatar} className={`${albumStyles.person} ${styles.avatarCard}`}>
-              <span className={`${albumStyles.portrait} ${styles.avatarPortrait}`}><AvatarImage avatarId={avatar} size={110} /></span>
+              <span className={`${albumStyles.portrait} ${styles.avatarPortrait}`}><AlbumPortrait person={{id:avatar,firstName:'',lastName:'',avatarId:avatar}} /></span>
             </span>)}
           </div>
         </div>

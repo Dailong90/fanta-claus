@@ -1,6 +1,6 @@
 # Fanta Claus — contesto del prodotto
 
-**Ritocchi del regolamento — 10 dicembre 2026:** «Regole» a sinistra dell’azione squadra e con lo stesso gradiente verde della busta. Hero con sette card decorative nello stile della selezione, raccolte a ventaglio come carte in mano a destra del titolo, tutte riconoscibili e senza spazio aggiuntivo sopra: avatar 007, 012, 024, 032, 036, 037 e 046, scelti fra i liberi con sola lettura al momento della richiesta. Nessuna prenotazione degli avatar o nuova lettura runtime.
+**Ritocchi del regolamento — 10 dicembre 2026:** «Regole» a sinistra dell’azione squadra e con lo stesso gradiente verde della busta. Hero con sette card decorative identiche per sagoma e proporzioni alla selezione, sparse in un gruppo compatto a destra del titolo, con inclinazioni diverse e lieve sovrapposizione; tutte riconoscibili, nessun ventaglio o spazio aggiuntivo sopra. Avatar 007, 012, 024, 032, 036, 037 e 046, scelti fra i liberi con sola lettura al momento della richiesta. Nessuna prenotazione degli avatar o nuova lettura runtime.
 
 **Regole nel profilo — 10 dicembre 2026:** pagina `/profilo/regole`, accessibile soltanto con il gate di collaudo admin esistente. Pulsante «Regole» accanto a «Crea/Modifica squadra», identico nello stile con gradiente verde chiaro/scuro. Regole di composizione già approvate, categorie e premi letti dalla prova personale corrente; nessun valore di gioco inventato. Identità visiva esistente, lettura responsive e ritorno al profilo. Nessuna apertura ai partecipanti o modifica al calcolo.
 

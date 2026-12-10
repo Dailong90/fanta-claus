@@ -25,15 +25,16 @@
 .titleRow { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px 36px; }
 .titleRow h1 { margin: 0; font-size: clamp(42px, 6vw, 72px); font-weight: 1000; line-height: 1.03; letter-spacing: -.03em; }
 .titleRow h1 span { color: #ffe49a; }
-.hero .avatarCards { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 16px 8px; width: 100%; max-width: 440px; min-width: 0; min-height: 0; margin: 0; padding: 16px 14px; background: transparent; flex: 1; }
-.hero .avatarCard { grid-column: span 2; transform: rotate(-9deg); }
-.hero .avatarCard:nth-child(2) { transform: translateY(-8px) rotate(-3deg); }
-.hero .avatarCard:nth-child(3) { transform: translateY(-5px) rotate(5deg); }
-.hero .avatarCard:nth-child(4) { transform: rotate(11deg); }
-.hero .avatarCard:nth-child(5) { grid-column: 2 / span 2; transform: rotate(-7deg); }
-.hero .avatarCard:nth-child(6) { transform: translateY(6px) rotate(3deg); }
-.hero .avatarCard:nth-child(7) { transform: rotate(9deg); }
-.hero .avatarCard .avatarPortrait { height: clamp(78px, 11vw, 110px); }
+.hero .avatarCards { display: block; position: relative; flex: 0 0 clamp(150px, 30vw, 300px); width: clamp(150px, 30vw, 300px); height: clamp(112px, 12vw, 145px); min-width: 0; min-height: 0; margin: 0; padding: 0; background: transparent; }
+.hero .avatarCard { position: absolute; width: 25%; left: 0; top: 24%; transform: rotate(-24deg); }
+.hero .avatarCard:nth-child(2) { left: 12.5%; top: 11%; transform: rotate(-16deg); }
+.hero .avatarCard:nth-child(3) { left: 25%; top: 3%; transform: rotate(-8deg); }
+.hero .avatarCard:nth-child(4) { left: 37.5%; top: 0; transform: none; }
+.hero .avatarCard:nth-child(5) { left: 50%; top: 3%; transform: rotate(8deg); }
+.hero .avatarCard:nth-child(6) { left: 62.5%; top: 11%; transform: rotate(16deg); }
+.hero .avatarCard:nth-child(7) { left: 75%; top: 24%; transform: rotate(24deg); }
+.hero .avatarCard .avatarPortrait { height: clamp(64px, 9vw, 100px); }
+.hero .avatarPortrait::after { width: 70%; height: auto; aspect-ratio: 1; top: 15%; }
 .hero .avatarCard img { width: calc(100% + 8px); height: calc(100% + 8px); object-fit: contain; }
 .contents { display: flex; gap: 28px; flex-wrap: wrap; }
 .contents a { min-height: 48px; display: inline-flex; align-items: center; border-bottom: 3px solid #facc15; padding: 8px 0 12px; font-size: 15px; font-weight: 800; }
@@ -76,8 +77,8 @@
 
 @media (max-width: 639px) {
   .heroInner { padding-inline: 20px; }
-  .titleRow { flex-direction: column; align-items: flex-start; gap: 24px; padding-block: 16px 28px; }
-  .hero .avatarCards { align-self: center; flex: auto; }
+  .titleRow { gap: 12px; padding-block: 16px 28px; }
+  .titleRow h1 { min-width: 0; font-size: clamp(30px, 8vw, 42px); }
   .contents { gap: 20px; }
   .contents a { font-size: 14px; }
   .sheet { padding: 0 20px 28px; }

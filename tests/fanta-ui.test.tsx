@@ -99,10 +99,11 @@ it.each(['votes','closed','published'] as const)('locks album actions after team
   const sim=fantaFixture();sim.phase=phase;sim.teams=[{ownerId:fantaId(1),members:[fantaId(2)],captainId:null}];render(<Preview initial={sim}/>);
   for(const name of ['Rimuovi Persona 2 Prova','Aggiungi Persona 3 Prova','Scegli capitano'])expect((screen.getByRole('button',{name}) as HTMLButtonElement).disabled).toBe(true);
 });
-it('selects the numeric maximum category including negative-only gifts',()=>{
+it('shows the heaviest malus plus highest bonus next to the giver',()=>{
   render(<FantaEditor initial={fantaFixture()}/>);fireEvent.click(screen.getByRole('tab',{name:'Regali fatti'}));
-  fireEvent.click(screen.getByRole('checkbox',{name:'Meno cinque · -5'}));fireEvent.click(screen.getByRole('checkbox',{name:'Meno due · -2'}));expect(screen.getByText('Meno due · -2',{selector:'.MuiChip-label'})).not.toBeNull();
-  fireEvent.click(screen.getByRole('checkbox',{name:'Cinque · 5'}));fireEvent.click(screen.getByRole('checkbox',{name:'Dieci · 10'}));expect(screen.getByText('Dieci · 10',{selector:'.MuiChip-label'})).not.toBeNull();
+  fireEvent.click(screen.getByRole('checkbox',{name:'Meno cinque · -5'}));fireEvent.click(screen.getByRole('checkbox',{name:'Meno due · -2'}));expect(screen.getByLabelText('Punteggio regalo').textContent).toBe('-5 punti');
+  fireEvent.click(screen.getByRole('checkbox',{name:'Cinque · 5'}));fireEvent.click(screen.getByRole('checkbox',{name:'Dieci · 10'}));expect(screen.getByLabelText('Punteggio regalo').textContent).toBe('5 punti');
+  fireEvent.change(screen.getByRole('spinbutton',{name:'Bonus / malus'}),{target:{value:'-2'}});expect(screen.getByLabelText('Punteggio regalo').textContent).toBe('3 punti');
 });
 it('keeps the admin scoring editor compact with quick checkboxes and a captain menu',()=>{
   render(<FantaEditor initial={fantaFixture()}/>);

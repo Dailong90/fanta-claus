@@ -11,6 +11,6 @@ const MainNavbar = dynamic(
 
 export default function ConditionalNavbar() {
   const pathname = usePathname();
-  if (pathname === '/profilo' || pathname === '/profilo/squadra' || pathname === '/profilo/regole' || pathname === '/classifica') return null;
+  if (pathname === '/profilo' || pathname === '/profilo/squadra' || pathname === '/profilo/regole' || pathname === '/profilo/votazioni' || pathname === '/classifica') return null;
   return <MainNavbar />;
 }

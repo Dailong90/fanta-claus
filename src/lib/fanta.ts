@@ -31,6 +31,18 @@ export function fantaCommand(action: unknown, value: unknown): { action: FantaAc
     case 'delete_category': onlyFields(payload,['id']); id(payload.id); break;
     case 'award': onlyFields(payload,['code','label','points']); if (!AWARD_CODES.includes(payload.code as typeof AWARD_CODES[number])) fail(); label(payload.label); integer(payload.points); break;
     case 'vote': onlyFields(payload,['voterId','code','targetId']); id(payload.voterId); id(payload.targetId); if (payload.voterId === payload.targetId || !AWARD_CODES.includes(payload.code as typeof AWARD_CODES[number])) fail(); break;
+    case 'ballot': {
+      onlyFields(payload,['voterId','votes']); id(payload.voterId);
+      if (!Array.isArray(payload.votes) || payload.votes.length!==3) fail();
+      const votes=payload.votes as unknown[]; const codes=new Set<string>();
+      for (const vote of votes) {
+        if (!isRecord(vote)) fail(); const v=vote as Record<string,unknown>;
+        onlyFields(v,['code','targetId']); id(v.targetId);
+        if (v.targetId===payload.voterId || typeof v.code!=='string' || !AWARD_CODES.includes(v.code as typeof AWARD_CODES[number]) || codes.has(v.code as string)) fail();
+        codes.add(v.code as string);
+      }
+      break;
+    }
     case 'clock': onlyFields(payload,['now']); date(payload.now); break;
     case 'schedule': onlyFields(payload,['teamOpensAt','teamClosesAt','votingClosesAt']); date(payload.teamOpensAt); date(payload.teamClosesAt); date(payload.votingClosesAt); break;
     default: onlyFields(payload,[]);

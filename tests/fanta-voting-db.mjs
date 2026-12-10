@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+import {pgcrypto} from '@electric-sql/pglite/contrib/pgcrypto';
+import {authFixture,migrationSources} from './avatars-db.mjs';
+const db=new PGlite({extensions:{pgcrypto}});let checks=0;
+const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++};
+const value=async(sql,args)=>(await db.query(sql,args)).rows[0]?.value;
+const uid=n=>'96000000-0000-0000-0000-'+String(n).padStart(12,'0');
+const root=()=>db.exec('reset role');
+const actor=async(n,role='authenticated')=>{await root();await db.query("select set_config('request.jwt.claim.sub',$1,false)",[n?uid(n):'']);await db.exec('set role '+role)};
+const fails=async(sql,args,code)=>{await assert.rejects(db.query(sql,args),e=>{assert.equal(e.code,code);return true});checks++};
+let sim;
+const cmd=async(action,payload={})=>sim=await value('select fc_api.fanta_command($1,$2,$3,$4) as value',[sim.id,sim.revision,action,payload]);
+const denied=(action,payload={},code='PT423',revision=sim.revision)=>fails('select fc_api.fanta_command($1,$2,$3,$4)',[sim.id,revision,action,payload],code);
+const snapshot=async()=>{await root();return value("select jsonb_build_object('teams',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from public.teams t),'gifts',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from public.gifts t),'assignments',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from fc_private.secret_assignments t),'profiles',(select coalesce(jsonb_agg(to_jsonb(t)),'[]') from fc_private.profiles t)) as value")};
+try {
+ await db.exec(authFixture);await db.exec(await readFile(new URL('./sql/legacy-fixture.sql',import.meta.url),'utf8'));
+ const sources=await migrationSources(),migration=sources.find(s=>s.file.endsWith('_fanta_ballots_and_scoring.sql'));assert.ok(migration);
+ for(const source of sources.filter(s=>s.file<migration.file))await db.exec(source.sql);
+ for(let n=1;n<=4;n++) {await root();await db.query("insert into fc_private.auth_bootstrap values($1,now()+interval '1 hour')",['ballot-'+n+'@example.test']);await db.query('insert into auth.users(id,email,email_confirmed_at)values($1,$2,now())',[uid(n),'ballot-'+n+'@example.test']);await actor(n);await db.query("select fc_api.create_profile($1,'Fixture',null)",['Person '+n]);}
+ await root();for(const n of [1,2])await db.query('call fc_private.set_edition_admin($1,2026,true)',[uid(n)]);
+ const official=await value("select id as value from fc_private.games where kind='official'");await db.exec('update fc_private.editions set activated_at=clock_timestamp() where id=2026');
+ for(let n=1;n<=4;n++)await db.query('insert into fc_private.participations(game_id,edition_id,user_id)values($1,2026,$2)',[official,uid(n)]);
+ await db.query('select fc_private.execute_secret_draw($1)',[official]);await actor(1);
+ sim=await value("select fc_api.fanta_create('Published before upgrade') as value");await cmd('generate_teams');await cmd('generate_gifts');await cmd('clock',{now:sim.votingClosesAt});await cmd('publish');const archived=sim;
+ const before=await snapshot();await db.exec(migration.sql);await actor(1);
+ eq((await value('select fc_api.fanta_detail($1) as value',[archived.id])).scores,archived.scores,'previous published results are preserved');
+ sim=await value("select fc_api.fanta_create('Ballot trial') as value");const [a,b,c,d]=sim.participants.map(p=>p.id);
+ eq(sim.ballots,[]);eq(sim.votingUnlocked,false);eq(sim.phase,'teams');await denied('open_votes');
+ for(const [label,points] of [['B15',15],['B10',10],['M7',-7],['M3',-3],['Zero',0]])await cmd('category',{id:null,label,points});
+ const cat=label=>sim.categories.find(x=>x.label===label).id;
+ await cmd('team',{ownerId:a,members:[b,c],captainId:b});
+ await cmd('gift',{giverId:b,categoryIds:[cat('B15'),cat('B10'),cat('M7')],bonus:0});
+ await cmd('gift',{giverId:c,categoryIds:[cat('M7'),cat('M3')],bonus:0});
+ eq(sim.scores.teams[0].points,5,'8*1.5-7 = 5, max bonus plus heaviest malus');
+ await cmd('team',{ownerId:a,members:[b,c],captainId:c});eq(sim.scores.teams[0].points,-2.5,'negative captain remains negative, without rounding');
+ await cmd('gift',{giverId:b,categoryIds:[cat('B15'),cat('B10')],bonus:2});eq(sim.scores.teams[0].points,6.5,'positive categories use 15, with manual +2');
+ await cmd('gift',{giverId:b,categoryIds:[cat('Zero')],bonus:0});eq(sim.scores.teams[0].points,-10.5,'zero gift and negative captain');
+ const votes=target=>sim.awards.map(award=>({code:award.code,targetId:target}));
+ await denied('ballot',{voterId:a,votes:votes(b)});await cmd('clock',{now:sim.teamClosesAt});eq(sim.phase,'waiting_votes');
+ await denied('ballot',{voterId:a,votes:votes(b)});await denied('open_votes',{unexpected:true},'22023');
+ await cmd('open_votes');eq(sim.phase,'votes');eq(sim.votingUnlocked,true);eq(sim.gifts.length,2,'unlock needs no complete gift register');await denied('open_votes');
+ const revision=sim.revision;
+ await denied('ballot',{voterId:a,votes:votes(b).slice(0,2)},'22023');
+ await denied('ballot',{voterId:a,votes:[votes(b)[0],votes(b)[0],votes(b)[2]]},'22023');
+ await denied('ballot',{voterId:a,votes:[...votes(b).slice(0,2),{...votes(b)[2],targetId:a}]},'22023');
+ eq((await value('select fc_api.fanta_detail($1) as value',[sim.id])).votes,[],'invalid last vote rolls back the first two');
+ await cmd('ballot',{voterId:a,votes:votes(b)});eq(sim.votes.length,3);eq(sim.ballots.map(x=>x.voterId),[a]);eq(sim.revision,revision+1,'one ballot is one revision');
+ await denied('ballot',{voterId:a,votes:votes(c)},'PT409',revision);await denied('ballot',{voterId:a,votes:votes(c)});
+ await denied('vote',{voterId:a,code:'best_wrapping',targetId:c});
+ await cmd('vote',{voterId:b,code:'best_wrapping',targetId:c});eq(sim.scores.winners.find(w=>w.code==='best_wrapping').participantId,b,'unconfirmed admin draft does not affect scores');
+ await cmd('ballot',{voterId:b,votes:votes(c)});eq(sim.scores.winners.filter(w=>w.code==='best_wrapping').length,2,'confirmed ties retain full awards');
+ await cmd('clock',{now:new Date(Date.parse(sim.votingClosesAt)-1).toISOString()});await cmd('ballot',{voterId:c,votes:votes(b)});
+ await cmd('clock',{now:sim.votingClosesAt});eq(sim.phase,'closed');await denied('ballot',{voterId:d,votes:votes(b)});
+ await cmd('publish');const finalScores=sim.scores;await denied('gift',{giverId:b,categoryIds:[cat('B10')],bonus:0});eq((await value('select fc_api.fanta_detail($1) as value',[sim.id])).scores,finalScores);
+ sim=await value("select fc_api.fanta_create('Generated ballots') as value");await cmd('generate_teams');await cmd('clock',{now:sim.teamClosesAt});await cmd('open_votes');await cmd('generate_votes');eq(sim.ballots.length,4,'generated ballots are confirmed');eq(sim.votes.length,12);
+ for(const [n,role] of [[null,'anon'],[3,'authenticated'],[2,'authenticated']]){await actor(n,role);await fails('select fc_api.fanta_detail($1)',[sim.id],'42501');await fails("select fc_api.fanta_command($1,0,'open_votes','{}')",[sim.id],'42501');}
+ for(const role of ['anon','authenticated','service_role']) {await actor(1,role);await fails('select * from fc_private.fanta_ballots',[],'42501');await fails('select fc_private.fanta_command_base($1,0,$2,$3)',[sim.id,'open_votes',{}],'42501');await fails('select fc_private.fanta_detail_base($1)',[sim.id],'42501');}
+ eq(await snapshot(),before,'migration and trial commands preserve official, legacy and identity data');
+ await root();await db.exec(await readFile(new URL('../supabase/rollback/fanta-ballots-and-scoring.sql',import.meta.url),'utf8'));await actor(1);
+ eq((await value('select fc_api.fanta_detail($1) as value',[archived.id])).scores,archived.scores,'rollback restores original private functions');
+ console.log('Fanta voting/scoring PostgreSQL/PGlite: '+checks+' targeted checks passed.');
+} catch(error) {console.error({message:error.message,code:error.code,position:error.position,where:error.where});process.exitCode=1;} finally {await db.close()}

@@ -13,8 +13,9 @@ export async function latestFantaPreviewId(account: Account): Promise<string | n
   if (!canPreviewFanta(account)) return null;
   return parseFantaList(await fantaRpc('fanta_list'))[0]?.id ?? null;
 }
-export async function myFantaPreview(account: Account) {
-  const id = await latestFantaPreviewId(account);
+export async function myFantaPreview(account: Account, trialId?:string) {
+  if (!canPreviewFanta(account)) throw new ApiError(403, 'Simulazione non disponibile.');
+  const id = trialId ?? await latestFantaPreviewId(account);
   if (!id || !account.profile) throw new ApiError(404, 'Simulazione non disponibile.');
   const sim = parseFanta(await fantaRpc('fanta_detail', { p_game_id: id }));
   // Snapshots have separate UUIDs. Match only a unique copy inside the creator's trial;

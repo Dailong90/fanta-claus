@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { avatarImage } from '@/lib/avatars';
 import styles from './TeamAlbum.module.css';
 
-import TeamFormation, { AlbumIcon as Icon, AlbumPortrait as Portrait, type AlbumPerson } from './TeamFormation';
+import TeamFormation, { AlbumIcon as Icon, type AlbumPerson } from './TeamFormation';
+import AlbumMemberCard from './AlbumMemberCard';
 export type { AlbumPerson } from './TeamFormation';
 type Props = {
   participants: AlbumPerson[]; members: string[]; captainId: string | null;
@@ -153,9 +154,7 @@ export default function TeamAlbum({ participants, members, captainId, disabled, 
       <div className={`${styles.roster} ${mode==='captain'?styles['captain-mode']:''}`}>
         {visible.map(person=>{
           const selected=members.includes(person.id),captain=captainId===person.id,syncing=pendingIds.includes(person.id);
-          const className=`${styles.person} ${selected?styles.selected:''} ${captain?styles.captain:''}`;
-          const content=<><span className={styles.portrait}><Portrait person={person}/><span className={styles['person-marker']} aria-hidden="true">{syncing?<svg className={styles['saving-marker']} viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>:captain?'C':<Icon name={selected?'check':'plus'}/>}</span></span><span className={styles['person-name']}>{person.firstName}<strong>{person.lastName}</strong></span><span className={styles['person-state']}>{syncing?'Salvataggio…':mode==='captain'?(captain?'Capitano':'Nomina capitano'):selected?'In squadra':'Aggiungi'}</span></>;
-          return <button key={person.id} type="button" data-team-member={person.id} data-captain={captain} className={className} disabled={blocked||(!selected&&members.length>=7)} aria-pressed={mode==='captain'?captain:selected} aria-label={`${mode==='captain'?(captain?'Capitano attuale:':'Nomina capitano'):selected?'Rimuovi':'Aggiungi'} ${fullName(person)}`} onClick={event=>{if(suppressClick.current){suppressClick.current=false;return;}if(mode==='captain')void choose(person.id);else void toggle(person.id,event.currentTarget.querySelector('img')?.getBoundingClientRect());}} onPointerDown={event=>pointerDown(event,person)} onPointerMove={pointerMove} onPointerUp={event=>pointerEnd(event)} onPointerCancel={event=>pointerEnd(event,true)} onContextMenu={event=>{if(drag.current?.active)event.preventDefault();}}>{content}</button>;
+          return <AlbumMemberCard key={person.id} person={person} selected={selected} captain={captain} pending={syncing} stateLabel={syncing?'Salvataggio…':mode==='captain'?(captain?'Capitano':'Nomina capitano'):selected?'In squadra':'Aggiungi'} buttonProps={{disabled:blocked||(!selected&&members.length>=7),'aria-pressed':mode==='captain'?captain:selected,'aria-label':`${mode==='captain'?(captain?'Capitano attuale:':'Nomina capitano'):selected?'Rimuovi':'Aggiungi'} ${fullName(person)}`,onClick:event=>{if(suppressClick.current){suppressClick.current=false;return;}if(mode==='captain')void choose(person.id);else void toggle(person.id,event.currentTarget.querySelector('img')?.getBoundingClientRect());},onPointerDown:event=>pointerDown(event,person),onPointerMove:pointerMove,onPointerUp:event=>pointerEnd(event),onPointerCancel:event=>pointerEnd(event,true),onContextMenu:event=>{if(drag.current?.active)event.preventDefault();}}}/>;
         })}
       </div>
     </section>

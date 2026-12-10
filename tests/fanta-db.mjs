@@ -19,7 +19,7 @@ async function snapshot(){await root();const out={};for(const table of ['players
 try{
   await db.exec(authFixture);await db.exec(await readFile(new URL('./sql/legacy-fixture.sql',import.meta.url),'utf8'));
   const sources=await migrationSources();const migration=sources.find(x=>x.file.endsWith('_fanta_private_simulations.sql'));assert.ok(migration);
-  for(const s of sources.filter(x=>x!==migration))await db.exec(s.sql);
+  for(const s of sources.filter(x=>x.file<migration.file))await db.exec(s.sql);
   for(let n=1;n<=13;n++){
     await root();await db.query('insert into fc_private.auth_bootstrap values($1,now()+interval \'1 hour\')',[`fanta-${n}@example.test`]);
     await db.query('insert into auth.users(id,email,email_confirmed_at)values($1,$2,now())',[uid(n),`fanta-${n}@example.test`]);
@@ -32,7 +32,7 @@ try{
   await db.query('select fc_private.execute_secret_draw($1)',[official]);
   const before=await snapshot();
   const migrationSql=process.argv[2]==='cloud-wrapper'?await readFile(new URL('../.local/fanta-work/cloud-migration.sql',import.meta.url),'utf8'):migration.sql;
-  await db.exec(migrationSql);eq(await snapshot(),before,'migration preserves every existing fixture value');
+  await db.exec(migrationSql);for(const source of sources.filter(x=>x.file>migration.file))await db.exec(source.sql);eq(await snapshot(),before,'migration preserves every existing fixture value');
   await actor(null,'anon');await fails('select fc_api.fanta_list()','42501');
   await actor(3);await fails("select fc_api.fanta_create('Denied')",'42501');
   await actor(1);sim=await value("select fc_api.fanta_create('Private trial') as value");const firstId=sim.id;
@@ -57,19 +57,19 @@ try{
   const cat=label=>sim.categories.find(x=>x.label===label).id;
   await command('gift',{giverId:b,categoryIds:[cat('Minus five'),cat('Minus two')],bonus:-2});
   await command('gift',{giverId:c,categoryIds:[cat('Ten'),cat('Five')],bonus:1});
-  eq(sim.scores.teams[0].points,5,'(-2-2)*1.5+(10+1)=5; numeric max, negative captain, no rounding');
-  await command('gift',{giverId:a,categoryIds:[cat('Hundred')],bonus:0});eq(sim.scores.teams[0].points,5,'gift belongs to giver, not the next recipient');
+  eq(sim.scores.teams[0].points,0.5,'(-5-2)*1.5+(10+1)=0.5; heaviest malus and negative captain');
+  await command('gift',{giverId:a,categoryIds:[cat('Hundred')],bonus:0});eq(sim.scores.teams[0].points,0.5,'gift belongs to giver, not the next recipient');
   await fails('select fc_api.fanta_command($1,$2,\'delete_category\',$3)','PT422',[sim.id,sim.revision,{id:cat('Ten')}]);
   await fails('select fc_api.fanta_command($1,$2,\'gift\',$3)','22023',[sim.id,sim.revision,{giverId:b,categoryIds:[second.categories[0].id],bonus:0}]);
   await fails('select fc_api.fanta_command($1,$2,\'vote\',$3)','PT423',[sim.id,sim.revision,{voterId:a,code:'best_wrapping',targetId:b}]);
-  await command('clock',{now:sim.teamClosesAt});eq(sim.phase,'votes','teams close exactly at boundary');
+  await command('clock',{now:sim.teamClosesAt});eq(sim.phase,'waiting_votes','teams close exactly at boundary');await command('open_votes');
   await fails('select fc_api.fanta_command($1,$2,\'team\',$3)','PT423',[sim.id,sim.revision,{ownerId:a,members:[b],captainId:b}]);
-  for(const [voterId,code,targetId] of [[a,'best_wrapping',b],[b,'best_wrapping',c],[a,'worst_wrapping',b],[c,'worst_wrapping',b],[a,'most_fitting',c],[b,'most_fitting',c]])await command('vote',{voterId,code,targetId});
-  eq(sim.scores.teams[0].points,20,'tie grants full award once each: (-4+5-5)*1.5+(11+5+10)');
+  for(const [voterId,best,worst] of [[a,b,b],[b,c,a]])await command('ballot',{voterId,votes:[{code:'best_wrapping',targetId:best},{code:'worst_wrapping',targetId:worst},{code:'most_fitting',targetId:c}]});
+  eq(sim.scores.teams[0].points,15.5,'confirmed ties grant full awards: (-7+5-5)*1.5+(11+5+10)');
   eq(sim.scores.winners.filter(x=>x.code==='best_wrapping').length,2);
-  await command('award',{code:'best_wrapping',label:'Fiocco d’oro',points:7});eq(sim.scores.teams[0].points,25,'editable award label and points');
-  await command('vote',{voterId:a,code:'best_wrapping',targetId:b});eq(sim.scores.teams[0].points,25,'retry replaces, never duplicates vote');
-  await fails('select fc_api.fanta_command($1,$2,\'vote\',$3)','22023',[sim.id,sim.revision,{voterId:a,code:'best_wrapping',targetId:a}]);
+  await command('award',{code:'best_wrapping',label:'Fiocco d’oro',points:7});eq(sim.scores.teams[0].points,20.5,'editable award label and points');
+  await fails('select fc_api.fanta_command($1,$2,\'vote\',$3)','PT423',[sim.id,sim.revision,{voterId:a,code:'best_wrapping',targetId:b}]);
+  await fails('select fc_api.fanta_command($1,$2,\'vote\',$3)','22023',[sim.id,sim.revision,{voterId:c,code:'best_wrapping',targetId:c}]);
   await command('clock',{now:sim.votingClosesAt});eq(sim.phase,'closed');
   await fails('select fc_api.fanta_command($1,$2,\'vote\',$3)','PT423',[sim.id,sim.revision,{voterId:a,code:'best_wrapping',targetId:b}]);
   await command('publish');eq(sim.phase,'published');
@@ -77,7 +77,7 @@ try{
   sim=await value('select fc_api.fanta_detail($1) as value',[second.id]);
   await command('generate_teams');eq(sim.teams.length,12);eq(sim.teams.every(t=>t.members.length===7 && !t.members.includes(t.ownerId) && t.members.includes(t.captainId)),true);
   await fails('select fc_api.fanta_command($1,$2,\'generate_teams\',\'{}\')','PT409',[sim.id,sim.revision]);
-  await command('generate_gifts');eq(sim.gifts.length,12);await command('clock',{now:sim.teamClosesAt});await command('generate_votes');eq(sim.votes.length,36);
+  await command('generate_gifts');eq(sim.gifts.length,12);await command('clock',{now:sim.teamClosesAt});await command('open_votes');await command('generate_votes');eq(sim.votes.length,36);
   eq(sim.scores.teams.every(t=>Number.isFinite(t.points)),true);
   for(const role of ['anon','authenticated','service_role']){
     await actor(1,role);for(const table of ['fanta_config','fanta_participants','fanta_categories','fanta_awards','fanta_teams','fanta_gifts','fanta_gift_categories','fanta_votes'])await fails(`select * from fc_private.${table}`,'42501');
@@ -90,7 +90,7 @@ try{
   await root();eq(await snapshot(),before,'all official, historical, Auth profile and membership data unchanged by trials');
   // A former admin with only private trials remains deletable through the existing API.
   await db.exec('begin');await db.query('call fc_private.set_edition_admin($1,2026,true)',[uid(13)]);await actor(13);
-  sim=await value("select fc_api.fanta_create('Former administrator') as value");await command('generate_teams');await command('generate_gifts');await command('clock',{now:sim.teamClosesAt});await command('generate_votes');
+  sim=await value("select fc_api.fanta_create('Former administrator') as value");await command('generate_teams');await command('generate_gifts');await command('clock',{now:sim.teamClosesAt});await command('open_votes');await command('generate_votes');
   await root();await db.query('call fc_private.set_edition_admin($1,2026,false)',[uid(13)]);await actor(1);
   eq(await value('select fc_api.admin_delete_user($1,$2) as value',[uid(13),'fanta-13@example.test']),{ok:true},'existing account deletion is not blocked by private trials');
   await root();await db.exec('set constraints all immediate');eq(await value('select count(*)::int as value from fc_private.fanta_config where created_by=$1',[uid(13)]),0,'only that owner’s private trials cascade');await db.exec('rollback');

@@ -1,5 +1,14 @@
 # B03–B07 — avvio locale, collaudo e migrazione controllata
 
+## Prova Fanta: voti definitivi e categorie, 10 dicembre 2026
+
+- Candidata: `20261210210749_fanta_ballots_and_scoring.sql`; rollback: `supabase/rollback/fanta-ballots-and-scoring.sql`. Solo simulazioni Fanta private, nessuna attivazione o scrittura su ufficiale, Secret Santa o storico.
+- Schema online controllato in sola lettura: hash dei cinque corpi funzione uguali alla migrazione base, configurazione con RLS forzata e grant soltanto al proprietario; nuova tabella ancora assente.
+- Controlli concordati: 72 test applicativi mirati e 52 PostgreSQL/PGlite, più TypeScript/lint e percorso locale a 320/1440 px. Dopo l'estrazione della card comune, rieseguiti i 25 test UI coinvolti; tastiera, nomi lunghi, riepilogo e ricevuta senza overflow/errori console. Nessuna suite generale o browser online. Il vecchio test DB Fanta è stato aggiornato alle nuove regole ma non rieseguito integralmente.
+- Prima dell'applicazione remota serve autorizzazione esplicita, come da AGENTS.md. Applicare la migrazione prima del codice che richiede i nuovi campi, quindi push sul branch concordato e rilascio Git/Vercel automatico. Il vecchio client non riconosce la nuova fase `waiting_votes`: durante il breve allineamento schema/codice la prova admin potrebbe non aprirsi. Gli accessi ordinari non leggono questo Fanta privato.
+- Configurare il calendario prima di comporre le squadre. Dopo il rilascio: nella propria prova, chiudere squadre, usare «Sblocca votazioni», quindi da Votazioni «Apri anteprima votazione». Tre scelte e una conferma; nessuna modifica dopo persistenza. Le simulazioni conservano l'orologio congelato e la chiusura usa quel tempo.
+- Il rollback ripristina il vecchio modello modificabile e il vecchio calcolo; esportare prima le conferme e coordinare il ripristino del codice. Il collaudo completo del percorso ufficiale resta prima dell'apertura pubblica.
+
 ## Push Git e pubblicazione manuale — 10 dicembre 2026
 
 Sito: **https://fanta-claus.vercel.app**. Progetto Vercel `fanta-claus`, team `lucas-projects-a0d9b42b`, collegato al repository GitHub `Dailong90/fanta-claus`. Branch di lavoro corrente `codex/b01-b02`, con upstream `origin/codex/b01-b02`.

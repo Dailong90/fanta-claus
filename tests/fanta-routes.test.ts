@@ -23,10 +23,12 @@ it.each([
   ['team',{ownerId:fantaId(1),members:[fantaId(2)],captainId:fantaId(3)}],['team',{ownerId:fantaId(1),members:Array.from({length:8},(_,i)=>fantaId(i+2)),captainId:null}],
   ['team',{ownerId:fantaId(1),members:[fantaId(2)]}],['gift',{giverId:fantaId(1),categoryIds:[],bonus:0}],['gift',{giverId:fantaId(1),categoryIds:[fantaId(70)],bonus:'5'}],
   ['gift',{giverId:fantaId(1),categoryIds:[fantaId(70)],bonus:0,receiverId:fantaId(2)}],['category',{id:null,label:'A',points:1.5}],['award',{code:'wrong',label:'A',points:10}],
+  ['open_votes',{now:'ignored'}],['ballot',{voterId:fantaId(1),votes:[]}],['ballot',{voterId:fantaId(1),votes:Array(3).fill({code:'best_wrapping',targetId:fantaId(2)})}],['ballot',{voterId:fantaId(1),votes:[{code:'best_wrapping',targetId:fantaId(1)},{code:'worst_wrapping',targetId:fantaId(2)},{code:'most_fitting',targetId:fantaId(2)}]}],
   ['vote',{voterId:fantaId(1),targetId:fantaId(1),code:'best_wrapping'}],['clock',{now:'infinity'}],['publish',{official:true}],['unknown',{}],
 ])('rejects invalid %s before RPC',async(action,payload)=>{state.logged=state.admin=true;expect((await detail.PATCH(req('PATCH',{revision:0,action,payload}),ctx)).status).toBe(400);expect(state.rpc).not.toHaveBeenCalled();});
 it.each([
   ['team',{ownerId:fantaId(1),members:[fantaId(2)],captainId:fantaId(2)}],['gift',{giverId:fantaId(2),categoryIds:[fantaId(70),fantaId(71)],bonus:-2}],
+  ['open_votes',{}],['ballot',{voterId:fantaId(1),votes:['best_wrapping','worst_wrapping','most_fitting'].map(code=>({code,targetId:fantaId(2)}))}],
   ['category',{id:null,label:'Libro',points:10}],['award',{code:'best_wrapping',label:'Fiocco d’oro',points:7}],['vote',{voterId:fantaId(1),targetId:fantaId(2),code:'best_wrapping'}],['publish',{}],
 ])('passes validated %s to the transactional RPC',async(action,payload)=>{state.logged=state.admin=true;const res=await detail.PATCH(req('PATCH',{revision:0,action,payload}),ctx);expect(res.status).toBe(200);expect(res.headers.get('cache-control')).toBe('no-store');expect(state.rpc).toHaveBeenCalledWith('fanta_command',{p_game_id:fantaId(90),p_revision:0,p_action:action,p_payload:payload});});
 it.each([['42501',403],['PT409',409],['PT423',409],['PT422',409],['22023',400],['XX000',503]])('sanitizes DB error %s',async(code,status)=>{

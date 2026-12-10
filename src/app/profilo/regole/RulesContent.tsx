@@ -19,7 +19,7 @@ export default function RulesContent({ categories, awards }: { categories: Fanta
         <Link href="/profilo" className={styles.back}><ArrowBackRoundedIcon aria-hidden="true" />Profilo</Link>
         <div className={styles.titleRow}>
           <h1>Regole<br /><span>Fanta Claus</span></h1>
-          <Image className={styles.teamScene} src="/assets/illustrations/rules-team.webp" alt="Sette colleghi preparano insieme un regalo natalizio; il capitano porta una stella dorata." width={1536} height={1024} sizes="(max-width: 350px) 210px, (max-width: 639px) 60vw, (max-width: 1100px) 55vw, 640px" priority />
+          <Image className={styles.teamScene} src="/assets/illustrations/rules-team.webp" alt="Sette colleghi preparano insieme un regalo natalizio; il capitano porta una stella dorata." width={1536} height={1024} sizes="(max-width: 587px) 46vw, (max-width: 639px) 270px, (max-width: 1160px) 50vw, 580px" priority />
         </div>
         <nav className={styles.contents} aria-label="Sezioni del regolamento">
           <a href="#squadra">La squadra</a>

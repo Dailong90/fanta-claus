@@ -24,8 +24,8 @@
 .hero a:focus-visible { outline-color: #facc15; }
 .titleRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 0; padding-block: 0 12px; }
 .titleRow h1 { position: relative; z-index: 2; flex: 1; min-width: 0; margin: 0 0 16px; font-size: clamp(42px, 6vw, 72px); font-weight: 1000; line-height: 1.03; letter-spacing: -.03em; text-shadow: 0 2px 4px #7f1d1d; }
-.titleRow h1 span { color: #ffe49a; }
-.teamScene { display: block; flex: 0 0 clamp(310px, 55vw, 640px); width: clamp(310px, 55vw, 640px); height: auto; max-width: none; margin-left: -116px; pointer-events: none; }
+.titleRow h1 span { color: #ffe49a; white-space: nowrap; }
+.teamScene { display: block; flex: 0 0 clamp(280px, 50vw, 580px); width: clamp(280px, 50vw, 580px); height: auto; max-width: none; margin-left: -116px; pointer-events: none; }
 .contents { display: flex; gap: 28px; flex-wrap: wrap; }
 .contents a { min-height: 48px; display: inline-flex; align-items: center; border-bottom: 3px solid #facc15; padding: 8px 0 12px; font-size: 15px; font-weight: 800; }
 .contents a:hover { color: #ffe49a; }
@@ -69,7 +69,7 @@
   .heroInner { padding-inline: 20px; }
   .titleRow { align-items: center; padding-block: 12px 20px; }
   .titleRow h1 { margin: 0; font-size: clamp(26px, 7.5vw, 36px); }
-  .teamScene { flex-basis: clamp(210px, 60vw, 310px); width: clamp(210px, 60vw, 310px); margin: 0 0 0 -24px; }
+  .teamScene { flex-basis: clamp(145px, 46vw, 270px); width: clamp(145px, 46vw, 270px); margin: 0 0 0 -12px; }
   .contents { gap: 20px; }
   .contents a { font-size: 14px; }
   .sheet { padding: 0 20px 28px; }

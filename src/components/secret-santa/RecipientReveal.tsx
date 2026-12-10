@@ -8,7 +8,6 @@ import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import AvatarImage from '@/components/AvatarImage';
 import WaitingAnimation from './WaitingAnimation';
-import GiftAnimation from './GiftAnimation';
 import { requestJson } from '@/lib/clientApi';
 import { parsePersonalSecret, type PersonalSecret } from '@/lib/secret-santa-contracts';
 import { fantaPalette, fantaPrimaryButtonSx } from '@/theme/fantaPalette';
@@ -59,7 +58,7 @@ export default function RecipientReveal({ endpoint = '/api/secret-santa', partic
   const recipientVisible = !!recipient && !animating && !closed;
   return <Box component="section" className={embedded ? `${styles.card} ${styles.embedded}` : styles.card} aria-label="Secret Santa" data-reveal-state={animating ? 'revealing' : secret?.phase ?? 'loading'} sx={{ '--secret-card': fantaPalette.cardBg, '--secret-border': fantaPalette.cardBorder, '--secret-text': fantaPalette.textPrimary, '--secret-muted': fantaPalette.textSecondary, '--secret-envelope': fantaPalette.timerCardGradient, '--secret-green': fantaPalette.timerGreenTitle, '--secret-paper': fantaPalette.inputBg, '--secret-gold': fantaPalette.buttonGradient, '--secret-shadow': fantaPalette.timerShadow }}>
     {!embedded && <Typography component="h2" variant="h5" className={styles.title}>Secret Santa</Typography>}{participantName && <Typography className={styles.participant}>{participantName}</Typography>}
-    {recipient && !animating && <div className={styles.gift}><div className={styles.giftAnimation}><GiftAnimation /></div><Typography component="p" className={styles.giftMessage}>Prepara il regalo con cura: il nome resta un segreto tra te e <span className={styles.keepTogether}>gli elfi!</span></Typography></div>}
+    {recipient && !animating && <div className={styles.gift}><Typography component="p" className={styles.giftMessage}>Prepara il regalo con cura: il nome resta un segreto tra te e <span className={styles.keepTogether}>gli elfi</span></Typography></div>}
     <div className={styles.stage} style={!secret && !loading ? { minHeight: 100 } : undefined}>
       {loading ? <div role="status"><CircularProgress size={24} color="secondary" /><Typography>Caricamento…</Typography></div>
         : recipient ? <div className={`${styles.recipientPresentation} ${closed ? styles.letterClosed : styles.letterOpen} ${openingEffects ? styles.openEffects : ''}`} data-letter-state={animating ? 'opening' : closed ? 'closed' : 'open'}>

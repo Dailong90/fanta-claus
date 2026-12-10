@@ -11,6 +11,7 @@ import { giftPoints } from '@/lib/fanta-scoring';
 
 type Mutate = (action: FantaAction, payload?: Record<string,unknown>) => Promise<boolean>;
 const tabs = ['Squadre','Regali fatti','Categorie','Votazioni','Classifica','Calendario'];
+const previousPhases={setup:'Preparazione',teams:'Squadre aperte',votes:'Votazioni aperte',closed:'Votazioni chiuse',published:'Classifica pubblicata',waiting_votes:'Attesa votazioni'};
 const fullName = (p: {firstName:string;lastName:string}) => `${p.firstName} ${p.lastName}`;
 function localDate(iso: string) { const d = new Date(iso); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16); }
 const integerInput = { min:-100000,max:100000,step:1 };
@@ -44,7 +45,7 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
   return <Stack spacing={3}>
     <Link href="/admin/fanta">Simulazioni Fanta</Link>
     <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center">
-      <Chip label={FANTA_PHASES[sim.phase]}/><Chip label={`${sim.participants.length} iscritti`}/>
+      <Chip label={(votingPreview?FANTA_PHASES:previousPhases)[sim.phase]}/><Chip label={`${sim.participants.length} iscritti`}/>
       <Typography>{new Date(sim.now).toLocaleString('it-IT')}</Typography>
       <Button disabled={busy} onClick={()=>void reload()}>Aggiorna</Button>
     </Stack>
@@ -53,11 +54,11 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
     <Tabs value={tab} onChange={(_,v:number)=>setTab(v)} variant="scrollable" scrollButtons="auto" aria-label="Simulazione Fanta">
       {tabs.map((label,i)=><Tab key={label} label={label} id={`fanta-tab-${i}`} aria-controls={`fanta-panel-${i}`}/>)}</Tabs>
     <Box role="tabpanel" id={`fanta-panel-${tab}`} aria-labelledby={`fanta-tab-${tab}`}>
-      {(tab===0 || tab===3) && <TextField select fullWidth label={tab===0?'Squadra di':'Vota come'} value={person} disabled={busy} onChange={e=>setPerson(e.target.value)} sx={{mb:3}}>
+      {(tab===0 || tab===1&&!votingPreview || tab===3) && <TextField select fullWidth label={tab===0?'Squadra di':tab===1?'Regalo fatto da':'Vota come'} value={person} disabled={busy} onChange={e=>setPerson(e.target.value)} sx={{mb:3}}>
         {sim.participants.map(p=><MenuItem key={p.id} value={p.id}>{fullName(p)}</MenuItem>)}
       </TextField>}
       {tab===0 && <TeamEditor sim={sim} person={person} disabled={disabled || sim.phase!=='teams'} mutate={mutate}/>}
-      {tab===1 && <GiftEditor key={`${person}:${sim.revision}`} sim={sim} person={person} disabled={disabled} mutate={mutate} onPerson={setPerson}/>}
+      {tab===1 && <GiftEditor key={`${person}:${sim.revision}`} sim={sim} person={person} disabled={disabled} mutate={mutate} onPerson={setPerson} scoringPreview={votingPreview}/>}
       {tab===2 && <Stack spacing={2}>
         {sim.categories.map(c=><PointsEditor key={`${c.id}:${sim.revision}`} item={c} disabled={disabled} save={p=>mutate('category',{id:c.id,...p})} remove={()=>mutate('delete_category',{id:c.id})}/>)}
         <PointsEditor key={`new:${sim.revision}`} disabled={disabled} save={p=>mutate('category',{id:null,...p})}/>
@@ -69,7 +70,7 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
             <MenuItem value="" disabled>Seleziona</MenuItem>{sim.participants.filter(p=>p.id!==person).map(p=><MenuItem key={p.id} value={p.id}>{fullName(p)}</MenuItem>)}
           </TextField>
         </Stack>)}
-        {confirmed?<Typography role="status">Voti confermati</Typography>:<Button variant="contained" disabled={disabled||sim.phase!=='votes'||ballot.some(v=>!v.targetId)} onClick={()=>void mutate('ballot',{voterId:person,votes:ballot})}>Conferma voti</Button>}
+        {votingPreview&&(confirmed?<Typography role="status">Voti confermati</Typography>:<Button variant="contained" disabled={disabled||sim.phase!=='votes'||ballot.some(v=>!v.targetId)} onClick={()=>void mutate('ballot',{voterId:person,votes:ballot})}>Conferma voti</Button>)}
         {votingPreview&&sim.phase==='votes'&&<Button component={Link} href={`/profilo/votazioni?prova=${sim.id}`} variant="outlined">Apri anteprima votazione</Button>}
       </Stack>}
       {tab===4 && <Stack spacing={3}>
@@ -87,7 +88,7 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
       <Button variant="outlined" disabled={disabled || sim.phase!=='teams' || sim.teams.length>0} onClick={()=>void mutate('generate_teams')}>Genera squadre</Button>
       <Button variant="outlined" disabled={disabled || sim.gifts.length>0 || !sim.categories.length} onClick={()=>void mutate('generate_gifts')}>Genera regali</Button>
       <Button variant="outlined" disabled={disabled || sim.phase!=='votes' || sim.votes.length>0} onClick={()=>void mutate('generate_votes')}>Genera voti</Button>
-      <Button variant="contained" disabled={disabled || sim.phase!=='waiting_votes'} onClick={()=>void mutate('open_votes')}>Sblocca votazioni</Button>
+      {votingPreview&&<Button variant="contained" disabled={disabled || sim.phase!=='waiting_votes'} onClick={()=>void mutate('open_votes')}>Sblocca votazioni</Button>}
       <Button disabled={disabled || Date.parse(sim.now)>=Date.parse(sim.teamClosesAt)} onClick={()=>void mutate('clock',{now:sim.teamClosesAt})}>Chiudi squadre</Button>
       <Button disabled={disabled || Date.parse(sim.now)>=Date.parse(sim.votingClosesAt)} onClick={()=>void mutate('clock',{now:sim.votingClosesAt})}>Chiudi votazioni</Button>
     </Stack>
@@ -114,17 +115,19 @@ function TeamEditor({sim,person,disabled,mutate}:{sim:Fanta;person:string;disabl
     <Button variant="contained" disabled={disabled} onClick={()=>void save(members,captain)}>Salva squadra</Button>
   </Stack>;
 }
-function GiftEditor({sim,person,disabled,mutate,onPerson}:{sim:Fanta;person:string;disabled:boolean;mutate:Mutate;onPerson:(id:string)=>void}) {
+function GiftEditor({sim,person,disabled,mutate,onPerson,scoringPreview}:{sim:Fanta;person:string;disabled:boolean;mutate:Mutate;onPerson:(id:string)=>void;scoringPreview:boolean}) {
   const gift=sim.gifts.find(g=>g.giverId===person);const [selected,setSelected]=useState(gift?.categoryIds ?? []);const [bonus,setBonus]=useState(String(gift?.bonus ?? 0));
   const total=giftPoints(sim.categories.filter(c=>selected.includes(c.id)),Number(bonus));
+  const effective=sim.categories.filter(c=>selected.includes(c.id)).sort((a,b)=>b.points-a.points||a.label.localeCompare(b.label))[0];
   return <Stack component="form" spacing={2} onSubmit={e=>{e.preventDefault();void mutate('gift',{giverId:person,categoryIds:selected,bonus:Number(bonus)});}}>
-    <Stack direction="row" gap={2} alignItems="center">
+    {scoringPreview&&<Stack direction="row" gap={2} alignItems="center">
       <TextField select fullWidth label="Regalo fatto da" value={person} disabled={disabled} onChange={e=>onPerson(e.target.value)}>
         {sim.participants.map(p=><MenuItem key={p.id} value={p.id}>{fullName(p)}</MenuItem>)}
       </TextField>
       <Typography component="output" aria-label="Punteggio regalo" aria-live="polite" sx={{flexShrink:0,fontSize:{xs:24,sm:32},fontWeight:900,color:total<0?'error.dark':'success.dark',fontVariantNumeric:'tabular-nums'}}>{selected.length&&Number.isFinite(total)?points(total):'—'} <Box component="span" sx={{fontSize:14}}>punti</Box></Typography>
-    </Stack>
+    </Stack>}
     <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'1fr 1fr'},gap:1}}>{sim.categories.map(c=><FormControlLabel key={c.id} label={`${c.label} · ${points(c.points)}`} control={<Checkbox disabled={disabled} checked={selected.includes(c.id)} onChange={(_,checked)=>setSelected(checked?[...selected,c.id]:selected.filter(id=>id!==c.id))}/>}/>)}</Box>
+    {!scoringPreview&&effective&&<Chip sx={{alignSelf:'flex-start',maxWidth:'100%',height:'auto','& .MuiChip-label':{whiteSpace:'normal',py:1}}} label={`${effective.label} · ${points(effective.points)}`}/>}
     <TextField label="Bonus / malus" type="number" value={bonus} required disabled={disabled} slotProps={{htmlInput:integerInput}} onChange={e=>setBonus(e.target.value)}/>
     <Button type="submit" variant="contained" disabled={disabled || !selected.length}>Salva regalo fatto</Button>
   </Stack>;

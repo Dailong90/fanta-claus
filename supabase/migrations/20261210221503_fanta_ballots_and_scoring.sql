@@ -2,8 +2,13 @@
 begin;
 alter table fc_private.fanta_config add column voting_unlocked_at timestamptz check(isfinite(voting_unlocked_at));
 alter table fc_private.fanta_config add column published_scores jsonb;
+create function fc_private.fanta_preview_enabled(p_game uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+  select exists(select 1 from fc_private.fanta_config where game_id=p_game and created_by='c673253e-8eff-47da-a031-f24dfc976202'::uuid);
+$$;
+revoke all on function fc_private.fanta_preview_enabled(uuid) from public,anon,authenticated,service_role;
 -- Preserve already-published private results before changing the formula.
-update fc_private.fanta_config c set published_scores=fc_private.fanta_scores(c.game_id) where published;
+update fc_private.fanta_config c set published_scores=fc_private.fanta_scores(c.game_id) where published and fc_private.fanta_preview_enabled(c.game_id);
 create table fc_private.fanta_ballots (
   game_id uuid not null,voter_id uuid not null,confirmed_at timestamptz not null check(isfinite(confirmed_at)),
   primary key(game_id,voter_id),
@@ -16,6 +21,7 @@ create or replace function fc_private.fanta_phase(p_game uuid) returns text
 language sql stable security definer set search_path='' as $$
   select case when published then 'published' when frozen_at<team_opens_at then 'setup'
     when frozen_at<team_closes_at then 'teams' when frozen_at>=voting_closes_at then 'closed'
+    when not fc_private.fanta_preview_enabled(p_game) then 'votes'
     when voting_unlocked_at is null then 'waiting_votes' else 'votes' end
   from fc_private.fanta_config where game_id=p_game;
 $$;
@@ -35,12 +41,12 @@ end $$;
 create or replace function fc_private.fanta_scores(p_game uuid) returns jsonb
 language sql stable security definer set search_path='' as $$
   with gift as (
-    select g.giver_id,coalesce(max(c.points) filter(where c.points>0),0)+coalesce(min(c.points) filter(where c.points<0),0)+g.bonus points from fc_private.fanta_gifts g
+    select g.giver_id,(case when fc_private.fanta_preview_enabled(p_game) then coalesce(max(c.points) filter(where c.points>0),0)+coalesce(min(c.points) filter(where c.points<0),0) else max(c.points) end)+g.bonus points from fc_private.fanta_gifts g
     join fc_private.fanta_gift_categories x using(game_id,giver_id)
     join fc_private.fanta_categories c on c.game_id=x.game_id and c.id=x.category_id
     where g.game_id=p_game group by g.giver_id,g.bonus
   ), counts as (
-    select v.code,v.target_id,count(*) votes from fc_private.fanta_votes v join fc_private.fanta_ballots b using(game_id,voter_id) where v.game_id=p_game group by v.code,v.target_id
+    select v.code,v.target_id,count(*) votes from fc_private.fanta_votes v where v.game_id=p_game and (not fc_private.fanta_preview_enabled(p_game) or exists(select 1 from fc_private.fanta_ballots b where b.game_id=v.game_id and b.voter_id=v.voter_id)) group by v.code,v.target_id
   ), winners as (
     select c.*,a.points,a.label from counts c join fc_private.fanta_awards a on a.game_id=p_game and a.code=c.code
     where c.votes=(select max(d.votes) from counts d where d.code=c.code)
@@ -78,6 +84,10 @@ declare c fc_private.fanta_config;voter uuid;v jsonb;result jsonb;begin
   select * into strict c from fc_private.fanta_config where game_id=p_game_id;
   if jsonb_typeof(p_payload) is distinct from 'object' then raise exception 'Object required' using errcode='22023';end if;
   if c.published then raise exception 'Published trial' using errcode='PT423';end if;
+  if not fc_private.fanta_preview_enabled(p_game_id) then
+    if p_action in ('open_votes','ballot') then raise exception 'Private preview required' using errcode='42501';end if;
+    return fc_private.fanta_command_base(p_game_id,p_revision,p_action,p_payload);
+  end if;
   if p_action='open_votes' then
     if p_payload<>'{}'::jsonb then raise exception 'Empty payload required' using errcode='22023';end if;
     if fc_private.fanta_phase(p_game_id)<>'waiting_votes' then raise exception 'Voting cannot open' using errcode='PT423';end if;

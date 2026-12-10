@@ -6,7 +6,7 @@ import {authFixture,migrationSources} from './avatars-db.mjs';
 const db=new PGlite({extensions:{pgcrypto}});let checks=0;
 const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++};
 const value=async(sql,args)=>(await db.query(sql,args)).rows[0]?.value;
-const uid=n=>'96000000-0000-0000-0000-'+String(n).padStart(12,'0');
+const uid=n=>n===1?'c673253e-8eff-47da-a031-f24dfc976202':'96000000-0000-0000-0000-'+String(n).padStart(12,'0');
 const root=()=>db.exec('reset role');
 const actor=async(n,role='authenticated')=>{await root();await db.query("select set_config('request.jwt.claim.sub',$1,false)",[n?uid(n):'']);await db.exec('set role '+role)};
 const fails=async(sql,args,code)=>{await assert.rejects(db.query(sql,args),e=>{assert.equal(e.code,code);return true});checks++};
@@ -55,6 +55,13 @@ try {
  await cmd('clock',{now:sim.votingClosesAt});eq(sim.phase,'closed');await denied('ballot',{voterId:d,votes:votes(b)});
  await cmd('publish');const finalScores=sim.scores;await denied('gift',{giverId:b,categoryIds:[cat('B10')],bonus:0});eq((await value('select fc_api.fanta_detail($1) as value',[sim.id])).scores,finalScores);
  sim=await value("select fc_api.fanta_create('Generated ballots') as value");await cmd('generate_teams');await cmd('clock',{now:sim.teamClosesAt});await cmd('open_votes');await cmd('generate_votes');eq(sim.ballots.length,4,'generated ballots are confirmed');eq(sim.votes.length,12);
+ const previewId=sim.id;await actor(2);sim=await value("select fc_api.fanta_create('Other admin unchanged') as value");const [la,lb,lc]=sim.participants.map(p=>p.id);
+ await cmd('category',{id:null,label:'Legacy plus',points:10});await cmd('category',{id:null,label:'Legacy minus',points:-5});
+ await cmd('team',{ownerId:la,members:[lb],captainId:lb});await cmd('gift',{giverId:lb,categoryIds:sim.categories.filter(c=>c.label.startsWith('Legacy ')).map(c=>c.id),bonus:0});eq(sim.scores.teams[0].points,15,'other admins retain numeric maximum category');
+ await cmd('clock',{now:sim.teamClosesAt});eq(sim.phase,'votes','other admins retain automatic voting phase');
+ await cmd('vote',{voterId:la,code:'best_wrapping',targetId:lb});await cmd('vote',{voterId:la,code:'best_wrapping',targetId:lc});eq(sim.votes[0].targetId,lc,'other admins retain editable single votes');
+ await denied('open_votes',{},'42501');await denied('ballot',{voterId:la,votes:sim.awards.map(a=>({code:a.code,targetId:lb}))},'42501');
+ await actor(1);sim=await value('select fc_api.fanta_detail($1) as value',[previewId]);
  for(const [n,role] of [[null,'anon'],[3,'authenticated'],[2,'authenticated']]){await actor(n,role);await fails('select fc_api.fanta_detail($1)',[sim.id],'42501');await fails("select fc_api.fanta_command($1,0,'open_votes','{}')",[sim.id],'42501');}
  for(const role of ['anon','authenticated','service_role']) {await actor(1,role);await fails('select * from fc_private.fanta_ballots',[],'42501');await fails('select fc_private.fanta_command_base($1,0,$2,$3)',[sim.id,'open_votes',{}],'42501');await fails('select fc_private.fanta_detail_base($1)',[sim.id],'42501');}
  eq(await snapshot(),before,'migration and trial commands preserve official, legacy and identity data');

@@ -7,7 +7,7 @@ const db=new PGlite({extensions:{pgcrypto}});let checks=0;
 const eq=(a,b,label)=>{assert.deepEqual(a,b,label);checks++;};
 const value=async(sql,args)=>(await db.query(sql,args)).rows[0]?.value;
 const root=()=>db.exec('reset role');
-const uid=n=>`94000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
+const uid=n=>n===1?'c673253e-8eff-47da-a031-f24dfc976202':`94000000-0000-0000-0000-${String(n).padStart(12,'0')}`;
 const actor=async(n,role='authenticated')=>{await root();await db.query("select set_config('request.jwt.claim.sub',$1,false)",[n?uid(n):'']);await db.exec(`set role ${role}`);};
 const fails=async(sql,code,args)=>{await assert.rejects(db.query(sql,args),e=>{assert.equal(e.code,code);return true;});checks++;};
 let sim;
@@ -90,7 +90,7 @@ try{
   await root();eq(await snapshot(),before,'all official, historical, Auth profile and membership data unchanged by trials');
   // A former admin with only private trials remains deletable through the existing API.
   await db.exec('begin');await db.query('call fc_private.set_edition_admin($1,2026,true)',[uid(13)]);await actor(13);
-  sim=await value("select fc_api.fanta_create('Former administrator') as value");await command('generate_teams');await command('generate_gifts');await command('clock',{now:sim.teamClosesAt});await command('open_votes');await command('generate_votes');
+  sim=await value("select fc_api.fanta_create('Former administrator') as value");await command('generate_teams');await command('generate_gifts');await command('clock',{now:sim.teamClosesAt});await command('generate_votes');
   await root();await db.query('call fc_private.set_edition_admin($1,2026,false)',[uid(13)]);await actor(1);
   eq(await value('select fc_api.admin_delete_user($1,$2) as value',[uid(13),'fanta-13@example.test']),{ok:true},'existing account deletion is not blocked by private trials');
   await root();await db.exec('set constraints all immediate');eq(await value('select count(*)::int as value from fc_private.fanta_config where created_by=$1',[uid(13)]),0,'only that owner’s private trials cascade');await db.exec('rollback');

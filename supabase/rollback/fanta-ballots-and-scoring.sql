@@ -48,6 +48,7 @@ language sql stable security definer set search_path='' as $$
       (select jsonb_agg(jsonb_build_object('id',m.id,'points',m.points,'captain',coalesce(m.captain,false)) order by m.id) from member m where m.owner_id=t.owner_id)) order by t.points desc,t.owner_id) from totals t),'[]'::jsonb),
     'winners',coalesce((select jsonb_agg(jsonb_build_object('code',w.code,'participantId',w.target_id,'votes',w.votes,'points',w.points) order by w.code,w.target_id) from winners w),'[]'::jsonb));
 $$;
+drop function fc_private.fanta_preview_enabled(uuid);
 drop table fc_private.fanta_ballots;
 alter table fc_private.fanta_config drop column voting_unlocked_at,drop column published_scores;
 grant execute on function fc_api.fanta_detail(uuid),fc_api.fanta_command(uuid,integer,text,jsonb) to authenticated;

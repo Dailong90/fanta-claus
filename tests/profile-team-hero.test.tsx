@@ -26,4 +26,7 @@ it('shows the saved seven players and edit, with no second action in the profile
 it('keeps the existing deadline lock on the profile action',()=>{
   render(<ProfileTeamHeader formation={formation()} locked><main>Profilo</main></ProfileTeamHeader>);
   expect(screen.getByRole('link',{name:'Crea squadra'}).getAttribute('aria-disabled')).toBe('true');
+  const rules=screen.getByRole('link',{name:'Regole'});
+  expect(rules.getAttribute('href')).toBe('/profilo/regole');
+  expect(rules.getAttribute('aria-disabled')).toBeNull();
 });

@@ -1,0 +1,26 @@
+import { redirect } from 'next/navigation';
+import { currentAccount } from '@/lib/auth';
+import { canPreviewFanta, myFantaPreview } from '@/lib/fanta-preview';
+import { ApiError } from '@/lib/api';
+import MainNavbar from '@/components/MainNavbar/MainNavbar';
+import RulesContent from './RulesContent';
+import styles from './Rules.module.css';
+
+export default async function RulesPage() {
+  const account = await currentAccount();
+  if (!account) redirect('/login');
+  if (!canPreviewFanta(account)) redirect('/profilo');
+
+  let preview;
+  try {
+    preview = await myFantaPreview(account);
+  } catch (error) {
+    if (!(error instanceof ApiError) || ![403, 404].includes(error.status)) throw error;
+    redirect('/profilo');
+  }
+
+  return <div className={styles.page}>
+    <MainNavbar variant="team" />
+    <RulesContent categories={preview.sim.categories} awards={preview.sim.awards} />
+  </div>;
+}

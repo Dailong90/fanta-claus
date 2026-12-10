@@ -42,7 +42,8 @@ it('shows current configured categories and awards, including negative points', 
   expect(within(screen.getByRole('row', { name: /Categoria aggiornata/ })).getByRole('cell').textContent).toBe('-7punti');
   expect(screen.getByText('Premio aggiornato').parentElement?.textContent).toContain('+12punti');
   expect(screen.getByRole('link', { name: 'Torna al profilo' }).getAttribute('href')).toBe('/profilo');
-  expect(screen.getAllByText(/×1,5/)).toHaveLength(2);
+  expect(screen.getByRole('heading', { name: /Nomina il capitano/ }).textContent).toContain('×1,5');
+  expect(screen.getByRole('img', { name: /Sette colleghi preparano insieme/ })).not.toBeNull();
   expect(document.body.textContent).not.toContain('admin@example.test');
   expect(document.body.textContent).not.toContain('Persona 1');
 });

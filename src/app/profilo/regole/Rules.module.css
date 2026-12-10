@@ -19,8 +19,8 @@
 .rules a:focus-visible { outline: 3px solid #166534; outline-offset: 5px; }
 .hero { background: #b91c1c; color: #fff7f7; }
 .heroInner { max-width: 1080px; margin-inline: auto; padding: 8px 32px 0; }
-.back, .returnLink { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 800; }
-.back:hover, .returnLink:hover { text-decoration: underline; text-underline-offset: 5px; }
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 800; }
+.back:hover { text-decoration: underline; text-underline-offset: 5px; }
 .hero a:focus-visible { outline-color: #facc15; }
 .titleRow { display: flex; align-items: flex-end; justify-content: space-between; gap: 0; padding-block: 0 12px; }
 .titleRow h1 { position: relative; z-index: 2; flex: 1; min-width: 0; margin: 0 0 16px; font-size: clamp(42px, 6vw, 72px); font-weight: 1000; line-height: 1.03; letter-spacing: -.03em; text-shadow: 0 2px 4px #7f1d1d; }
@@ -31,9 +31,9 @@
 .contents a:hover { color: #ffe49a; }
 .sheet { max-width: 1080px; margin-inline: auto; padding: 0 32px 48px; }
 .sheet section { padding-block: 48px; scroll-margin-top: 24px; }
-.sectionHeading h2, .total h2 { margin: 0 0 14px; font-size: clamp(28px, 3.5vw, 38px); font-weight: 1000; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+.sectionHeading h2 { margin: 0 0 14px; font-size: clamp(28px, 3.5vw, 38px); font-weight: 1000; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 .sectionHeading h2 span { color: #166534; }
-.sectionHeading p, .steps p, .scoring, .total p { font-size: 16px; line-height: 1.65; margin: 0; max-width: 68ch; }
+.sectionHeading p, .steps p, .scoring { font-size: 16px; line-height: 1.65; margin: 0; max-width: 68ch; }
 .team { display: grid; grid-template-columns: 1fr 1.35fr; gap: 64px; }
 .steps { list-style: none; margin: 0; padding: 0; }
 .steps li + li { margin-top: 24px; }
@@ -58,11 +58,7 @@
 .awards > div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-block: 16px; border-bottom: 1px solid #d6dfd1; }
 .awards dt { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
 .awards dd { margin: 0; flex-shrink: 0; }
-.total { background: #104c2b; color: #fff7f7; padding: 32px; border-radius: 16px; }
-.total h2 { font-size: 26px; color: #ffe49a; }
-.total p { color: #e2eedf; }
-.returnLink { margin-top: 20px; color: #ffe49a; }
-.total a:focus-visible { outline-color: #facc15; }
+.footer { display: flex; justify-content: center; padding-bottom: 8px; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 639px) {
@@ -80,7 +76,6 @@
   .scoreTable tbody th { font-size: 16px; }
   .scoreTable td { width: 96px; }
   .points { font-size: 23px; }
-  .total { padding: 24px; }
 }
 
 .loadingHero { height: 300px; background: #b91c1c; }

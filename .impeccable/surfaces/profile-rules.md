@@ -19,5 +19,7 @@ STORY: apro Regole accanto a Crea/Modifica squadra, leggo le regole e torno al p
 FIRST VIEWPORT: nuova direzione autorizzata esplicitamente «fai tu, basta che sia bello e esplicativo… Stupiscimi». Sostituire le card decorative con una sola illustrazione originale: sette colleghi preparano insieme un regalo verde/oro, capitano con stella C. Riutilizzati come riferimenti i sette avatar già scelti, senza ripetere formazione o pacchi del profilo. Chiarimento finale: immagine sempre a fianco del titolo, anche su mobile; nessun nome o dicitura «Una possibile squadra». Il contenuto delle regole resta invariato. Provenienza e prompt in `.impeccable/rules-team-art.json`.
 
 Apertura: Link Regole con prefetch completo e loading di route neutro; guardia admin e caricamento dati esistenti conservati. Latenza reale online da riscontrare dall’utente, senza browser online autonomo.
+
+Testi snelliti su richiesta: rimossi introduzione ai punti della squadra, conferma, nota bonus/malus e riepilogo totale. Spiegazione più chiara di categorie e votazioni; ex aequo evidenziato dopo i premi. In fondo solo «Torna al profilo», con lo stesso bottone verde di Regole.
 FORM: estensione del mondo esistente con struttura di lettura e tabella; nessun nuovo sistema visivo. Scelta diretta per contenere il lavoro come richiesto; nessun torneo di proposte.
 FINISH: controlli locali mirati e revisione del codice; accettazione visiva online affidata all’utente secondo AGENTS.md. Nessun nuovo asset o documento di design globale.

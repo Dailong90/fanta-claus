@@ -149,8 +149,8 @@ try {
     for (const table of legacy) check(await scalar("select bool_and(not has_table_privilege($1,$2,p)) as value from unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p", [role, `public.${table}`]), true, `${role} has no legacy grants on ${table}`);
     for (const table of ["editions", "profiles", "edition_admins", "games", "game_config", "participations", "secret_assignments", "auth_bootstrap"]) check(await scalar("select bool_and(not has_table_privilege($1,$2,p)) as value from unnest(array['INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) p", [role, `fc_private.${table}`]), true, `${role} has no direct mutations on ${table}`);
   }
-  check(await scalar("select count(*)::int as value from pg_tables where schemaname='fc_private' and rowsecurity"), 19, "all private tables have RLS");
-  check(await scalar("select count(*)::int as value from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='fc_private' and c.relkind='r' and c.relforcerowsecurity"), 19, "RLS forced on all private tables");
+  check(await scalar("select count(*)::int as value from pg_tables where schemaname='fc_private' and rowsecurity"), 28, "all private tables have RLS");
+  check(await scalar("select count(*)::int as value from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='fc_private' and c.relkind='r' and c.relforcerowsecurity"), 28, "RLS forced on all private tables");
   check(await scalar("select count(*)::int as value from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('fc_api','fc_private') and exists(select 1 from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a where a.grantee=0 and a.privilege_type='EXECUTE')"), 0, "no PUBLIC function execution");
   await db.exec("create table fc_private.future_acl_test(id integer); create function fc_api.future_acl_test() returns int language sql as 'select 42';");
   check(await scalar("select has_table_privilege('authenticated','fc_private.future_acl_test','SELECT') as value"), false, "new tables do not inherit client grants");

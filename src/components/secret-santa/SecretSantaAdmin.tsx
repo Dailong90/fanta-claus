@@ -14,11 +14,12 @@ import Typography from '@mui/material/Typography';
 import { requestJson } from '@/lib/clientApi';
 import { parseSecretStatus, type SecretStatus, type SecretAction } from '@/lib/secret-santa-contracts';
 import { fantaPrimaryButtonSx } from '@/theme/fantaPalette';
+import GiftDeliveryDeadlineForm from './GiftDeliveryDeadlineForm';
 
 const labels = { draw: 'Avvia sorteggio', cancel: 'Annulla sorteggio', unlock: 'Sblocca risultati' } as const;
 export function localDate(value: string | null) { if (!value) return ''; const d = new Date(value); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); }
 export function eventDate(value: string | null) { return value ? new Date(value).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' }) : 'Non programmato'; }
-export default function SecretSantaAdmin({ initial, endpoint = '/api/admin/secret-santa', onChange, refreshKey = '', disabled = false }: { initial: SecretStatus; endpoint?: string; onChange?: (action: SecretAction) => void; refreshKey?: string; disabled?: boolean }) {
+export default function SecretSantaAdmin({ initial, endpoint = '/api/admin/secret-santa', onChange, refreshKey = '', disabled = false,deliveryPreview=false }: { initial: SecretStatus; endpoint?: string; onChange?: (action: SecretAction) => void; refreshKey?: string; disabled?: boolean;deliveryPreview?:boolean }) {
   const [status, setStatus] = useState(initial); const [date, setDate] = useState(localDate(initial.scheduledAt)); const [saving, setBusy] = useState(false);
   const busy = saving || disabled;
   const [confirm, setConfirm] = useState<keyof typeof labels | null>(null); const [error, setError] = useState(''); const [message, setMessage] = useState('');
@@ -57,6 +58,7 @@ export default function SecretSantaAdmin({ initial, endpoint = '/api/admin/secre
       {done && !unlocked && <><Button variant="contained" onClick={() => setConfirm('unlock')} disabled={busy}>Sblocca risultati</Button><Button color="error" onClick={() => setConfirm('cancel')} disabled={busy}>Annulla sorteggio</Button></>}
       <Button color="secondary" disabled={busy} onClick={() => { pending.current = null; void refresh(); }}>Aggiorna stato</Button>
     </Stack>
+    {deliveryPreview&&<GiftDeliveryDeadlineForm key={status.gameId} gameId={status.gameId} endpoint={endpoint+'/delivery'} disabled={busy}/>}
     {message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
     <Dialog open={confirm !== null} onClose={() => { if (!busy) { setConfirm(null); pending.current = null; } }} aria-labelledby="secret-confirm-title" fullWidth maxWidth="xs">
       <DialogTitle id="secret-confirm-title">{confirm && labels[confirm]}</DialogTitle><DialogContent><Typography>{confirm === 'draw' ? 'Confermi il sorteggio per tutti gli iscritti?' : confirm === 'cancel' ? 'Le assegnazioni saranno eliminate. Le iscrizioni resteranno chiuse.' : 'Ogni iscritto potrà scoprire il proprio destinatario. Lo sblocco è definitivo.'}</Typography>{error && <Alert severity="error" sx={{ mt: 2 }}>{error}</Alert>}</DialogContent>

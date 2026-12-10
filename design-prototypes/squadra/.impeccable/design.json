@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T20:43:49.962273+00:00",
+  "title": "Design System: Fanta Claus ? prototipo squadra",
+  "extensions": {
+    "colorMeta": {
+      "red": {
+        "role": "primary",
+        "displayName": "Rosso natalizio",
+        "tonalRamp": [
+          "oklch(0.15 0.0571 27.52)",
+          "oklch(0.26 0.1048 27.52)",
+          "oklch(0.37 0.1524 27.52)",
+          "oklch(0.48 0.1905 27.52)",
+          "oklch(0.60 0.1905 27.52)",
+          "oklch(0.72 0.1619 27.52)",
+          "oklch(0.84 0.1048 27.52)",
+          "oklch(0.95 0.0381 27.52)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Verde abete",
+        "tonalRamp": [
+          "oklch(0.15 0.0325 151.33)",
+          "oklch(0.26 0.0596 151.33)",
+          "oklch(0.37 0.0867 151.33)",
+          "oklch(0.48 0.1083 151.33)",
+          "oklch(0.60 0.1083 151.33)",
+          "oklch(0.72 0.0921 151.33)",
+          "oklch(0.84 0.0596 151.33)",
+          "oklch(0.95 0.0217 151.33)"
+        ]
+      },
+      "green-deep": {
+        "role": "secondary",
+        "displayName": "Verde profondo",
+        "tonalRamp": [
+          "oklch(0.15 0.0248 154.36)",
+          "oklch(0.26 0.0454 154.36)",
+          "oklch(0.37 0.0661 154.36)",
+          "oklch(0.48 0.0826 154.36)",
+          "oklch(0.60 0.0826 154.36)",
+          "oklch(0.72 0.0702 154.36)",
+          "oklch(0.84 0.0454 154.36)",
+          "oklch(0.95 0.0165 154.36)"
+        ]
+      },
+      "gold": {
+        "role": "tertiary",
+        "displayName": "Oro capitano",
+        "tonalRamp": [
+          "oklch(0.15 0.0519 91.94)",
+          "oklch(0.26 0.0952 91.94)",
+          "oklch(0.37 0.1385 91.94)",
+          "oklch(0.48 0.1731 91.94)",
+          "oklch(0.60 0.1731 91.94)",
+          "oklch(0.72 0.1471 91.94)",
+          "oklch(0.84 0.0952 91.94)",
+          "oklch(0.95 0.0346 91.94)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Carta rosata",
+        "tonalRamp": [
+          "oklch(0.15 0.0026 17.30)",
+          "oklch(0.26 0.0047 17.30)",
+          "oklch(0.37 0.0069 17.30)",
+          "oklch(0.48 0.0086 17.30)",
+          "oklch(0.60 0.0086 17.30)",
+          "oklch(0.72 0.0073 17.30)",
+          "oklch(0.84 0.0047 17.30)",
+          "oklch(0.95 0.0017 17.30)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Inchiostro verde",
+        "tonalRamp": [
+          "oklch(0.15 0.0094 162.22)",
+          "oklch(0.26 0.0173 162.22)",
+          "oklch(0.37 0.0251 162.22)",
+          "oklch(0.48 0.0314 162.22)",
+          "oklch(0.60 0.0314 162.22)",
+          "oklch(0.72 0.0267 162.22)",
+          "oklch(0.84 0.0173 162.22)",
+          "oklch(0.95 0.0063 162.22)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Verde grigio",
+        "tonalRamp": [
+          "oklch(0.15 0.0078 151.25)",
+          "oklch(0.26 0.0142 151.25)",
+          "oklch(0.37 0.0207 151.25)",
+          "oklch(0.48 0.0259 151.25)",
+          "oklch(0.60 0.0259 151.25)",
+          "oklch(0.72 0.0220 151.25)",
+          "oklch(0.84 0.0142 151.25)",
+          "oklch(0.95 0.0052 151.25)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Titolo catalogo",
+        "purpose": "Titolo principale del passaggio corrente."
+      },
+      "title": {
+        "displayName": "Titolo formazione",
+        "purpose": "Visibile con sette membri e capitano."
+      },
+      "body": {
+        "displayName": "Corpo",
+        "purpose": "Fallback testuale di base."
+      },
+      "name": {
+        "displayName": "Nome",
+        "purpose": "Nome vicino all?avatar; cognome pi? marcato."
+      },
+      "label": {
+        "displayName": "Stato",
+        "purpose": "Stato delle figurine e azioni concise."
+      }
+    },
+    "shadows": [
+      {
+        "name": "formation",
+        "value": "0 10px 8px #6b091d35",
+        "purpose": "Figurine drop shadow."
+      },
+      {
+        "name": "commandbar",
+        "value": "0 -8px 26px #173a2120",
+        "purpose": "Fixed footer."
+      },
+      {
+        "name": "primary",
+        "value": "0 10px 25px rgba(0,0,0,.25)",
+        "purpose": "Existing Fanta Claus action."
+      },
+      {
+        "name": "primary-hover",
+        "value": "0 12px 30px rgba(0,0,0,.3)",
+        "purpose": "Primary action hover."
+      },
+      {
+        "name": "feedback",
+        "value": "0 7px 20px #173a2125",
+        "purpose": "Temporary feedback."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Ricomposizione e hover."
+      },
+      {
+        "name": "formation-transition",
+        "value": "500ms",
+        "purpose": "Ricomposizione delle posizioni."
+      },
+      {
+        "name": "avatar-flight",
+        "value": "500ms cubic-bezier(.2,.8,.2,1)",
+        "purpose": "Volo ornamentale; escluso con movimento ridotto."
+      },
+      {
+        "name": "touch-drag-hold",
+        "value": "380ms",
+        "purpose": "Soglia di pressione prolungata prima del trascinamento touch."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-max",
+        "value": "359px"
+      },
+      {
+        "name": "tablet-min",
+        "value": "520px"
+      },
+      {
+        "name": "desktop-min",
+        "value": "900px"
+      },
+      {
+        "name": "short-landscape-max-height",
+        "value": "560px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Scegli capitano",
+      "kind": "button",
+      "refersTo": "button-captain",
+      "description": "Primary action enabled only at seven teammates. Existing Fanta Claus theme.",
+      "html": "<button class=\"ds-primary\">Scegli capitano</button>",
+      "css": ".ds-primary{font-family:Nunito,system-ui,sans-serif;border:0;border-radius:999px;background-color:var(--gold,#facc15);background-image:linear-gradient(90deg,#facc15,#f97316);color:#111827;min-height:52px;padding:12px 24px;font-size:14px;font-weight:1000;box-shadow:0 10px 25px rgba(0,0,0,.25);cursor:pointer}.ds-primary:not(:disabled):hover{background-image:linear-gradient(90deg,#fde047,#fb923c);box-shadow:0 12px 30px rgba(0,0,0,.3)}.ds-primary:not(:disabled):active{transform:translateY(2px);box-shadow:0 5px 14px rgba(0,0,0,.25)}.ds-primary:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}.ds-primary:disabled{background:#d1d5db;color:#4b5563;box-shadow:none;cursor:default}"
+    },
+    {
+      "name": "Scegli capitano disabilitato",
+      "kind": "button",
+      "refersTo": "button-captain-disabled",
+      "description": "Gray before seven teammates.",
+      "html": "<button class=\"ds-primary\" disabled>Scegli capitano</button>",
+      "css": ".ds-primary{font-family:Nunito,system-ui,sans-serif;border:0;border-radius:999px;background-color:var(--gold,#facc15);background-image:linear-gradient(90deg,#facc15,#f97316);color:#111827;min-height:52px;padding:12px 24px;font-size:14px;font-weight:1000;box-shadow:0 10px 25px rgba(0,0,0,.25);cursor:pointer}.ds-primary:not(:disabled):hover{background-image:linear-gradient(90deg,#fde047,#fb923c);box-shadow:0 12px 30px rgba(0,0,0,.3)}.ds-primary:not(:disabled):active{transform:translateY(2px);box-shadow:0 5px 14px rgba(0,0,0,.25)}.ds-primary:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}.ds-primary:disabled{background:#d1d5db;color:#4b5563;box-shadow:none;cursor:default}"
+    },
+    {
+      "name": "Conferma squadra",
+      "kind": "button",
+      "refersTo": "button-captain",
+      "description": "Direct confirmation after a valid captain selection.",
+      "html": "<button class=\"ds-primary\">Conferma squadra</button>",
+      "css": ".ds-primary{font-family:Nunito,system-ui,sans-serif;border:0;border-radius:999px;background-color:var(--gold,#facc15);background-image:linear-gradient(90deg,#facc15,#f97316);color:#111827;min-height:52px;padding:12px 24px;font-size:14px;font-weight:1000;box-shadow:0 10px 25px rgba(0,0,0,.25);cursor:pointer}.ds-primary:not(:disabled):hover{background-image:linear-gradient(90deg,#fde047,#fb923c);box-shadow:0 12px 30px rgba(0,0,0,.3)}.ds-primary:not(:disabled):active{transform:translateY(2px);box-shadow:0 5px 14px rgba(0,0,0,.25)}.ds-primary:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}.ds-primary:disabled{background:#d1d5db;color:#4b5563;box-shadow:none;cursor:default}"
+    },
+    {
+      "name": "Ritorno ai colleghi",
+      "kind": "button",
+      "description": "44px back control left of the captain-selection title.",
+      "html": "<button class=\"ds-back\" aria-label=\"Torna alla selezione dei colleghi\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 12H5m6-6-6 6 6 6\"/></svg></button>",
+      "css": ".ds-back{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:transparent;color:var(--green,#166534);cursor:pointer}.ds-back:hover{background:#e2eddf}.ds-back:active{transform:translateX(-2px)}.ds-back:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}"
+    },
+    {
+      "name": "Figurina selezionata",
+      "kind": "custom",
+      "refersTo": "person",
+      "description": "Avatar originale incorporato; selezione leggibile da spunta, testo e aria-pressed.",
+      "html": "<button class=\"ds-person\" aria-pressed=\"true\" aria-label=\"Rimuovi dalla squadra Mario Capone\"><span class=\"ds-portrait\"><img src=\"data:image/png;base64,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EtWQiinoT+joT+joS+gYiqvgLB23k/U5uLpybVCPJCXEqbW1FMgxsoEpwN69xgNEuCqo/HORK5RsLh4efB47jf0ll7shcSZWR5eUnE8O7q+uVQKxAoF8nQcOcA0RPhJE3m4UGsg5Rv4cDPFE/5/QveUFkBHIxoQrBge5pIOIchFIH8AwrMuIig2ZVBoFK4AoPcJE0940PvaTXjS0t0BW/QnWxe+Cuf7dkPW+TezptulcDOCXfmU4RiAKQCTXzHD4Ic9UKmVF31vdY+OiR/pw5nNDoNGJKdE3jMgDzyPyHy/AXr0Y6Y+8B867mnyQlM7G8aIAAJ0UTL7+Uy3KC7+nx8YFj/VjzbNDuaeCJUP9426U/3E37FPmIX3Dh+DML8WKk6eV1IUSkAJw7HixALWqNzMtJLB0RxLnPjWEZdtHsk5F50J98wDKvnAPkt+4AvaZxZ0MywFtHAnKAoR68FEpJEQM1UoFep3pIusmY9GbKazaOoIV25IoHyx+0yFZNuK3/hrDd/4tZF3hx8sRSj9xLRuBKAAz7aWQJmKmkgkgXZj1WaTXw+zsQ023jYYDJhoPmGjaY2BuWxqKjxtNKWkg8vCLSF1f+LI/Ii79vKUsBNQJ5OcBfDmIvN1wiyCejct21+Lqf3KPT+QH6vNvAUUoAJif81+agPwApqlvAhDqAYhjTD1RxAv2aU1FmeViEL3DoGTBrukBw1a8H35ciDxBZLpsGQ0x071B5O2GU8wJHoJgXnam/8LkosDdqkS4p6GBAgkeEZifPhLRvgMgf8ivgLBcVulmw7zkdHC5b/NWOXGaZ4NjBTmfjghV/HNQ8gSmAPPm0REiXIfQl2gi57mB+eB4BOlrzgtAmsnY53hfGgGAwfypykoK7EMKdKauuTnyG2b++yDLyIZV5Gle5qWr4Sxq8FmacWR9JYyPnu01ORPw5eo69dHABEIIU7WLFkX/9+hi0KwBIoNAMhdlBaAIJL9xBbjSf5+LnFWG5Nc/6tX8j4D52qpa5Qe+CzKF0Nx1u3enFykK/RuAy8IoV1MJZVnW6HlB2d+N2Hd+BaW9J2caZ9VJMNa/G3LhbLCuQnT0Qdu6B9ozO0EDE3RdEbDOXYr0py+ErHfdGScZ9BvFoa/OqqdQDtoO3V/b0pJeSkRXAXQeM05FZr9gIEHfE2Vqv6LA037EaVgO9Ke2Q39mJ0RbF2g4DVmbgLPqJJgbzoC9dG72+xwJ9e2DoK5BcESDPLkRsibnEjGTgD4J+rMgflY44sHK2RSIwycX/w3oWfxxiZtsyQAAAIx0RVh0aW1wZWNjYWJsZTpwcm9tcHQAT3JpZ2luOiBwdWJsaWMvYXNzZXRzL2F2YXRhcnMvMDE5LWJlYXItMS5wbmc7IHByZS1leGlzdGluZyBGYW50YSBDbGF1cyBpbGx1c3RyYXRlZCBhdmF0YXIsIGNvcGllZCB3aXRob3V0IGNoYW5naW5nIHBpeGVscy58hymZAAAAAElFTkSuQmCC\" alt=\"\" width=\"98\" height=\"110\"><span class=\"ds-marker\" aria-hidden=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m5 12 4 4L19 6\"/></svg></span></span><span class=\"ds-name\">Mario<strong>Capone</strong></span><span class=\"ds-state\">In squadra</span></button>",
+      "css": ".ds-person{font-family:Nunito,system-ui,sans-serif;background:none;border:0;padding:0 0 5px;width:110px;display:flex;flex-direction:column;align-items:center;position:relative;color:var(--ink,#24382e);border-radius:12px;cursor:pointer}.ds-portrait{position:relative;width:100%;height:108px;display:flex;align-items:center;justify-content:center;isolation:isolate;transition:transform .23s cubic-bezier(.16,1,.3,1)}.ds-portrait:before{content:\"\";position:absolute;inset:4px 0 0;background:#c9dfb9;border-radius:54% 54% 20px 20px;z-index:-1;box-shadow:0 0 0 2px var(--green,#166534)}.ds-portrait img{width:98px;height:110px;object-fit:contain;transform:translateY(-5px);filter:drop-shadow(0 4px 1px #8d5d2510);transition:transform .3s cubic-bezier(.16,1,.3,1)}.ds-marker{position:absolute;right:-3px;bottom:-4px;width:29px;height:29px;display:grid;place-items:center;background:var(--green,#166534);border:1.5px solid var(--green,#166534);color:var(--paper,#fff7f7);border-radius:50%}.ds-name{font-size:14px;line-height:1.18;font-weight:700;margin:11px 0 0;min-height:32px;text-align:center;overflow-wrap:anywhere;max-width:100%}.ds-name strong{display:block;font-size:15px;font-weight:1000}.ds-state{font-size:12px;line-height:1.4;margin-top:3px;color:var(--green,#166534);font-weight:800;min-height:17px}.ds-person:hover .ds-portrait{transform:translateY(-5px) rotate(-1deg)}.ds-person:hover img{transform:translateY(-8px) scale(1.05)}.ds-person:active .ds-portrait{transform:scale(.94)}.ds-captain:focus-visible,.ds-inline:focus-visible,.ds-person:focus-visible,.ds-recap:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-portrait,.ds-portrait img{transition:none}}"
+    },
+    {
+      "name": "Modifica capitano",
+      "kind": "button",
+      "refersTo": "button-captain",
+      "description": "Existing Fanta Claus primary action.",
+      "html": "<button class=\"ds-primary\">Modifica capitano</button>",
+      "css": ".ds-primary{font-family:Nunito,system-ui,sans-serif;border:0;border-radius:999px;background-color:var(--gold,#facc15);background-image:linear-gradient(90deg,#facc15,#f97316);color:#111827;min-height:52px;padding:12px 24px;font-size:14px;font-weight:1000;box-shadow:0 10px 25px rgba(0,0,0,.25);cursor:pointer}.ds-primary:not(:disabled):hover{background-image:linear-gradient(90deg,#fde047,#fb923c);box-shadow:0 12px 30px rgba(0,0,0,.3)}.ds-primary:not(:disabled):active{transform:translateY(2px);box-shadow:0 5px 14px rgba(0,0,0,.25)}.ds-primary:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}.ds-primary:disabled{background:#d1d5db;color:#4b5563;box-shadow:none;cursor:default}"
+    },
+    {
+      "name": "Modifica squadra",
+      "kind": "button",
+      "refersTo": "button-captain",
+      "description": "Existing Fanta Claus primary action.",
+      "html": "<button class=\"ds-primary\">Modifica squadra</button>",
+      "css": ".ds-primary{font-family:Nunito,system-ui,sans-serif;border:0;border-radius:999px;background-color:var(--gold,#facc15);background-image:linear-gradient(90deg,#facc15,#f97316);color:#111827;min-height:52px;padding:12px 24px;font-size:14px;font-weight:1000;box-shadow:0 10px 25px rgba(0,0,0,.25);cursor:pointer}.ds-primary:not(:disabled):hover{background-image:linear-gradient(90deg,#fde047,#fb923c);box-shadow:0 12px 30px rgba(0,0,0,.3)}.ds-primary:not(:disabled):active{transform:translateY(2px);box-shadow:0 5px 14px rgba(0,0,0,.25)}.ds-primary:focus-visible{outline:3px solid var(--green,#166534);outline-offset:5px}.ds-primary:disabled{background:#d1d5db;color:#4b5563;box-shadow:none;cursor:default}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Album vivo",
+    "overview": "Avatar originali come figurine riconoscibili, formazione sul rosso, catalogo sulla carta rosata, comandi sul verde e oro per il capitano. La direzione è stata approvata dall’utente; questi ritocchi preservano la stessa identità.\n\nIl sistema riguarda soltanto `design-prototypes/squadra/`. Contenuti, decisioni, confini della persistenza locale e successivo riuso della formazione nel profilo sono documentati in `README.md` e `../../docs/design/SQUADRA_ALBUM_BRIEF.md`. La deviazione storica del concept-seed resta dichiarata nel brief.",
+    "keyCharacteristics": [
+      "Avatar PNG originali, senza immagini realistiche.",
+      "Nunito rotondo e pesi marcati per azioni e nomi.",
+      "Stato leggibile con nome, etichetta, contrassegno e colore.",
+      "Formazione e comandi persistenti durante lo scorrimento."
+    ],
+    "rules": [
+      {
+        "name": "Stato leggibile",
+        "body": "Colore e immagine accompagnano nome, etichetta e semantica; non sostituiscono lo stato del controllo.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Conservare avatar illustrati originali e palette di Fanta Claus.",
+      "Verificare tutti i nomi, i sette volti e i comandi a 320 px.",
+      "Mantenere equivalenti tocco, tastiera e movimento ridotto.",
+      "Trattare questo sistema come descrizione del prototipo locale approvato."
+    ],
+    "donts": [
+      "Introdurre immagini realistiche o un?altra direzione durante i ritocchi.",
+      "Nascondere azioni dietro trascinamento o solo colore.",
+      "Descrivere persistenza locale o animazioni come salvataggi server.",
+      "Trasformare la conferma in un blocco definitivo delle modifiche."
+    ]
+  }
+}

@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
-import { useEffect } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 const fixture = vi.hoisted(() => ({ acknowledge: undefined as (() => void) | undefined }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/data/participants", () => ({ participants: [{ id: "a", name: "Alpha" }, { id: "b", name: "Beta" }] }));
 vi.mock("@/components/TeamBuilder", () => ({ default: function TestBuilder({ onPersisted }: { onPersisted?: () => void }) {
-  useEffect(() => { fixture.acknowledge = onPersisted; }, [onPersisted]);
+  fixture.acknowledge = onPersisted;
   return <div>Builder fixture</div>;
 } }));
 vi.mock("@/components/VotingPanel", () => ({ default: () => <div>Voting fixture</div> }));

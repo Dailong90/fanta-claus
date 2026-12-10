@@ -8,10 +8,11 @@ import EditionAdmin from "./EditionAdmin";
 import Link from 'next/link';
 import { secretRpc } from '@/lib/secret-santa';
 import { parseSecretStatus } from '@/lib/secret-santa-contracts';
+import { canPreviewFanta } from '@/lib/fanta-preview';
 export default async function AdminPage() {
   const account = await currentAccount(); if (!account) redirect("/login"); if (!account.isAdmin) redirect("/profilo");
   const client = await userClient(); const { data, error } = await client.rpc("admin_participants"); if (error) rpcFailure(error);
   const registration = await client.rpc("admin_registration"); if (registration.error) rpcFailure(registration.error);
   const secret = parseSecretStatus(await secretRpc('secret_admin_status', { p_game_id: null }));
-  return <EditionFrame title="Amministrazione" wide><p><Link href="/admin/utenti">Gestisci utenti</Link></p><p><Link href="/admin/simulazioni">Gestisci simulazioni</Link></p><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} /></EditionFrame>;
+  return <EditionFrame title="Amministrazione" wide><p><Link href="/admin/utenti">Gestisci utenti</Link></p><p><Link href="/admin/simulazioni">Gestisci simulazioni</Link></p><p><Link href="/admin/fanta">Simulazioni Fanta</Link></p><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /></EditionFrame>;
 }

@@ -7,7 +7,7 @@ import AvatarImage from '@/components/AvatarImage';
 import SecretSantaAdmin,{localDate,eventDate} from '@/components/secret-santa/SecretSantaAdmin';
 import type {SecretStatus} from '@/lib/secret-santa-contracts';
 import { fantaPrimaryButtonSx } from '@/theme/fantaPalette';
-export default function EditionAdmin({initialEdition,initialParticipants,initialSecret}:{initialEdition:AdminEdition;initialParticipants:Participant[];initialSecret?:SecretStatus}){
+export default function EditionAdmin({initialEdition,initialParticipants,initialSecret,deliveryPreview=false}:{initialEdition:AdminEdition;initialParticipants:Participant[];initialSecret?:SecretStatus;deliveryPreview?:boolean}){
   const [edition,setEdition]=useState(initialEdition);const [confirmation,setConfirmation]=useState('');const [deadline,setDeadline]=useState(localDate(initialEdition.closesAt));const [close,setClose]=useState(false);
   const [participants,setParticipants]=useState(initialParticipants);
   const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState('');
@@ -28,7 +28,7 @@ export default function EditionAdmin({initialEdition,initialParticipants,initial
       </Stack>}
     </Stack>
     {message && <Alert severity="success" role="status">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}
-    {initialSecret && <SecretSantaAdmin initial={initialSecret} onChange={()=>void refresh()} refreshKey={String(edition.registrationsOpen)+edition.closesAt+edition.locked}/>}
+    {initialSecret && <SecretSantaAdmin initial={initialSecret} deliveryPreview={deliveryPreview} onChange={()=>void refresh()} refreshKey={String(edition.registrationsOpen)+edition.closesAt+edition.locked}/>}
     <Stack component="section" spacing={2}><Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap"><Typography component="h2" variant="h5" sx={{fontWeight:700}}>Partecipanti · {participants.length}</Typography><Button disabled={busy} color="secondary" onClick={()=>void refresh()}>Aggiorna elenco</Button></Stack>{participants.length===0 && <Typography color="text.secondary">Nessun iscritto</Typography>}{participants.map(p=><NameCorrection key={p.userId} participant={p}/>)}</Stack>
     <Dialog open={close} onClose={()=>{if(!busy)setClose(false);}} aria-labelledby="close-registration-title"><DialogTitle id="close-registration-title">Chiudi le iscrizioni</DialogTitle><DialogContent><Typography>Confermi la chiusura delle iscrizioni?</Typography>{error && <Alert severity="error">{error}</Alert>}</DialogContent><DialogActions><Button autoFocus disabled={busy} onClick={()=>setClose(false)}>Indietro</Button><Button variant="contained" sx={fantaPrimaryButtonSx} disabled={busy} onClick={()=>void mutate('PATCH',{open:false,closesAt:edition.closesAt})}>Conferma chiusura</Button></DialogActions></Dialog>
   </Stack>;

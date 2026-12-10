@@ -13,7 +13,7 @@ import AvatarImage from '@/components/AvatarImage';
 function localDate(value: string | null) {
   if (!value) return ''; const date = new Date(value); return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0,16);
 }
-export default function SimulationEditor({ initial, initialSecret, origin = '' }: { initial: Simulation; initialSecret: SecretStatus; origin?: string }) {
+export default function SimulationEditor({ initial, initialSecret, origin = '',deliveryPreview=false }: { initial: Simulation; initialSecret: SecretStatus; origin?: string;deliveryPreview?:boolean }) {
   const [sim, setSim] = useState(initial); const [saving, setBusy] = useState(false); const [error, setError] = useState(''); const [message, setMessage] = useState('');
   const hydrated = useHydrated(); const busy = saving || !hydrated;
   const [remove, setRemove] = useState(false); const [confirmation, setConfirmation] = useState(''); const router = useRouter();
@@ -51,7 +51,7 @@ export default function SimulationEditor({ initial, initialSecret, origin = '' }
     <Stack spacing={1.5}>
       {invitationUrl ? <><TextField label="Link d’invito" value={invitationUrl} fullWidth slotProps={{ htmlInput: { readOnly: true, onFocus: (e: React.FocusEvent<HTMLInputElement>) => e.target.select() } }}/><Button variant="outlined" disabled={busy} onClick={() => void copyInvitation()}>Copia link</Button></> : <Button variant="outlined" disabled={busy || sim.phase !== 'registration_open'} onClick={() => void mutate(`${path}/invitation`, 'POST', {})}>Crea link d’invito</Button>}
     </Stack>
-    <SecretSantaAdmin key={`secret:${sim.id}:${sim.revision}`} initial={initialSecret} endpoint={`${path}/secret-santa`} disabled={busy} onChange={action => { if (action !== 'schedule') void reload(); }} />
+    <SecretSantaAdmin key={`secret:${sim.id}:${sim.revision}`} initial={initialSecret} endpoint={`${path}/secret-santa`} deliveryPreview={deliveryPreview} disabled={busy} onChange={action => { if (action !== 'schedule') void reload(); }} />
     {realParticipants.length > 0 && <Stack spacing={1.5}><Typography component="h2" variant="h6">Partecipanti iscritti</Typography>{realParticipants.map(p => <Stack key={p.id} direction="row" spacing={1.5} alignItems="center"><AvatarImage avatarId={p.avatarId} size={40}/><Typography sx={{overflowWrap:'anywhere'}}>{p.firstName} {p.lastName}</Typography></Stack>)}{sim.participating && <Button component={Link} href={sim.invitationToken ? `/partite/${sim.id}` : `/profilo#simulazione-${sim.id}`} variant="outlined">{sim.invitationToken ? 'Apri partita' : 'Vai al mio profilo'}</Button>}</Stack>}
     <Stack spacing={1}>
       <Typography component="h2" variant="h6">Tempo simulato</Typography>

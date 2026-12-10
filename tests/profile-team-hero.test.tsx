@@ -1,0 +1,29 @@
+// @vitest-environment jsdom
+import {afterEach,expect,it,vi} from 'vitest';
+import {cleanup,render,screen} from '@testing-library/react';
+import ProfileTeamHeader from '@/app/profilo/ProfileTeamHeader';
+import type {FormationData} from '@/components/team-album/TeamFormation';
+import {fantaFixture,fantaId} from './fanta-fixture';
+vi.mock('@/components/MainNavbar/MainNavbar',()=>({default:({variant}:{variant:string})=><nav data-variant={variant}>Menu</nav>}));
+afterEach(cleanup);
+function formation(members:string[]=[],captainId:string|null=null):FormationData{
+  const sim=fantaFixture();return{participants:sim.participants,members,captainId,now:sim.now,closesAt:sim.teamClosesAt};
+}
+it.each([{members:[]},{members:[fantaId(2),fantaId(3)]},{members:Array.from({length:7},(_,i)=>fantaId(i+2))}])('shows seven empty slots and create until the team has a valid captain: $members',({members})=>{
+  render(<ProfileTeamHeader formation={formation(members)} locked={false}><main>Profilo</main></ProfileTeamHeader>);
+  expect(document.querySelectorAll('[data-profile-formation] [data-empty="true"]')).toHaveLength(7);
+  expect(screen.getByRole('link',{name:'Crea squadra'}).getAttribute('href')).toBe('/profilo/squadra');
+  expect(screen.queryByRole('link',{name:'Modifica squadra'})).toBeNull();
+  expect(document.querySelector('[data-variant="team"]')).not.toBeNull();
+});
+it('shows the saved seven players and edit, with no second action in the profile body',()=>{
+  render(<ProfileTeamHeader formation={formation(Array.from({length:7},(_,i)=>fantaId(i+2)),fantaId(3))} locked={false}><main>Profilo</main></ProfileTeamHeader>);
+  expect(document.querySelectorAll('[data-profile-formation] [data-cast-id]')).toHaveLength(7);
+  expect(document.querySelectorAll('[data-profile-formation] [data-empty="true"]')).toHaveLength(0);
+  expect(screen.getAllByRole('link',{name:'Modifica squadra'})).toHaveLength(1);
+  expect(screen.queryByRole('link',{name:'Crea squadra'})).toBeNull();
+});
+it('keeps the existing deadline lock on the profile action',()=>{
+  render(<ProfileTeamHeader formation={formation()} locked><main>Profilo</main></ProfileTeamHeader>);
+  expect(screen.getByRole('link',{name:'Crea squadra'}).getAttribute('aria-disabled')).toBe('true');
+});

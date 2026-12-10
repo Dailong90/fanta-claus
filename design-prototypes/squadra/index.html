@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#b91c1c">
+  <title>La tua squadra · Fanta Claus</title>
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="roster.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M7 19l1-4-4-1M17 5l-1 4 4 1"/></symbol>
+  </defs></svg>
+
+  <main class="builder">
+    <section class="stage" id="stage" aria-label="Formazione della squadra">
+      <header class="brandbar"><h2 class="team-title" id="team-title" hidden>La tua squadra</h2><div class="deadline"><span class="deadline-label">Modificabile per</span><span class="deadline-digits" aria-label="Tempo rimasto per modificare la squadra">—<small>g</small> —<small>h</small> —<small>m</small></span></div></header>
+      <div class="formation" id="formation" aria-hidden="true">
+        <svg class="decoration flake-one"><use href="#i-snow"/></svg>
+        <svg class="decoration flake-two"><use href="#i-snow"/></svg>
+        <svg class="decoration spark-one"><use href="#i-spark"/></svg>
+        <svg class="decoration spark-two"><use href="#i-spark"/></svg>
+        <div class="formation-orbit orbit-back"></div><div class="formation-orbit orbit-front"></div>
+        <div id="cast" class="cast"></div>
+      </div>
+    </section>
+
+    <section class="collection" id="collection" aria-labelledby="page-title">
+      <div class="collection-heading"><button class="heading-back" id="selection-back" type="button" aria-label="Torna alla selezione dei colleghi" hidden><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="page-title">Scegli 7 colleghi.</h1><svg class="confirmed-mark icon" id="confirmed-mark" aria-hidden="true" hidden><use href="#i-check"/></svg></div>
+      <div id="roster" class="roster"></div>
+    </section>
+  </main>
+
+  <footer class="commandbar" aria-label="La tua squadra e il capitano">
+    <div class="team-recap" id="recap" aria-label="Squadra di 3 su 7"><span class="recap-text"><strong id="recap-count">3<span>/7</span></strong><span>in squadra</span></span></div>
+    <button class="captain-button" id="captain-button" disabled><span class="captain-button-text" id="captain-button-text">Scegli capitano</span></button>
+  </footer>
+  <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

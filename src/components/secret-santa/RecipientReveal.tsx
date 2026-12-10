@@ -17,10 +17,10 @@ import styles from './RecipientReveal.module.css';
 export function LetterArtwork() {
   return <div className={styles.letter} aria-hidden="true"><span className={styles.back} /><span className={styles.paper}>✦</span><span className={styles.front} /><span className={styles.flap} /><span className={styles.seal}>✦</span></div>;
 }
-export default function RecipientReveal({ endpoint = '/api/secret-santa', participantName, embedded = false }: { endpoint?: string; participantName?: string; embedded?: boolean }) {
+export default function RecipientReveal({ endpoint = '/api/secret-santa', participantName, embedded = false, initiallyClosed = false }: { endpoint?: string; participantName?: string; embedded?: boolean; initiallyClosed?: boolean }) {
   const [secret, setSecret] = useState<PersonalSecret | null>(null); const [error, setError] = useState('');
   const [opening, setOpening] = useState(false); const [animating, setAnimating] = useState(false); const [loading, setLoading] = useState(true);
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useState(initiallyClosed);
   const [openingEffects, setOpeningEffects] = useState(false);
   const letterId = useId();
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
@@ -35,11 +35,11 @@ export default function RecipientReveal({ endpoint = '/api/secret-santa', partic
     finally { if (active.current && request === generation.current) setLoading(false); }
   }, [endpoint]);
   useEffect(() => {
-    active.current = true; const startup = setTimeout(() => { void load(); }, 0); const focus = () => { void load(); };
+    active.current = true; const startup = setTimeout(() => { if(initiallyClosed)setClosed(true);void load(); }, 0); const focus = () => { void load(); };
     const interval = setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 20_000);
     window.addEventListener('focus', focus);
     return () => { active.current = false; controller.current?.abort(); if (timer.current) clearTimeout(timer.current); clearTimeout(startup); clearInterval(interval); window.removeEventListener('focus', focus); };
-  }, [load]);
+  }, [load,initiallyClosed]);
   useEffect(() => { if (reduced && animating) finish(); }, [reduced, animating, finish]);
   useEffect(() => { if (!animating && secret?.phase === 'revealed' && shouldFocus.current) { shouldFocus.current = false; heading.current?.focus({ preventScroll: true }); } }, [secret, animating]);
   async function reveal() {
@@ -59,9 +59,11 @@ export default function RecipientReveal({ endpoint = '/api/secret-santa', partic
   const recipientVisible = !!recipient && !animating && !closed;
   return <Box component="section" className={embedded ? `${styles.card} ${styles.embedded}` : styles.card} aria-label="Secret Santa" data-reveal-state={animating ? 'revealing' : secret?.phase ?? 'loading'} sx={{ '--secret-card': fantaPalette.cardBg, '--secret-border': fantaPalette.cardBorder, '--secret-text': fantaPalette.textPrimary, '--secret-muted': fantaPalette.textSecondary, '--secret-envelope': fantaPalette.timerCardGradient, '--secret-green': fantaPalette.timerGreenTitle, '--secret-paper': fantaPalette.inputBg, '--secret-gold': fantaPalette.buttonGradient, '--secret-shadow': fantaPalette.timerShadow }}>
     {!embedded && <Typography component="h2" variant="h5" className={styles.title}>Secret Santa</Typography>}{participantName && <Typography className={styles.participant}>{participantName}</Typography>}
+    {recipient && !animating && <div className={styles.gift}><div className={styles.giftAnimation}><GiftAnimation /></div><Typography component="p" className={styles.giftMessage}>Prepara il regalo con cura: il nome resta un segreto tra te e <span className={styles.keepTogether}>gli elfi!</span></Typography></div>}
     <div className={styles.stage} style={!secret && !loading ? { minHeight: 100 } : undefined}>
       {loading ? <div role="status"><CircularProgress size={24} color="secondary" /><Typography>Caricamento…</Typography></div>
         : recipient ? <div className={`${styles.recipientPresentation} ${closed ? styles.letterClosed : styles.letterOpen} ${openingEffects ? styles.openEffects : ''}`} data-letter-state={animating ? 'opening' : closed ? 'closed' : 'open'}>
+          {animating ? <Button onClick={finish} variant="contained" size="large" sx={fantaPrimaryButtonSx}>Mostra subito</Button> : <Button variant="contained" size="large" sx={fantaPrimaryButtonSx} onClick={() => {setOpeningEffects(true);setClosed(value => !value);}} aria-expanded={!closed} aria-controls={letterId}>{closed ? 'Apri lettera' : 'Chiudi lettera'}</Button>}
           <div className={`${styles.letter} ${styles.recipientLetter}`}>
             <span className={styles.back} aria-hidden="true"/>
             <div className={styles.paper}>
@@ -74,12 +76,10 @@ export default function RecipientReveal({ endpoint = '/api/secret-santa', partic
             <span className={styles.front} aria-hidden="true"/><span className={styles.flap} aria-hidden="true"/><span className={styles.seal} aria-hidden="true">✦</span>
             <span className={styles.openingEffects} aria-hidden="true"><i/><i/><i/><i/></span>
           </div>
-          {animating ? <Button onClick={finish} variant="contained" size="large" sx={fantaPrimaryButtonSx}>Mostra subito</Button> : <Button variant="contained" size="large" sx={fantaPrimaryButtonSx} onClick={() => {setOpeningEffects(true);setClosed(value => !value);}} aria-expanded={!closed} aria-controls={letterId}>{closed ? 'Apri lettera' : 'Chiudi lettera'}</Button>}
         </div>
         : secret?.phase === 'ready' ? <div className={`${styles.waiting} ${styles.inviting}`}><LetterArtwork /><Button variant="contained" size="large" fullWidth disabled={opening} onClick={() => void reveal()} aria-label="Scopri il destinatario" aria-busy={opening} sx={{...fantaPrimaryButtonSx, mt: 3 }}>{opening ? 'Apertura…' : 'Scopri il destinatario'}</Button></div>
         : secret ? <div className={styles.waiting}>{secret.phase === 'waiting' ? <WaitingAnimation /> : <LetterArtwork />}<Typography sx={{ mt: 3, fontWeight: 600 }}>{secret.phase === 'not_enrolled' ? 'Iscrizione non confermata' : 'Gli elfi stanno preparando il sorteggio… ancora un po’ di pazienza!'}</Typography>{secret.scheduledAt && <Typography sx={{ mt: 1, fontSize: '.875rem', color: 'text.secondary' }}>Sorteggio: <time dateTime={secret.scheduledAt}>{new Date(secret.scheduledAt).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })}</time></Typography>}</div> : null}
     </div>
-    {recipient && !animating && <div className={styles.gift}><GiftAnimation /><Typography component="p" className={styles.giftMessage}>Prepara il regalo con cura: il nome resta un segreto tra te e <span className={styles.keepTogether}>gli elfi!</span></Typography></div>}
     {error && <Alert severity="error" action={<Button color="inherit" onClick={() => void load()}>Riprova</Button>}>{error}</Alert>}
     {!loading && !recipient && !animating && !opening && <Button color="secondary" onClick={() => void load()}>Aggiorna</Button>}
     <span className={styles.sr} role="status" aria-atomic="true">{animating ? 'Rivelazione in corso' : recipientVisible ? 'Devi fare il regalo a ' + recipient.firstName + ' ' + recipient.lastName : ''}</span>

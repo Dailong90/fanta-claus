@@ -1,5 +1,35 @@
 # Fanta Claus — istruzioni per Codex
 
+## Prima regola permanente — ambito e consumo, 10 dicembre 2026
+
+**Fare esclusivamente le modifiche richieste e consumare soltanto i token necessari per quel lavoro.**
+
+- Commisurare letture, ragionamento, strumenti, verifiche e documentazione all’intervento richiesto. Non ampliare autonomamente il lavoro.
+- Riutilizzare informazioni e verifiche ancora valide. Evitare ricerche generiche, cataloghi completi, output estesi e richieste ripetute quando bastano pochi dati pertinenti.
+- Applicare approfondimenti o un livello aggiuntivo di attenzione soltanto quando l’utente lo richiede. Non trasformare piccoli interventi in audit o revisioni generali.
+- Questa regola ha precedenza sulle indicazioni generiche di completezza e collaudo del progetto. Il ragionamento scelto dall’utente resta Alto; l’efficienza va ottenuta contenendo il lavoro effettivamente svolto.
+
+## Verifiche, commit e push — autorizzazione permanente, 10 dicembre 2026
+
+- Una richiesta di sola verifica non autorizza commit, push o rilascio.
+- Per piccole modifiche richieste e a basso rischio, incluse quelle visive, completare soltanto l’intervento e creare commit/push direttamente sul branch di lavoro concordato. Questa è l’autorizzazione esplicita permanente dell’utente per tali commit/push.
+- Per modifiche strutturali, impattanti o con concreto rischio di regressione, dopo l’implementazione proporre i controlli necessari con motivazione e ambito. Concordarli con l’utente prima di eseguirli; effettuare commit/push dopo i controlli concordati e comunicare eventuali verifiche rifiutate o non disponibili.
+- Prima di verifiche aggiuntive indicare l’impatto atteso sul consumo nelle finestre di cinque ore e settimanale. Usare stime qualitative motivate quando non sono disponibili misure attendibili; non inventare percentuali, conteggi o garanzie di risparmio.
+- Conservare in Git tutti i file necessari a riprodurre lo stato applicativo pubblicato, escludendo segreti, credenziali e artefatti locali. Preferire il rilascio automatico dell’integrazione GitHub/Vercel sul branch corretto, senza duplicarlo con un deploy manuale.
+- Merge, cambi di branch di produzione, deploy manuali e operazioni remote su database richiedono una richiesta esplicita. Un push non autorizza migrazioni o modifiche ai dati della partita.
+
+## Decisione permanente — efficienza e verifiche, 10 dicembre 2026
+
+Richiesta esplicita dell’utente, valida anche nelle prossime sessioni: ridurre il consumo evitabile e controllare soltanto ciò che serve. Questa decisione aggiorna le precedenti indicazioni generiche di collaudo; non sono un obbligo di ricontrollare l’intero progetto a ogni modifica.
+
+- Limitare letture, modifiche e verifiche al flusso interessato. Riutilizzare informazioni ed evidenze ancora valide; rileggere soltanto ciò che è cambiato o manca davvero.
+- Scegliere i controlli in base al rischio concreto del cambiamento. Un ritocco visivo non giustifica suite complete, controlli DB o permessi non modificati, né nuova infrastruttura di test.
+- Non ripetere controlli già superati salvo nuove modifiche pertinenti, errori o problemi concreti. Raggruppare le modifiche coerenti prima della verifica finale, evitando cicli di build/test/deploy superflui.
+- La verifica visiva online e l’accettazione estetica spettano all’utente. Dopo un rilascio autorizzato, fornire il link, indicare cosa provare e chiedere il suo riscontro. Non aprire autonomamente il sito online per screenshot o collaudi browser; farlo soltanto su sua richiesta esplicita. Restano a carico dell’agente i controlli tecnici essenziali e mirati.
+- Usare ricerche puntuali e output brevi. Non scaricare cataloghi completi, rileggere documenti interi o ampliare la documentazione quando bastano pochi dati pertinenti.
+- Non ampliare il lavoro per rilievi automatici preesistenti o di attribuzione incerta, soprattutto su prototipi storici. Segnalare brevemente ciò che resta fuori ambito.
+- Non chiedere all’utente di ripetere queste preferenze. Non affermare di aver impostato limiti di quota o rimborsi che l’agente non può controllare.
+
 ## Scopo e fonti
 
 Web app del gioco natalizio Fanta Claus, utilizzata nel 2025 e da preparare per il 2026. Lo stack rilevato è Next.js App Router, React, TypeScript, Material UI e Supabase. Non presumere che versioni, schema remoto o configurazione di deployment coincidano con una sessione precedente.
@@ -22,7 +52,7 @@ Il codice corrente è autorevole per il comportamento implementato. I documenti 
 7. Non introdurre dipendenze senza una motivazione tecnica; discutere impatto, compatibilità e alternative già disponibili.
 8. Non inserire segreti nel codice, nei log, nei test o nella documentazione; documentare soltanto i nomi delle variabili.
 9. Aggiornare i documenti pertinenti quando cambiano requisiti, architettura o funzionalità.
-10. Non eseguire commit, push, merge o deployment senza richiesta esplicita.
+10. Per commit/push applicare l’autorizzazione permanente e i limiti della sezione «Verifiche, commit e push». Merge e deployment manuali richiedono una richiesta esplicita.
 11. Procedere per blocchi piccoli, verificabili e indipendenti, entro l'ambito concordato.
 12. Non dichiarare una funzionalità completata senza verifiche adeguate; distinguere implementato da verificato.
 13. Evitare output inutilmente verbosi e diff integrali nei report.
@@ -45,7 +75,7 @@ Queste decisioni esplicite dell'utente valgono per ogni nuova pagina e revisione
 
 1. Leggere questo file e controllare branch, stato Git e modifiche locali. Preservare il lavoro esistente.
 2. Consultare specifiche, architettura, problemi di audit e blocco di roadmap pertinenti.
-3. Leggere nuovamente i file coinvolti e ricostruire il percorso UI → API → database; verificare le assunzioni dei documenti.
+3. Consultare i file effettivamente coinvolti e ricostruire soltanto la parte pertinente del percorso UI → API → database. Riutilizzare letture ancora valide e verificare le assunzioni interessate dalla modifica.
 4. Valutare impatto, permessi, dati storici, concorrenza, regressioni e verifiche necessarie.
 5. Implementare esclusivamente il blocco concordato. Se la sessione è di analisi, modificare soltanto la documentazione autorizzata.
 6. Eseguire i controlli disponibili e i test mirati; registrare anche errori e controlli non eseguibili.
@@ -76,7 +106,7 @@ Queste decisioni esplicite dell'utente valgono per ogni nuova pagina e revisione
 
 Il repository usa npm e `package-lock.json`. Non cambiare package manager o rigenerare il lockfile incidentalmente. Installazioni e aggiornamenti richiedono un ambito autorizzato; un audit non autorizza `npm audit fix`.
 
-Dopo modifiche applicative, con dipendenze già disponibili:
+Dopo modifiche applicative, con dipendenze già disponibili, scegliere fra i controlli seguenti soltanto quelli necessari al cambiamento. Questa è una lista di strumenti disponibili, non una sequenza obbligatoria da rieseguire integralmente per ogni richiesta. Per sole istruzioni/documentazione non eseguire test applicativi o build.
 
 - `npm run lint` senza correzioni automatiche non concordate.
 - `node node_modules/typescript/bin/tsc --noEmit --incremental false` per il controllo TypeScript.
@@ -85,7 +115,7 @@ Dopo modifiche applicative, con dipendenze già disponibili:
 - Per dipendenze: `npm audit --package-lock-only --ignore-scripts`, senza fix automatici; separare gravità del pacchetto e raggiungibilità nell'app.
 - `git diff --check` e controllo finale dei file modificati.
 
-Per flussi critici aggiungere verifiche positive e negative: anonimo, utente A, utente B e amministratore; payload manipolati; confini temporali; retry, errori e concorrenza. Per i punteggi usare esempi indipendenti dalla formula implementata, includendo malus, capitano ed ex aequo. Per sorteggi verificare unicità, assenza di autoassegnazioni, atomicità e riservatezza anche con richieste manipolate.
+Per modifiche alla logica o alle protezioni di flussi critici, verificare gli invarianti e i permessi effettivamente interessati. Se pertinenti: anonimo, utente A, utente B e amministratore; payload manipolati; confini temporali; retry, errori e concorrenza. Per modifiche ai punteggi usare esempi indipendenti dalla formula, includendo i casi interessati di malus, capitano ed ex aequo. Per modifiche ai sorteggi verificare unicità, assenza di autoassegnazioni, atomicità e riservatezza. Non rieseguire queste verifiche per soli ritocchi di presentazione che non toccano tali comportamenti.
 
 Se mancano dipendenze, credenziali di test o strumenti, dichiararlo: non installare implicitamente tramite `npx` e non confondere un comando non avviato con un errore del sorgente.
 

@@ -28,13 +28,21 @@ it('reveals from the shared game profile and keeps the existing letter animation
   expect(fetcher.mock.calls.filter(([,init]) => init?.method === 'POST')).toHaveLength(1);
   expect(screen.getByRole('link', { name: 'Apri partita' }).getAttribute('href')).toBe(`/partite/${id}`);
 });
-it('loads a previously revealed recipient in the profile without another POST', async () => {
-  const fetcher = vi.fn(async () => new Response(JSON.stringify({ phase: 'revealed', scheduledAt: null, recipient: { firstName: 'Bruno', lastName: 'Natale', avatarId: '002' } })));
+it.each([false,true])('starts closed on every profile entry and reopens without another POST (official: %s)', async (official) => {
+  const fetcher = vi.fn<(url:string,init?:RequestInit)=>Promise<Response>>(async () => new Response(JSON.stringify({ phase: 'revealed', scheduledAt: null, recipient: { firstName: 'Bruno', lastName: 'Natale', avatarId: '002' } })));
   vi.stubGlobal('fetch', fetcher);
-  render(<ProfileEditor initialAccount={account} edition={edition} initialSimulations={games} trialMode/>);
+  const props={initialAccount:{...account,participating:official},edition,initialSimulations:official?[]:games,trialMode:!official};
+  const view=render(<ProfileEditor {...props}/>);
+  fireEvent.click(await screen.findByRole('button',{name:'Apri lettera'}));
   await screen.findByRole('heading', { name: 'Bruno Natale' });
   await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(1));
   expect(screen.queryByRole('button', { name: 'Scopri il destinatario' })).toBeNull();
+  view.unmount();
+  render(<ProfileEditor {...props}/>);
+  await screen.findByRole('button',{name:'Apri lettera'});
+  expect(screen.queryByRole('heading',{name:'Bruno Natale'})).toBeNull();
+  expect(document.querySelector('[data-letter-state="closed"]')).not.toBeNull();
+  expect(fetcher.mock.calls.every(([,init])=>!init?.method||init.method==='GET')).toBe(true);
 });
 it.each([false, true])('shows shared game navigation and gates management links by admin role (%s)', async (isAdmin) => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ phase: 'waiting', scheduledAt: null, recipient: null }))));

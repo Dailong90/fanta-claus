@@ -1,7 +1,12 @@
 .card { position: relative; padding: clamp(1.25rem, 5vw, 2.5rem); border: 1px solid var(--secret-border); border-radius: 16px; background: var(--secret-card); color: var(--secret-text); text-align: center; }
 .embedded { padding: 0; border: 0; border-radius: 0; background: transparent; }
-.gift { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; margin-top: 1.5rem; }
-.card .giftMessage { width: 100%; max-width: 32ch; margin: 0; color: var(--secret-green); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.25rem, 4vw, 1.5rem); font-style: italic; font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; }
+.embedded .letter { zoom: .8; width: min(80%, 360px); }
+.embedded .stage { min-height: 264px; padding-top: 1.2rem; }
+.embedded .recipientPresentation { gap: 1.2rem; }
+.embedded .inviting > button { margin-top: 1.2rem; }
+.gift { display: flex; align-items: center; justify-content: center; gap: clamp(.75rem, 3vw, 1.5rem); margin-bottom: 1.5rem; }
+.giftAnimation { flex: 0 0 30%; min-width: 0; max-width: 9rem; }
+.card .giftMessage { flex: 1; min-width: 0; max-width: 32ch; margin: 0; color: var(--secret-green); font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1rem, 3.8vw, 1.5rem); font-style: italic; font-weight: 700; line-height: 1.5; text-align: left; text-wrap: balance; }
 .keepTogether { white-space: nowrap; }
 .card .title { margin: 0; font-weight: 700; }
 .card .participant { margin-top: .5rem; font-size: .875rem; color: var(--secret-muted); }

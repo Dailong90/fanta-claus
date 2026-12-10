@@ -1,5 +1,56 @@
 # B03–B07 — avvio locale, collaudo e migrazione controllata
 
+## Push Git e pubblicazione manuale — 10 dicembre 2026
+
+Sito: **https://fanta-claus.vercel.app**. Progetto Vercel `fanta-claus`, team `lucas-projects-a0d9b42b`, collegato al repository GitHub `Dailong90/fanta-claus`. Branch di lavoro corrente `codex/b01-b02`, con upstream `origin/codex/b01-b02`.
+
+Il push salva i commit su GitHub e l’integrazione Vercel avvia automaticamente il deployment: sul branch configurato per la produzione aggiorna il sito pubblico, sugli altri normalmente crea una Preview. Non aggiungere un deploy manuale alla sequenza abituale. Il branch di produzione deve essere verificato nelle impostazioni del progetto Vercel; non modificarlo né fare merge per aggirare questa distinzione.
+
+La cartella corrente ha già il remoto e l’upstream configurati; non serve installare la CLI Vercel per fare push. Su un nuovo computer servono Git, l’accesso al repository GitHub e, per lavorare sull’app, Node 24/npm 11. Le variabili del database restano nella configurazione remota e nei file locali ignorati da Git.
+
+**Per ogni aggiornamento:**
+
+```powershell
+Set-Location 'C:\Users\Iquadro\Documents\fanta-claus'
+git status --short
+git diff --stat
+```
+
+Controllare l’elenco. Se tutte le modifiche appartengono al lavoro da salvare:
+
+```powershell
+git add -A
+git diff --cached --stat
+git commit -m "Aggiorna il profilo Fanta Claus"
+git push origin codex/b01-b02
+```
+
+Per includere soltanto alcuni file, sostituire `git add -A` con `git add --` seguito dai loro percorsi. Adattare il messaggio del commit al lavoro effettivo. Fermarsi in caso di errore di commit/push; non usare un force push per superarlo. Controllare il deployment automatico su Vercel e il suo ambiente (Production o Preview), quindi verificare il profilo da telefono sull’URL corrispondente. Una richiesta di sola verifica non autorizza push; per modifiche impattanti concordare i controlli prima di eseguirli e pubblicare. Le migrazioni database restano un’operazione separata e non vengono applicate da questi comandi: non è presente un workflow GitHub e la build applicativa è soltanto `next build`.
+
+**Riallineamento richiesto il 10 dicembre:** Production `dpl_EVSc9uDxsQvaWBLu7p5stTtbDD7g` READY. I 268 sorgenti applicativi del pacchetto pubblicato coincidono con i file locali; il commit richiesto salva questo stato insieme a test, migrazioni sorgente, documentazione e prototipi esistenti. Credenziali e artefatti locali restano esclusi. Nessuna migrazione o scrittura DB fa parte dell’operazione Git; nessun cambio al branch di produzione Vercel è autorizzato dal solo riallineamento.
+
+Riferimenti: [pubblicazione con Vercel CLI](https://vercel.com/docs/deployments), [collegamento del progetto locale](https://vercel.com/docs/cli/link), [integrazione GitHub](https://vercel.com/docs/git/vercel-for-github).
+
+## Card squadra condivise — rilascio del 9 dicembre 2026
+
+Production corrente **`dpl_2Ug4nJoZZhFb14nERZm9An1zxhou` READY**, su **https://fanta-claus.vercel.app**. Tre differenze applicative dal rilascio Fanta sotto: `TeamBuilder`, `FantaEditor` e nuova vista `TeamBuilderCards`; 251 hash sorgenti online confrontati con lo snapshot collaudato. Nessuna migrazione o variazione dei dati/configurazioni. Il recupero applicativo è il precedente deployment `dpl_4evC2dxhT1AxPfGrZm1uX75VdMZg`; non eseguire rollback SQL per questa modifica.
+
+In **Admin → Simulazioni Fanta → prova → Squadre**, aggiungere/rimuovere un collega premendo la sua card: diventa rossa dopo il salvataggio. Sulla card scelta il pulsante regalo nomina il capitano, con nastri dorati e pacco dorato; cambiando o rimuovendo il capitano si aggiornano entrambi. Gli avatar provengono dallo snapshot della prova. **Salva squadra**, sette membri e blocchi di fase restano operativi. Il riscontro autenticato online è dell’utente; il flusso completo è stato collaudato in ambiente isolato con le vere API e PostgreSQL/PGlite. Evidenze e limiti nell’audit.
+
+## Simulazioni Fanta private — rilascio del 9 dicembre 2026
+
+Production `dpl_4evC2dxhT1AxPfGrZm1uX75VdMZg`, su **https://fanta-claus.vercel.app**. Migrazione sorgente `20261209113658_fanta_private_simulations.sql`, applicata come **`20261209122507_fanta_private_simulations`**, con conservazione transazionale delle righe delle 31 tabelle precedenti. Non riapplicare la migrazione né usare `db push` per uniformare le versioni. Evidenze e limiti nell’audit.
+
+1. **Admin → Simulazioni Fanta** (`/admin/fanta`). È pronta **Prova Fanta 2026**, con 33 iscritti copiati e 19 categorie. Le prove sono del solo creatore admin e non compaiono fra le partecipazioni o le simulazioni Secret Santa.
+2. Scegliere **Squadra di**, comporre la squadra e il capitano; ogni scelta attende il salvataggio DB. **Salva squadra** conferma la configurazione corrente. **Regali fatti** registra al donatore categorie applicabili e bonus/malus: vale la categoria col massimo numerico.
+3. **Categorie** modifica catalogo e punti; **Votazioni** modifica nomi/punti dei tre premi e permette di provare il voto della persona selezionata. I generatori separati riempiono dati di prova soltanto se quel tipo di dato è ancora vuoto, rispettando le fasi.
+4. **Calendario** configura le finestre prima dell’inserimento di squadre/voti e avanza il tempo della sola prova. **Chiudi squadre** apre i voti; **Chiudi votazioni** abilita **Pubblica classifica simulata**. La pubblicazione congela le modifiche: per ripetere il ciclo creare una nuova prova.
+5. In caso di conflitto/errore, **Aggiorna** rilegge lo stato prima di altre modifiche. Per eliminare una prova servono nome e revisione correnti; nessun reset globale. Non si può attivare il Fanta ufficiale da queste schermate.
+
+Verifiche ripetibili: `npm test`, `npm run test:db`, `npm run test:fanta:browser`; `npm run test:fanta:postgres` richiede il motore Docker locale e l’immagine `postgres:16` già disponibile, senza download/rete/volumi. Il test PostgreSQL rimuove soltanto il container con il proprio identificativo/label verificati. `scripts/prepare-fanta-migration.mjs` prepara il wrapper in `.local/fanta-work/cloud-migration.sql`; `node tests/fanta-db.mjs cloud-wrapper` verifica proprio quel wrapper su un motore isolato. `scripts/prepare-fanta-release.mjs` verifica e prepara esclusivamente i sorgenti corrispondenti al manifest browser e al baseline online, senza `.env` o fixture.
+
+Recupero: ripristinare il deployment precedente `dpl_6LmQdWycB7NULcVS6M3DbFeWWUSi`, che ignora le nuove tabelle. Se occorre anche bloccare le RPC, applicare esplicitamente `supabase/rollback/fanta-private-simulations.sql`: conserva tutti i dati e revoca solo EXECUTE alle cinque nuove RPC authenticated. Recuperare l’accesso soltanto col build corrispondente verificato, ripristinando quei cinque grant; guardie admin/proprietario sempre necessarie. Non eliminare tabelle o dati ufficiali per ritirare la prova.
+
 ## Rilascio completato — 7 dicembre 2026
 
 Su richiesta esplicita di pubblicazione/push, applicata soltanto la migrazione profili/lettera: sorgente `20261207092329_admin_profile_completion_letter_status.sql`, versione cloud **`20261207105724_admin_profile_completion_letter_status`**. Non riapplicarla e non sincronizzare l’intera cronologia mediante `db push`. Conteggi/impronte delle 31 tabelle applicative/storiche/Auth invariati nello snapshot transazionale `REPEATABLE READ`; nessun reset o modifica dei dati. Confermati 32 partecipanti ufficiali e configurazione invariata, inclusa la scadenza 7 dicembre alle 15:00 Europe/Rome. Dettagli e limiti nell’audit.

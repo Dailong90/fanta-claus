@@ -13,7 +13,11 @@ import AvatarImage from '@/components/AvatarImage';
 import { fantaPalette, fantaPrimaryButtonSx } from '@/theme/fantaPalette';
 import RecipientReveal from '@/components/secret-santa/RecipientReveal';
 import type { SimulationSummary } from '@/lib/simulation-contracts';
-export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean }) {
+import EditionFrame from '@/components/EditionFrame';
+import ProfileTeamHeader,{type ProfileTeamPreview} from './ProfileTeamHeader';
+import GiftDeliveryPreview from '@/components/secret-santa/GiftDeliveryPreview';
+import type {GiftDeliveryStatus} from '@/lib/gift-delivery-contracts';
+export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]} }) {
   const [account,setAccount]=useState(initialAccount); const [firstName,setFirstName]=useState(''); const [lastName,setLastName]=useState('');
   const [avatarId,setAvatarId]=useState<ChristmasAvatarId | null>(account.profile ? avatarKey(account.profile.avatarId) : null);
   const [editingAvatar,setEditingAvatar]=useState(false);
@@ -45,6 +49,7 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
   }
   async function join(){if(busy)return;setBusy(true);setError('');setSaved('');try{setAccount(await requestJson('/api/enrollment',parseAccount,{method:'POST',body:'{}'}));setSaved('Iscrizione al 2026 confermata.');router.refresh();}catch(e){setError(e instanceof Error?e.message:'Iscrizione non riuscita.');}finally{setBusy(false);}}
   async function exit(){setBusy(true);try{await logout();router.replace('/login');router.refresh();}catch{setError('Logout non riuscito. Riprova.');setBusy(false);}}
+  function editAvatar(){if(!account.profile||busy)return;setAvatarId(avatarKey(account.profile.avatarId));setAvailable(null);setLoadingAvatars(true);setError('');setSaved('');setEditingAvatar(true);}
   const selector=<Stack spacing={2}>
     {loadingAvatars && <Typography role="status">Caricamento…</Typography>}
     {avatarError && <Alert severity="error" action={<Button disabled={busy} color="inherit" onClick={()=>void loadAvatars()}>Riprova</Button>}>{avatarError}</Alert>}
@@ -53,14 +58,14 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
     {error && <Alert severity="error">{error}</Alert>}
     {available && <Button disabled={busy || loadingAvatars} onClick={()=>void loadAvatars()}>Aggiorna</Button>}
   </Stack>;
-  return <Stack spacing={3}>
-    {account.profile ? <Stack spacing={2}>
+  const content=<Stack spacing={3}>
+    {account.profile ? !teamPreview&&<Stack spacing={2}>
       <Stack direction="row" spacing={2} alignItems="center">
-        <ButtonBase aria-label="Cambia avatar" aria-haspopup="dialog" disabled={busy} onClick={()=>{setAvatarId(avatarKey(account.profile!.avatarId));setAvailable(null);setLoadingAvatars(true);setError('');setSaved('');setEditingAvatar(true);}} sx={{position:'relative',width:88,height:88,flexShrink:0,borderRadius:'50%','&.Mui-focusVisible':{outline:`3px solid ${fantaPalette.timerGreenTitle}`,outlineOffset:4},'&:hover .avatar-edit':{backgroundColor:fantaPalette.timerGreenTitle,color:'#fff'}}}>
+        <ButtonBase aria-label="Cambia avatar" aria-haspopup="dialog" disabled={busy} onClick={editAvatar} sx={{position:'relative',width:88,height:88,flexShrink:0,borderRadius:'50%','&.Mui-focusVisible':{outline:`3px solid ${fantaPalette.timerGreenTitle}`,outlineOffset:4},'&:hover .avatar-edit':{backgroundColor:fantaPalette.timerGreenTitle,color:'#fff'}}}>
           <AvatarImage avatarId={account.profile.avatarId} size={88} alt="Avatar attuale"/>
           <Box component="span" className="avatar-edit" sx={{position:'absolute',right:0,bottom:0,width:32,height:32,display:'grid',placeItems:'center',borderRadius:'50%',backgroundColor:fantaPalette.inputBg,color:fantaPalette.timerGreenTitle,border:`1px solid ${fantaPalette.timerGreenTitle}`,boxShadow:'0 2px 6px rgba(0,0,0,.12)'}}><EditRoundedIcon sx={{fontSize:20}}/></Box>
         </ButtonBase>
-        <Stack spacing={.5} sx={{minWidth:0}}><Typography component="h2" variant="h5" sx={{fontWeight:600,overflowWrap:'anywhere'}}>{account.profile.firstName} {account.profile.lastName}</Typography><Typography variant="body2" color="text.secondary" sx={{overflowWrap:'anywhere'}}>{account.email}</Typography></Stack>
+        <Typography component="h2" variant="h5" sx={{fontWeight:600,minWidth:0,overflowWrap:'anywhere'}}>{account.profile.firstName} {account.profile.lastName}</Typography>
       </Stack>
     </Stack> : <Stack component="form" spacing={2} onSubmit={save}>
       <Typography component="h2" variant="h6">Completa il profilo</Typography><TextField required label="Nome" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:80}}}/><TextField required label="Cognome" autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:80}}}/>
@@ -70,14 +75,17 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
       <Stack component="form" onSubmit={save} sx={{minHeight:0}}><DialogTitle id="avatar-dialog-title">Cambia avatar</DialogTitle><DialogContent>{selector}</DialogContent><DialogActions><Button disabled={saving} onClick={()=>setEditingAvatar(false)}>Annulla</Button><Button type="submit" variant="contained" sx={fantaPrimaryButtonSx} disabled={!canSave}>{saving?'Salvataggio…':'Salva avatar'}</Button></DialogActions></Stack>
     </Dialog>
     {saved && <Alert severity="success" role="status">{saved}</Alert>}{error && account.profile && !editingAvatar && <Alert severity="error">{error}</Alert>}
-    <Divider/>
+    {!teamPreview&&<Divider/>}
     {!trialMode && !account.participating && edition.registrationsOpen && <Button variant="contained" onClick={()=>void join()} disabled={busy || !account.profile}>Iscriviti al 2026</Button>}
-    {account.participating && <Stack id="secret-santa" component="section" sx={{ scrollMarginTop: '6rem' }}><RecipientReveal embedded/></Stack>}
+    {account.isAdmin && <Button component={Link} href="/admin" color="secondary">Amministrazione 2026</Button>}
+    {account.participating && <Stack id="secret-santa" component="section" spacing={2} sx={{ scrollMarginTop: '6rem' }}>{account.isAdmin&&deliveryPreview?.official&&<GiftDeliveryPreview initial={deliveryPreview.official} endpoint="/api/admin/secret-santa/delivery"/>}<RecipientReveal embedded initiallyClosed/></Stack>}
     {initialSimulations.map(sim => <Stack key={sim.id} id={`simulazione-${sim.id}`} component="section" spacing={2} sx={{ scrollMarginTop: '6rem' }}>
       {account.isAdmin && <Button component={Link} href={`/admin/simulazioni/${sim.id}`} variant="outlined">Gestisci simulazione</Button>}
-      <RecipientReveal embedded endpoint={`/api/profile/simulations/${sim.id}/secret-santa`}/>
       {sim.shared && <Button component={Link} href={`/partite/${sim.id}`} variant="outlined">Apri partita</Button>}
+      {account.isAdmin&&deliveryPreview?.simulations.filter(delivery=>delivery.gameId===sim.id).map(delivery=><GiftDeliveryPreview key={delivery.gameId} initial={delivery} endpoint={`/api/admin/simulations/${sim.id}/secret-santa/delivery`}/>)}
+      <RecipientReveal embedded initiallyClosed endpoint={`/api/profile/simulations/${sim.id}/secret-santa`}/>
     </Stack>)}
-    {account.isAdmin && <Button component={Link} href="/admin" color="secondary">Amministrazione 2026</Button>}<Button component={Link} href="/auth/password" variant="outlined">Imposta o cambia password</Button><Button disabled={busy} color="inherit" onClick={()=>void exit()}>Esci</Button>
+    <Button component={Link} href="/auth/password" variant="outlined">Imposta o cambia password</Button><Button disabled={busy} color="inherit" onClick={()=>void exit()}>Esci</Button>
   </Stack>;
+  return teamPreview ? <ProfileTeamHeader {...teamPreview} identity={account.profile?{...account.profile,onEditAvatar:editAvatar,disabled:busy}:undefined}><EditionFrame title="Il tuo profilo" hideHeader>{content}</EditionFrame></ProfileTeamHeader> : content;
 }

@@ -13,13 +13,13 @@ function Points({ value }: { value: number }) {
   </span>;
 }
 
-export default function RulesContent({ categories, awards }: { categories: FantaCategory[]; awards: FantaAward[] }) {
-  return <main id="contenuto" className={styles.rules}>
+export default function RulesContent({ categories, awards, prefetchProfile = true, contentId = 'contenuto' }: { categories: FantaCategory[]; awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
+  return <main id={contentId} className={styles.rules}>
     <header className={styles.hero}>
       <div className={styles.heroInner}>
-        <Link href="/profilo" className={styles.back}><ArrowBackRoundedIcon aria-hidden="true" />Profilo</Link>
+        <Link href="/profilo" prefetch={prefetchProfile} className={styles.back}><ArrowBackRoundedIcon aria-hidden="true" />Profilo</Link>
         <div className={styles.titleRow}>
-          <h1>Regole<br /><span>Fanta Claus</span></h1>
+          <h1 tabIndex={-1}>Regole<br /><span>Fanta Claus</span></h1>
           <Image className={styles.teamScene} src="/assets/illustrations/rules-team.webp" alt="Sette colleghi preparano insieme un regalo natalizio; il capitano porta una stella dorata." width={1536} height={1024} sizes="(max-width: 587px) 46vw, (max-width: 639px) 270px, (max-width: 1160px) 50vw, 580px" priority />
         </div>
         <nav className={styles.contents} aria-label="Sezioni del regolamento">
@@ -44,7 +44,9 @@ export default function RulesContent({ categories, awards }: { categories: Fanta
       <section id="regali" className={styles.gifts} aria-labelledby="gifts-title">
         <div className={styles.sectionHeading}>
           <h2 id="gifts-title">Regali e punti</h2>
-          <p>I punti del regalo spettano al collega che lo ha fatto. Se il regalo rientra in più categorie, si applica soltanto il punteggio più alto, senza sommare gli altri.</p>
+          <p>I colleghi della tua squadra ti faranno guadagnare o perdere punti in base ai regali che faranno.</p>
+          <p>Se un regalo rientra in più categorie, si contano solo il bonus più alto e il malus più pesante. Se sono presenti entrambi, il malus viene sottratto al bonus.</p>
+          <p>Ad esempio, un regalo a cui vengono assegnati +15, +10 e -7 punti contribuirà al punteggio della tua squadra con <strong>+8 punti</strong>.</p>
         </div>
         {categories.length > 0 ? <table className={styles.scoreTable}>
           <caption className={styles.visuallyHidden}>Categorie dei regali e relativi punti</caption>
@@ -63,10 +65,10 @@ export default function RulesContent({ categories, awards }: { categories: Fanta
         <dl className={styles.awards}>{awards.map(award => <div key={award.code}>
           <dt>{award.label}</dt><dd><Points value={award.points} /></dd>
         </div>)}</dl>
-        <p className={styles.scoring}><strong>In caso di parità al primo posto,</strong> ogni vincitore riceve l’intero punteggio del premio.</p>
+        <p className={styles.scoring}><strong>In caso di parità nelle categorie a votazione,</strong> tutti i partecipanti a pari merito al primo posto ricevono l&apos;intero bonus o malus previsto.</p>
       </section>
 
-      <footer className={styles.footer}><RulesBackButton /></footer>
+      <footer className={styles.footer}><RulesBackButton prefetch={prefetchProfile}/></footer>
     </div>
   </main>;
 }

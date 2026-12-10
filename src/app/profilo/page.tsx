@@ -11,6 +11,9 @@ import { ApiError } from '@/lib/api';
 import type { Account } from '@/lib/identity-contracts';
 import MainNavbar from '@/components/MainNavbar/MainNavbar';
 import {giftDeliveryStatus} from '@/lib/gift-delivery';
+import ProfileRulesView from './ProfileRulesView';
+import RulesContent from './regole/RulesContent';
+import rulesStyles from './regole/Rules.module.css';
 async function profileTeam(account:Account) {
   if(!canPreviewFanta(account))return null;
   try{return await myFantaPreview(account);}
@@ -24,5 +27,5 @@ export default async function ProfiloPage() {
   if (account.profile && invitation && (invitation.invitation.registrationsOpen || invitation.invitation.participating)) redirect(`/invito/${invitation.token}`);
   const team=preview?.sim.teams.find(t=>t.ownerId===preview.ownerId);
   const editor=<ProfileEditor initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={preview?{formation:{participants:preview.sim.participants.filter(p=>team?.members.includes(p.id)),members:team?.members??[],captainId:team?.captainId??null,now:preview.sim.now,closesAt:preview.sim.teamClosesAt},locked:preview.sim.phase!=='teams'}:undefined}/>;
-  return preview?editor:<><MainNavbar/><EditionFrame title="Il tuo profilo" hideHeader>{editor}</EditionFrame></>;
+  return preview?<ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent categories={preview.sim.categories} awards={preview.sim.awards} prefetchProfile={false} contentId="regole-contenuto"/></div>}>{editor}</ProfileRulesView>:<><MainNavbar/><EditionFrame title="Il tuo profilo" hideHeader>{editor}</EditionFrame></>;
 }

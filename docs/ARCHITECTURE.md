@@ -1,5 +1,9 @@
 # Fanta Claus — architettura rilevata
 
+## Navigazione Profilo / Regole — 10 dicembre 2026
+
+Per il solo account già abilitato all’anteprima, `ProfileRulesView` riceve dal render autenticato del profilo anche il regolamento, usando categorie e premi già letti. Il passaggio tra le due viste usa la History API integrata nel router Next e non ripete le RPC; `Activity` conserva lo stato del profilo. Restano URL, link apribili in un’altra scheda, cronologia, focus e posizione di scorrimento. L’accesso diretto a `/profilo/regole` conserva la pagina server protetta; il ritorno diretto precarica il profilo. Nessuna modifica ad autenticazione, API o database.
+
 ## Consegna regalo persistita per partita — chiarimento del 10 dicembre 2026
 
 La nuova tabella `fc_private.gift_delivery` associa deadline opzionale, revisione e ultimo request ID alla PK/FK `games.id`, con cancellazione in cascata della sola configurazione quando si elimina una simulazione. RLS forzata e zero grant diretti anche a service role; nessuna modifica alle tabelle precedenti o data preimpostata. Due RPC pubblicate in `fc_api`, con execute soltanto ad authenticated, chiamano helper privati senza grant client. Guardie interne: sessione verificata, UUID di Luca già autorizzato al collaudo, ruolo admin 2026 e risoluzione della partita tramite `secret_game`. SECURITY DEFINER è necessario per il modello RPC senza DML client e mantiene search_path vuoto; né metadata utente né ID inviati dal browser autorizzano accessi.

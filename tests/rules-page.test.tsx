@@ -44,6 +44,9 @@ it('shows current configured categories and awards, including negative points', 
   expect(screen.getByRole('link', { name: 'Torna al profilo' }).getAttribute('href')).toBe('/profilo');
   expect(screen.getByRole('heading', { name: /Nomina il capitano/ }).textContent).toContain('×1,5');
   expect(screen.getByRole('img', { name: /Sette colleghi preparano insieme/ })).not.toBeNull();
+  expect(screen.getByText('+8 punti').tagName).toBe('STRONG');
+  expect(screen.getByText(/il malus viene sottratto al bonus/)).not.toBeNull();
+  expect(screen.getByText(/tutti i partecipanti a pari merito/)).not.toBeNull();
   expect(document.body.textContent).not.toContain('admin@example.test');
   expect(document.body.textContent).not.toContain('Persona 1');
 });

@@ -34,6 +34,7 @@
 .sectionHeading h2 { margin: 0 0 14px; font-size: clamp(28px, 3.5vw, 38px); font-weight: 1000; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 .sectionHeading h2 span { color: #166534; }
 .sectionHeading p, .steps p, .scoring { font-size: 16px; line-height: 1.65; margin: 0; max-width: 68ch; }
+.sectionHeading p + p { margin-top: 12px; }
 .team { display: grid; grid-template-columns: 1fr 1.35fr; gap: 64px; }
 .steps { list-style: none; margin: 0; padding: 0; }
 .steps li + li { margin-top: 24px; }

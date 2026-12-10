@@ -5,7 +5,7 @@ const state=vi.hoisted(()=>({account:null as Account|null,rpc:vi.fn()}));
 vi.mock('@/lib/auth',()=>({currentAccount:async()=>state.account}));
 vi.mock('@/lib/fanta',()=>({fantaRpc:state.rpc}));
 vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error('redirect:'+url);}}));
-import { canPreviewFanta, FANTA_PREVIEW_ACCOUNT_ID, latestFantaPreviewId, myFantaPreview } from '@/lib/fanta-preview';
+import { canPreviewFanta, FANTA_PREVIEW_ACCOUNT_ID, latestFantaPreviewId, myFantaPreview, demoFantaTeam } from '@/lib/fanta-preview';
 import SquadPreviewPage from '@/app/profilo/squadra/page';
 const luca:Account={userId:FANTA_PREVIEW_ACCOUNT_ID,email:'preview@example.test',profile:{firstName:'Luca',lastName:'Garofalo',avatarId:'elf'},isAdmin:true,participating:true};
 beforeEach(()=>{
@@ -35,4 +35,12 @@ it.each(['missing','duplicate','no-trial','denied'])('does not silently select a
     const sim=fantaFixture();if(scenario==='duplicate')for(let i=0;i<2;i++)sim.participants[i]={...sim.participants[i],firstName:'Luca',lastName:'Garofalo'};return sim;
   });
   await expect(myFantaPreview(luca)).rejects.toThrow(scenario==='denied'?'creator denied':'Simulazione non disponibile.');
+});
+it('builds a presentation-only result with signed examples and captain multiplier without changing trial data',()=>{
+  const sim=fantaFixture(),before=JSON.stringify(sim);
+  const demo=demoFantaTeam({sim,ownerId:fantaId(1)});
+  expect(demo.formation.members).toHaveLength(7);
+  expect(demo.formation.members).not.toContain(fantaId(1));
+  expect(demo.result.members.map(m=>m.points)).toEqual([22.5,10,-7,5,-3,0,12]);
+  expect(demo.result.total).toBe(39.5);expect(JSON.stringify(sim)).toBe(before);
 });

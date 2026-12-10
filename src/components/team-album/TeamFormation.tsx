@@ -20,25 +20,29 @@ export function AlbumPortrait({ person }: { person: AlbumPerson }) {
 }
 const denseLayout = [{x:50,y:28,s:1.05,t:-2},{x:18,y:30,s:.82,t:-8},{x:82,y:30,s:.82,t:8},{x:12,y:78,s:.78,t:-7},{x:37,y:78,s:.78,t:3},{x:63,y:78,s:.78,t:-3},{x:88,y:78,s:.78,t:7}];
 const looseLayout = [{x:50,y:42,s:1.12,t:-2},{x:25,y:57,s:.98,t:-9},{x:76,y:57,s:.98,t:8},{x:9,y:70,s:.72,t:-14},{x:92,y:70,s:.72,t:12},{x:37,y:77,s:.76,t:-5},{x:66,y:77,s:.76,t:6}];
+const scoreFormat=new Intl.NumberFormat('it-IT',{signDisplay:'exceptZero',maximumFractionDigits:1});
 
-export default function TeamFormation({participants,members,captainId,now,closesAt,stageRef,backHref,backDisabled=false,pendingIds=[],profile=false,children}:FormationData&{stageRef?:Ref<HTMLElement>;backHref?:string;backDisabled?:boolean;pendingIds?:readonly string[];profile?:boolean;children?:ReactNode}) {
+export default function TeamFormation({participants,members,captainId,now,closesAt,stageRef,backHref,backDisabled=false,pendingIds=[],profile=false,finished=false,scores,children}:FormationData&{stageRef?:Ref<HTMLElement>;backHref?:string;backDisabled?:boolean;pendingIds?:readonly string[];profile?:boolean;finished?:boolean;scores?:readonly {id:string;points:number}[];children?:ReactNode}) {
   const byId=new Map(participants.map(person=>[person.id,person]));
+  const scoreById=new Map(scores?.map(score=>[score.id,score.points]));
   const complete=members.length===7&&captainId!==null&&members.includes(captainId);
   const dense=profile||members.length>=4||(!captainId&&members.length>=3),layout=dense?denseLayout:looseLayout;
-  const ordered:(string|null)[]=profile&&!complete?Array(7).fill(null):captainId?[captainId,...members.filter(id=>id!==captainId)]:members.length<7?[null,...members]:members;
+  const ordered:(string|null)[]=profile&&!complete&&!finished?Array(7).fill(null):captainId?[captainId,...members.filter(id=>id!==captainId)]:members.length<7?[null,...members]:members;
   const minutes=Math.floor(Math.max(0,Date.parse(closesAt)-Date.parse(now))/60000);
   return <section ref={stageRef} className={`${styles.stage} ${profile?styles['profile-stage']:''}`} aria-label="Formazione della squadra" data-profile-formation={profile||undefined}>
-    <header className={styles.brandbar}>{backHref&&<Link href={backHref} className={styles['album-back']} aria-label="Torna al profilo" aria-disabled={backDisabled||undefined} tabIndex={backDisabled?-1:undefined} onClick={event=>{if(backDisabled)event.preventDefault();}}><AlbumIcon name="back"/></Link>}<h2 className={styles['team-title']} hidden={!complete}>La tua squadra</h2><div className={styles.deadline}><span className={styles['deadline-label']}>Modificabile fino a</span><span className={styles['deadline-digits']}>{Math.floor(minutes/1440)}<small>g</small> {Math.floor(minutes/60)%24}<small>h</small> {minutes%60}<small>m</small></span></div></header>
-    <div className={`${styles.formation} ${dense?styles['formation-dense']:''}`} aria-hidden="true">
+    <header className={styles.brandbar}>{backHref&&<Link href={backHref} className={styles['album-back']} aria-label="Torna al profilo" aria-disabled={backDisabled||undefined} tabIndex={backDisabled?-1:undefined} onClick={event=>{if(backDisabled)event.preventDefault();}}><AlbumIcon name="back"/></Link>}<h2 className={styles['team-title']} hidden={!complete&&!finished}>La tua squadra</h2>{!finished&&<div className={styles.deadline}><span className={styles['deadline-label']}>Modificabile fino a</span><span className={styles['deadline-digits']}>{Math.floor(minutes/1440)}<small>g</small> {Math.floor(minutes/60)%24}<small>h</small> {minutes%60}<small>m</small></span></div>}</header>
+    <div className={`${styles.formation} ${dense?styles['formation-dense']:''}`} aria-hidden={scores?undefined:true}>
       <AlbumIcon name="snow" className={styles['flake-one']}/><AlbumIcon name="snow" className={styles['flake-two']}/><AlbumIcon name="spark" className={styles['spark-one']}/><AlbumIcon name="spark" className={styles['spark-two']}/>
       <div className={styles['formation-orbit']}/><div className={`${styles['formation-orbit']} ${styles['orbit-front']}`}/>
       <div className={styles.cast}>{Array.from({length:7},(_,index)=>{
         const id=ordered[index]??null,person=id?byId.get(id):undefined,captain=id!==null&&id===captainId,pos=layout[index];
+        const score=id?scoreById.get(id):undefined;
         const style={'--x':`${pos.x}%`,'--y':`${pos.y}%`,'--scale':pos.s,'--tilt':`${pos.t}deg`,zIndex:captain?8:index<3?5:3} as CSSProperties;
-        return <div key={id??`empty-${index}`} data-cast-id={id??undefined} data-empty={!person} data-pending={id!==null&&pendingIds.includes(id)||undefined} className={`${styles['cast-person']} ${!person?styles.empty:''} ${captain?styles.captain:''} ${!person&&index===0?styles['captain-empty']:''}`} style={style}>
+        return <div key={id??`empty-${index}`} role={score!==undefined?'img':undefined} aria-label={score!==undefined&&person?`${person.firstName} ${person.lastName}${captain?', capitano':''}: ${scoreFormat.format(score)} punti`:undefined} aria-hidden={scores&&score===undefined?true:undefined} data-cast-id={id??undefined} data-empty={!person} data-pending={id!==null&&pendingIds.includes(id)||undefined} className={`${styles['cast-person']} ${!person?styles.empty:''} ${captain?styles.captain:''} ${!person&&index===0?styles['captain-empty']:''}`} style={style}>
           <span className={styles['cast-portrait']}>{person?<AlbumPortrait person={person}/>:index===0?<span className={styles['empty-c']}>C</span>:<AlbumIcon name="plus"/>}</span>
           {person?<span className={styles['cast-name']}>{person.firstName}</span>:index===0?<span className={styles['empty-c-name']}>Capitano</span>:null}
           {captain&&<span className={styles['cast-captain-seal']}>C</span>}
+          {score!==undefined&&<span className={`${styles['cast-score']} ${score<0?styles['score-negative']:''}`} data-member-score={score}>{scoreFormat.format(score)}</span>}
         </div>;
       })}</div>
     </div>

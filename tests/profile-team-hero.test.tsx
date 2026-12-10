@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,expect,it,vi} from 'vitest';
-import {cleanup,render,screen} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import ProfileTeamHeader from '@/app/profilo/ProfileTeamHeader';
 import type {FormationData} from '@/components/team-album/TeamFormation';
 import {fantaFixture,fantaId} from './fanta-fixture';
@@ -29,4 +29,30 @@ it('keeps the existing deadline lock on the profile action',()=>{
   const rules=screen.getByRole('link',{name:'Regole'});
   expect(rules.getAttribute('href')).toBe('/profilo/regole');
   expect(rules.getAttribute('aria-disabled')).toBeNull();
+});
+it('reveals signed member points and total only after discovery, keeping the captain and focusing the result',()=>{
+  const members=Array.from({length:7},(_,i)=>fantaId(i+2));
+  const values=[22.5,10,-7,5,-3,0,12];
+  render(<ProfileTeamHeader formation={formation(members,members[0])} locked result={{members:members.map((id,i)=>({id,points:values[i]})),total:39.5}}><main>Profilo</main></ProfileTeamHeader>);
+  expect(screen.queryByRole('link',{name:'Regole'})).toBeNull();
+  expect(screen.queryByRole('link',{name:'Modifica squadra'})).toBeNull();
+  expect(screen.queryByText('Modificabile fino a')).toBeNull();
+  expect(document.querySelectorAll('[data-member-score]')).toHaveLength(0);
+  expect(screen.queryByLabelText('Punteggio totale')).toBeNull();
+  expect(screen.queryByRole('link',{name:'Vai alla classifica'})).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Scopri punteggio'}));
+  expect(document.querySelectorAll('[data-member-score]')).toHaveLength(7);
+  expect(screen.getByRole('img',{name:'Persona 2 Prova, capitano: +22,5 punti'})).toBeTruthy();
+  expect(screen.getByRole('img',{name:'Persona 4 Prova: -7 punti'})).toBeTruthy();
+  expect(screen.getByRole('img',{name:'Persona 7 Prova: 0 punti'})).toBeTruthy();
+  expect(document.querySelector('[data-cast-id="'+members[0]+'"]')?.textContent).toContain('C+22,5');
+  const total=screen.getByLabelText('Punteggio totale');
+  expect(total.textContent).toBe('39,5punti totali');expect(document.activeElement).toBe(total);
+  expect(screen.getByRole('link',{name:'Vai alla classifica'}).getAttribute('href')).toBe('/classifica');
+  expect(screen.queryByRole('button',{name:'Scopri punteggio'})).toBeNull();
+});
+it.each([[-12.5,'-12,5'],[0,'0']])('shows a negative or zero total without a positive sign: %s',(total,label)=>{
+  render(<ProfileTeamHeader formation={formation()} locked result={{members:[],total}}><main>Profilo</main></ProfileTeamHeader>);
+  fireEvent.click(screen.getByRole('button',{name:'Scopri punteggio'}));
+  expect(screen.getByLabelText('Punteggio totale').textContent).toBe(label+'punti totali');
 });

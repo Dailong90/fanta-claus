@@ -2,7 +2,7 @@ import 'server-only';
 import { ApiError } from '@/lib/api';
 import type { Account } from '@/lib/identity-contracts';
 import { fantaRpc } from '@/lib/fanta';
-import { parseFanta, parseFantaList } from '@/lib/fanta-contracts';
+import { parseFanta, parseFantaList, type Fanta } from '@/lib/fanta-contracts';
 
 // Temporary, explicitly authorized preview for the verified Luca Garofalo account.
 export const FANTA_PREVIEW_ACCOUNT_ID = 'c673253e-8eff-47da-a031-f24dfc976202';
@@ -23,4 +23,18 @@ export async function myFantaPreview(account: Account) {
   const owners = sim.participants.filter(p => key(p.firstName) === key(account.profile!.firstName) && key(p.lastName) === key(account.profile!.lastName));
   if (owners.length !== 1) throw new ApiError(404, 'Simulazione non disponibile.');
   return { sim, ownerId: owners[0].id };
+}
+
+// Presentation-only example for the existing account-gated preview. Never persisted.
+export function demoFantaTeam({sim,ownerId}:{sim:Fanta;ownerId:string}) {
+  const saved=sim.teams.find(team=>team.ownerId===ownerId);
+  const members=saved?.members.length?saved.members:sim.participants.filter(person=>person.id!==ownerId).slice(0,7).map(person=>person.id);
+  const captainId=saved?.captainId??members[0]??null;
+  const basePoints=[15,10,-7,5,-3,0,12];
+  const scores=members.map((id,index)=>({id,points:basePoints[index]*(id===captainId?1.5:1)}));
+  return {
+    formation:{participants:sim.participants.filter(person=>members.includes(person.id)),members,captainId,now:sim.now,closesAt:sim.teamClosesAt},
+    locked:true,
+    result:{members:scores,total:scores.reduce((total,member)=>total+member.points,0)},
+  };
 }

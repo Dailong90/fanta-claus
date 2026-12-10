@@ -1,0 +1,62 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import type {CSSProperties} from 'react';
+import {avatarImage} from '@/lib/avatars';
+import styles from './Leaderboard.module.css';
+
+export type LeaderboardPerson={id:string;firstName:string;lastName:string;avatarId:string;points:number;isMe?:boolean};
+const format=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
+
+function Star({className}:{className?:string}) {
+  return <svg className={className} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1c0 7-4 11-11 11 7 0 11 4 11 11 0-7 4-11 11-11C16 12 12 8 12 1Z" fill="currentColor"/></svg>;
+}
+function Portrait({person,priority=false}:{person:LeaderboardPerson;priority?:boolean}) {
+  const src=avatarImage(person.avatarId);
+  return src?<Image src={src} alt="" width={240} height={260} unoptimized priority={priority}/>:null;
+}
+export default function LeaderboardPreview({people}:{people:LeaderboardPerson[]}) {
+  const podium=people.slice(0,3);
+  return <main className={styles.page} id="contenuto">
+    <section className={styles.ceremony} aria-labelledby="leaderboard-title">
+      <nav className={styles.topbar} aria-label="Navigazione classifica">
+        <Link href="/profilo" className={styles.back}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>Profilo</Link>
+        <span className={styles.preview}>Anteprima</span>
+      </nav>
+      <div className={styles.lights} aria-hidden="true">{Array.from({length:13},(_,i)=><i key={i}/>)}</div>
+      <header className={styles.heading}><h1 id="leaderboard-title">Classifica<span>Fanta Claus</span></h1></header>
+      <div className={styles.scene}>
+        <div className={styles.arch} aria-hidden="true"/>
+        <Star className={`${styles.star} ${styles.starOne}`}/><Star className={`${styles.star} ${styles.starTwo}`}/><Star className={`${styles.star} ${styles.starThree}`}/>
+        <div className={styles.confetti} aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{'--i':i,'--left':`${(i*37+9)%100}%`,'--drift':`${(i%2?1:-1)*(20+i*3)}px`,'--fall-delay':`${(i%6)*90}ms`} as CSSProperties}/>)}</div>
+        <ol className={styles.podium} aria-label="Podio">
+          {podium.map((person,index)=><li key={person.id} className={`${styles.podiumEntry} ${styles[`place${index+1}`]}`} aria-label={`${index+1}° posto, ${person.firstName} ${person.lastName}, ${format.format(person.points)} punti${person.isMe?', tu':''}`}>
+            <div className={styles.portrait}>
+              {index===0&&<svg className={styles.crown} viewBox="0 0 80 54" aria-hidden="true"><path d="m7 13 18 13L40 3l15 23 18-13-7 35H14Z" fill="#facc15" stroke="#fff0ad" strokeWidth="3" strokeLinejoin="round"/><path d="M17 40h46" stroke="#b87912" strokeWidth="3"/><circle cx="40" cy="32" r="4" fill="#b91c1c"/></svg>}
+              <Portrait person={person} priority/>
+            </div>
+            <div className={styles.podiumName}><strong>{person.firstName}</strong><span>{person.lastName}</span></div>
+            <div className={styles.gift} aria-hidden="true">
+              <span className={styles.lid}/>
+              <div className={styles.giftFront}><span className={styles.placeNumber}>{index+1}</span><strong className={styles.podiumPoints}>{format.format(person.points)}<span>punti</span></strong></div>
+            </div>
+          </li>)}
+        </ol>
+        <div className={styles.stageFloor} aria-hidden="true"/>
+      </div>
+    </section>
+    <section className={styles.standings} aria-labelledby="standings-title">
+      <div className={styles.standingsInner}>
+        <h2 id="standings-title">La classifica</h2>
+        <ol className={styles.ranking} start={4}>
+          {people.slice(3).map((person,index)=><li key={person.id} className={`${styles.row} ${person.isMe?styles.myRow:''}`} aria-current={person.isMe?'true':undefined}>
+            <span className={styles.rank}>{index+4}<span className={styles.srOnly}>° posto</span></span>
+            <span className={styles.rowAvatar}><Portrait person={person}/></span>
+            <span className={styles.rowName}><strong>{person.firstName} {person.lastName}</strong>{person.isMe&&<span className={styles.you}>Tu</span>}</span>
+            <span className={styles.rowPoints}>{format.format(person.points)}<span>punti</span></span>
+          </li>)}
+        </ol>
+        <Link href="/profilo" className={styles.profileButton}>Torna al profilo</Link>
+      </div>
+    </section>
+  </main>;
+}

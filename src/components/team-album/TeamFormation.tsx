@@ -37,7 +37,7 @@ export default function TeamFormation({participants,members,captainId,now,closes
       <div className={styles.cast}>{Array.from({length:7},(_,index)=>{
         const id=ordered[index]??null,person=id?byId.get(id):undefined,captain=id!==null&&id===captainId,pos=layout[index];
         const score=id?scoreById.get(id):undefined;
-        const style={'--x':`${pos.x}%`,'--y':`${pos.y}%`,'--scale':pos.s,'--tilt':`${pos.t}deg`,zIndex:captain?8:index<3?5:3} as CSSProperties;
+        const style={'--x':`${pos.x}%`,'--y':`${pos.y}%`,'--scale':pos.s,'--tilt':`${pos.t}deg`,'--score-order':index,zIndex:captain?8:index<3?5:3} as CSSProperties;
         return <div key={id??`empty-${index}`} role={score!==undefined?'img':undefined} aria-label={score!==undefined&&person?`${person.firstName} ${person.lastName}${captain?', capitano':''}: ${scoreFormat.format(score)} punti`:undefined} aria-hidden={scores&&score===undefined?true:undefined} data-cast-id={id??undefined} data-empty={!person} data-pending={id!==null&&pendingIds.includes(id)||undefined} className={`${styles['cast-person']} ${!person?styles.empty:''} ${captain?styles.captain:''} ${!person&&index===0?styles['captain-empty']:''}`} style={style}>
           <span className={styles['cast-portrait']}>{person?<AlbumPortrait person={person}/>:index===0?<span className={styles['empty-c']}>C</span>:<AlbumIcon name="plus"/>}</span>
           {person?<span className={styles['cast-name']}>{person.firstName}</span>:index===0?<span className={styles['empty-c-name']}>Capitano</span>:null}

@@ -24,7 +24,7 @@ export default function ProfileTeamHeader({formation,locked,result,identity,chil
         {result?<div className={styles['profile-results']}>
           {revealed?<>
             <output ref={totalRef} tabIndex={-1} aria-label="Punteggio totale" className={styles['score-total']}>
-              <strong>{scoreFormat.format(result.total)}</strong><span>punti totali</span>
+              <strong>{scoreFormat.format(result.total)} punti</strong>
             </output>
             <Button component={Link} href="/classifica" variant="contained" sx={resultButtonSx}>Vai alla classifica</Button>
           </>:<Button variant="contained" onClick={()=>setRevealed(true)} sx={resultButtonSx}>Scopri punteggio</Button>}

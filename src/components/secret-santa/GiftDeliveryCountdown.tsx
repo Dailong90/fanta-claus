@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useId,useState} from 'react';
-import Image from 'next/image';
+import GiftAnimation from './GiftAnimation';
 import styles from './GiftDeliveryCountdown.module.css';
 
 const dateFormat=new Intl.DateTimeFormat('it-IT',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Rome'});
@@ -20,7 +20,7 @@ export default function GiftDeliveryCountdown({deadline,clock}:{deadline:string|
   return <section className={styles.countdown} aria-labelledby={titleId} data-gift-delivery-countdown="">
     <div className={styles.heading}>
       <div><h2 id={titleId}>Regalo sotto l’albero entro</h2>{configured?<time dateTime={deadline!}>{dateFormat.format(timestamp)}</time>:<span className={styles.date} aria-label="Scadenza non impostata">—</span>}</div>
-      <Image src="/icons/team/slot-filled.png" width={38} height={38} alt=""/>
+      <div className={styles.giftAnimation}><GiftAnimation/></div>
     </div>
     <dl className={styles.digits} role="timer" aria-live="off" aria-label="Tempo alla consegna del regalo">
       {['giorni','ore','minuti'].map((label,index)=><div key={label}><dt aria-label={label}>{['g','h','m'][index]}</dt><dd>{units[index]===null?'—':String(units[index]).padStart(2,'0')}</dd></div>)}

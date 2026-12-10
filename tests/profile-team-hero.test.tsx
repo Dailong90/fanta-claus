@@ -47,12 +47,12 @@ it('reveals signed member points and total only after discovery, keeping the cap
   expect(screen.getByRole('img',{name:'Persona 7 Prova: 0 punti'})).toBeTruthy();
   expect(document.querySelector('[data-cast-id="'+members[0]+'"]')?.textContent).toContain('C+22,5');
   const total=screen.getByLabelText('Punteggio totale');
-  expect(total.textContent).toBe('39,5punti totali');expect(document.activeElement).toBe(total);
+  expect(total.textContent).toBe('39,5 punti');expect(document.activeElement).toBe(total);
   expect(screen.getByRole('link',{name:'Vai alla classifica'}).getAttribute('href')).toBe('/classifica');
   expect(screen.queryByRole('button',{name:'Scopri punteggio'})).toBeNull();
 });
 it.each([[-12.5,'-12,5'],[0,'0']])('shows a negative or zero total without a positive sign: %s',(total,label)=>{
   render(<ProfileTeamHeader formation={formation()} locked result={{members:[],total}}><main>Profilo</main></ProfileTeamHeader>);
   fireEvent.click(screen.getByRole('button',{name:'Scopri punteggio'}));
-  expect(screen.getByLabelText('Punteggio totale').textContent).toBe(label+'punti totali');
+  expect(screen.getByLabelText('Punteggio totale').textContent).toBe(label+' punti');
 });

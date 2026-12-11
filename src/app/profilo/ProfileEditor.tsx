@@ -2,15 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, TextField, Typography } from "@mui/material";
-import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from "@mui/material";
 import { parseAccount, type Account, type EditionStatus } from "@/lib/identity-contracts";
 import { avatarKey, parseAvailableAvatars, type ChristmasAvatarId } from '@/lib/avatars';
 import { logout, notifyAuthChanged, requestJson } from "@/lib/clientApi";
 import { useHydrated } from '@/lib/useHydrated';
 import AvatarPicker from '@/components/AvatarPicker';
-import AvatarImage from '@/components/AvatarImage';
-import { fantaPalette, fantaPrimaryButtonSx } from '@/theme/fantaPalette';
+import MainNavbar from '@/components/MainNavbar/MainNavbar';
+import { fantaPrimaryButtonSx } from '@/theme/fantaPalette';
 import RecipientReveal from '@/components/secret-santa/RecipientReveal';
 import type { SimulationSummary } from '@/lib/simulation-contracts';
 import EditionFrame from '@/components/EditionFrame';
@@ -61,15 +60,7 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
     {available && <Button disabled={busy || loadingAvatars} onClick={()=>void loadAvatars()}>Aggiorna</Button>}
   </Stack>;
   const content=<Stack spacing={3}>
-    {account.profile ? !teamPreview&&<Stack spacing={2}>
-      <Stack direction="row" spacing={2} alignItems="center">
-        <ButtonBase aria-label="Cambia avatar" aria-haspopup="dialog" disabled={busy} onClick={editAvatar} sx={{position:'relative',width:88,height:88,flexShrink:0,borderRadius:'50%','&.Mui-focusVisible':{outline:`3px solid ${fantaPalette.timerGreenTitle}`,outlineOffset:4},'&:hover .avatar-edit':{backgroundColor:fantaPalette.timerGreenTitle,color:'#fff'}}}>
-          <AvatarImage avatarId={account.profile.avatarId} size={88} alt="Avatar attuale"/>
-          <Box component="span" className="avatar-edit" sx={{position:'absolute',right:0,bottom:0,width:32,height:32,display:'grid',placeItems:'center',borderRadius:'50%',backgroundColor:fantaPalette.inputBg,color:fantaPalette.timerGreenTitle,border:`1px solid ${fantaPalette.timerGreenTitle}`,boxShadow:'0 2px 6px rgba(0,0,0,.12)'}}><EditRoundedIcon sx={{fontSize:20}}/></Box>
-        </ButtonBase>
-        <Typography component="h2" variant="h5" sx={{fontWeight:600,minWidth:0,overflowWrap:'anywhere'}}>{account.profile.firstName} {account.profile.lastName}</Typography>
-      </Stack>
-    </Stack> : <Stack component="form" spacing={2} onSubmit={save}>
+    {!account.profile && <Stack component="form" spacing={2} onSubmit={save}>
       <Typography component="h2" variant="h6">Completa il profilo</Typography><TextField required label="Nome" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:80}}}/><TextField required label="Cognome" autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:80}}}/>
       {selector}<Button variant="outlined" color="secondary" type="submit" disabled={!canSave}>{saving?'Salvataggio…':'Salva profilo'}</Button>
     </Stack>}
@@ -78,10 +69,9 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
     </Dialog>
     {saved && <Alert severity="success" role="status">{saved}</Alert>}{error && account.profile && !editingAvatar && <Alert severity="error">{error}</Alert>}
     {account.isAdmin&&votingPreview&&<ProfileVotingCard {...votingPreview}/>}
-    {!teamPreview&&<Divider/>}
     {!trialMode && !account.participating && edition.registrationsOpen && <Button variant="contained" onClick={()=>void join()} disabled={busy || !account.profile}>Iscriviti al 2026</Button>}
     {account.isAdmin && <Button component={Link} href="/admin" color="secondary">Amministrazione 2026</Button>}
-    {account.participating && <Stack id="secret-santa" component="section" spacing={2} sx={{ scrollMarginTop: '6rem' }}>{account.isAdmin&&deliveryPreview?.official&&<GiftDeliveryPreview initial={deliveryPreview.official} endpoint="/api/admin/secret-santa/delivery"/>}<RecipientReveal embedded initiallyClosed/></Stack>}
+    {account.participating && <Stack id="secret-santa" component="section" spacing={2} sx={{ scrollMarginTop: '6rem' }}>{deliveryPreview?.official&&<GiftDeliveryPreview initial={deliveryPreview.official} endpoint="/api/profile/secret-santa/delivery"/>}<RecipientReveal embedded initiallyClosed/></Stack>}
     {initialSimulations.map(sim => <Stack key={sim.id} id={`simulazione-${sim.id}`} component="section" spacing={2} sx={{ scrollMarginTop: '6rem' }}>
       {account.isAdmin && <Button component={Link} href={`/admin/simulazioni/${sim.id}`} variant="outlined">Gestisci simulazione</Button>}
       {sim.shared && <Button component={Link} href={`/partite/${sim.id}`} variant="outlined">Apri partita</Button>}
@@ -90,5 +80,6 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
     </Stack>)}
     <Button component={Link} href="/auth/password" variant="outlined">Imposta o cambia password</Button><Button disabled={busy} color="inherit" onClick={()=>void exit()}>Esci</Button>
   </Stack>;
-  return teamPreview ? <ProfileTeamHeader key={teamPreview.phase} {...teamPreview} identity={account.profile?{...account.profile,onEditAvatar:editAvatar,disabled:busy}:undefined}><EditionFrame title="Il tuo profilo" hideHeader>{content}</EditionFrame></ProfileTeamHeader> : content;
+  const identity=account.profile?{...account.profile,onEditAvatar:editAvatar,disabled:busy}:undefined;
+  return teamPreview ? <ProfileTeamHeader key={teamPreview.phase} {...teamPreview} identity={identity}><EditionFrame title="Il tuo profilo" hideHeader>{content}</EditionFrame></ProfileTeamHeader> : <><MainNavbar variant={identity?'team':'default'} identity={identity}/><EditionFrame title="Il tuo profilo" hideHeader>{content}</EditionFrame></>;
 }

@@ -3,7 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest';
 // Rendering/querying all 50 MUI choices in jsdom is slower than a browser, especially on shared Windows hosts.
 vi.setConfig({ testTimeout: 15_000 });
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-vi.mock('next/navigation',()=>({useRouter:()=>({replace:vi.fn(),refresh:vi.fn()})}));
+vi.mock('next/navigation',()=>({useRouter:()=>({replace:vi.fn(),refresh:vi.fn()}),usePathname:()=>'/profilo'}));
+vi.mock('@/lib/useAuth',()=>({useAuth:()=>({player:null,loading:false})}));
 import ProfileEditor from '@/app/profilo/ProfileEditor';
 import type { Account } from '@/lib/identity-contracts';
 const account:Account={userId:'a',email:'a@example.test',profile:{firstName:'A',lastName:'Fixture',avatarId:'009'},isAdmin:false,participating:false};

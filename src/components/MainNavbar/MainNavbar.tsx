@@ -30,7 +30,7 @@ export default function MainNavbar({variant='default',identity}:{variant?:'defau
     <Box sx={{ maxWidth: 1200, mx: 'auto', px: { xs: 2, sm: 3 }, py: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
       {team&&identity ? <Box sx={{display:'flex',alignItems:'center',gap:1.5,minWidth:0,mr:2}}>
         <ButtonBase aria-label="Cambia avatar" aria-haspopup="dialog" disabled={identity.disabled} onClick={identity.onEditAvatar} sx={{position:'relative',width:52,height:52,flexShrink:0,borderRadius:'50%',bgcolor:'#fff7f7','&:hover':{bgcolor:'#ffedcc'},'&.Mui-focusVisible':{outline:'3px solid #facc15',outlineOffset:3}}}>
-          <AvatarImage avatarId={identity.avatarId} size={48}/>
+          <AvatarImage avatarId={identity.avatarId} size={48} alt="Avatar attuale"/>
           <Box component="span" sx={{position:'absolute',right:-2,bottom:-2,width:22,height:22,display:'grid',placeItems:'center',borderRadius:'50%',bgcolor:'#facc15',color:'#173f2b',border:'2px solid #b91c1c'}}><EditRoundedIcon sx={{fontSize:13}}/></Box>
         </ButtonBase>
         <Box sx={{color:'#fff7f7',fontSize:{xs:19,sm:22},fontWeight:800,lineHeight:1.15,minWidth:0,overflowWrap:'anywhere'}}><Box component="span" sx={{display:{xs:'block',sm:'inline'}}}>{identity.firstName}</Box>{' '}<Box component="span">{identity.lastName}</Box></Box>

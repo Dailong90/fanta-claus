@@ -1,5 +1,11 @@
 # B03–B07 — avvio locale, collaudo e migrazione controllata
 
+## Countdown condiviso e home dopo la scoperta — 11 dicembre 2026
+
+- Rilascio pubblico richiesto dopo la revisione locale. Migrazione online `20261211120719_participant_gift_delivery.sql`: cambia soltanto la lettura della scadenza ufficiale; scritture e letture simulate conservano il gate admin personale. Rollback: `supabase/rollback/participant-gift-delivery.sql`, senza cancellazione delle date.
+- Applicazione con guardie transazionali sui dati di profili, partecipazioni, edizioni, partite/configurazioni, stato/roster/abbinamenti/aperture Secret Santa e scadenze: impronte invariate. Conservate anche funzione di scrittura e guardia admin. Verificata la stessa scadenza reale per ciascuno dei 33 partecipanti, payload senza destinatario e rifiuto anonimo; nessuna operazione di modifica utente durante i controlli.
+- Pubblicazione del codice tramite push `main`, senza deploy manuale. Prova dell’utente: nella home titolo originale, scadenza reale, «Vai al profilo» e annuncio con card; nel profilo identità nella navbar, stessa scadenza e lettera personale. Nessuna hero squadre pubblica. Nessuna verifica browser online affidata all’agente.
+
 ## Prova Fanta: voti definitivi e categorie, 10 dicembre 2026
 
 - Applicata con autorizzazione esplicita: `20261210221503_fanta_ballots_and_scoring.sql`; rollback: `supabase/rollback/fanta-ballots-and-scoring.sql`. Regole e controlli nuovi limitati all'admin personale anche nel database; altri admin invariati. Nessuna attivazione o scrittura su ufficiale, Secret Santa o storico. Guardie transazionali superate su altre prove, edizione/configurazione ufficiale, iscrizioni e abbinamenti; RLS/grant dei nuovi oggetti verificati.

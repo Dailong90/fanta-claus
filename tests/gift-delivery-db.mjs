@@ -17,7 +17,7 @@ async function fingerprint(){await root();const rows=await db.query("select sche
 try{
   await db.exec(authFixture);await db.exec(await readFile(new URL('./sql/legacy-fixture.sql',import.meta.url),'utf8'));
   const sources=await migrationSources(),migration=sources.find(s=>s.file.endsWith('_secret_gift_delivery_deadline.sql'));assert.ok(migration);
-  for(const s of sources.filter(s=>s!==migration))await db.exec(s.sql);
+  for(const s of sources.filter(s=>s.file<migration.file))await db.exec(s.sql);
   for(const [index,id] of ids.entries()){
     await root();await db.query("insert into fc_private.auth_bootstrap values($1,now()+interval '1 hour')",[`delivery-${index}@example.test`]);await db.query('insert into auth.users(id,email,email_confirmed_at)values($1,$2,now())',[id,`delivery-${index}@example.test`]);
     await actor(id);await db.query("select fc_api.create_profile($1,'Fixture',null)",['Person '+index]);
@@ -47,6 +47,22 @@ try{
   await root();await db.query('call fc_private.set_edition_admin($1,2026,false)',[luca]);await actor(luca);await fails('select fc_api.gift_delivery_status(null)','42501');await root();await db.query('call fc_private.set_edition_admin($1,2026,true)',[luca]);
   eq(await fingerprint(),before,'setting deadlines changes no membership, draw, profile, simulation, Fanta or historical data');
   await actor(luca);await value('select fc_api.delete_simulation($1,0,$2)as value',[one.id,'One']);await root();eq(await value('select count(*)::int as value from fc_private.gift_delivery where game_id=$1',[one.id]),0,'simulation deletion cascades only its deadline');eq(await value('select count(*)::int as value from fc_private.gift_delivery where game_id=$1',[official]),1,'official setting preserved');
-  await db.exec(await readFile(new URL('../supabase/rollback/secret-gift-delivery.sql',import.meta.url),'utf8'));eq(await value("select to_regclass('fc_private.gift_delivery')::text as value"),null,'isolated rollback removes only the new capability');
+  const participantMigration=sources.find(s=>s.file.endsWith('_participant_gift_delivery.sql'));assert.ok(participantMigration);
+  const preserved=await fingerprint();await db.exec(participantMigration.sql);eq(await fingerprint(),preserved,'participant read migration preserves all existing data');
+  for(const id of ids.slice(1,3))await db.query('insert into fc_private.participations(game_id,edition_id,user_id)values($1,2026,$2)',[official,id]);
+  await actor(luca);await save(null,2,20,date);
+  for(const id of ids.slice(1,3)){
+    await actor(id);const status=await get(null);eq(status.gameId,official);eq(Date.parse(status.deadline),Date.parse(date));eq(status.frozen,false);
+    eq(Object.keys(status).sort(),['deadline','frozen','gameId','now','revision'],'countdown contains no recipient or personal data');
+    await fails('select fc_api.gift_delivery_status($1)','42501',[two.id]);await fails('select fc_api.gift_delivery_status($1)','42501',[official]);
+    await fails('select fc_api.set_gift_delivery(null,3,$1,null)','42501',[request(21)]);
+    await fails('select * from fc_private.gift_delivery','42501');
+  }
+  await actor(ids[3]);await fails('select fc_api.gift_delivery_status(null)','42501');
+  await actor(null,'anon');await fails('select fc_api.gift_delivery_status(null)','42501');
+  await root();await db.exec(await readFile(new URL('../supabase/rollback/participant-gift-delivery.sql',import.meta.url),'utf8'));
+  await actor(ids[2]);await fails('select fc_api.gift_delivery_status(null)','42501');
+  await actor(luca);eq(Date.parse((await get(null)).deadline),Date.parse(date),'participant rollback preserves deadline and admin access');
+  await root();await db.exec(await readFile(new URL('../supabase/rollback/secret-gift-delivery.sql',import.meta.url),'utf8'));eq(await value("select to_regclass('fc_private.gift_delivery')::text as value"),null,'isolated rollback removes only the new capability');
   console.log(JSON.stringify({ok:true,checks,scope:'PGlite; admin gate, per-game persistence, revision/retry, denied direct grants, preservation and isolated rollback'}));
 }finally{await db.close();}

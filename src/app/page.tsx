@@ -13,6 +13,7 @@ import { secretRpc } from '@/lib/secret-santa';
 import { parseSharedGame } from '@/lib/invitation-contracts';
 import { availableFantaPreview } from '@/lib/fanta-preview';
 import FantaHomePreview from '@/components/FantaHomePreview';
+import { giftDeliveryStatus } from '@/lib/gift-delivery';
 export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const [edition, account] = await Promise.all([currentEdition(), currentAccount()]);
@@ -27,8 +28,8 @@ export default async function HomePage() {
     const preview = await availableFantaPreview(account);
     fanta = preview ? <FantaHomePreview {...preview}/> : undefined;
     if (account.participating) {
-      const initial = parseSharedGame(await secretRpc('my_secret_home'));
-      return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta}/></EditionFrame>;
+      const [initial, delivery] = await Promise.all([secretRpc('my_secret_home').then(parseSharedGame), giftDeliveryStatus(null)]);
+      return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta} delivery={delivery}/></EditionFrame>;
     }
   }
   // eslint-disable-next-line react-hooks/purity -- Dynamic Server Component: serialize one request timestamp for identical SSR and hydration.

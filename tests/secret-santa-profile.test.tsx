@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }), usePathname: () => '/profilo' }));
+vi.mock('@/lib/useAuth',()=>({useAuth:()=>({player:null,loading:false})}));
 import ProfileEditor from '@/app/profilo/ProfileEditor';
 import type { Account, EditionStatus } from '@/lib/identity-contracts';
 
@@ -69,4 +70,17 @@ it('keeps enrollment available when open without restoring the edition informati
   await waitFor(() => expect((screen.getByRole('button', { name: 'Iscriviti al 2026' }) as HTMLButtonElement).disabled).toBe(false));
   expect(screen.queryByText('Edizione 2026')).toBeNull();
   expect(screen.queryByText('Iscrizioni aperte')).toBeNull();
+});
+it('shows the official delivery countdown to a participant without a team hero', async () => {
+  const delivery={gameId:id,revision:1,deadline:'2026-12-24T15:00:00Z',now:'2026-12-11T12:00:00Z',frozen:false};
+  const fetcher=vi.fn(async (url:string)=>new Response(JSON.stringify(url.endsWith('/delivery')?delivery:{phase:'revealed',scheduledAt:null,recipient:{firstName:'Bruno',lastName:'Natale',avatarId:'002'}})));
+  vi.stubGlobal('fetch',fetcher);
+  render(<ProfileEditor initialAccount={{...account,participating:true}} edition={edition} deliveryPreview={{official:delivery,simulations:[]}}/>);
+  await screen.findByRole('button',{name:'Apri lettera'});
+  expect(screen.getByRole('heading',{name:'Regalo sotto l’albero entro'})).toBeTruthy();
+  expect(document.querySelector('[data-profile-team-header]')).toBeNull();
+  expect(screen.queryByRole('link',{name:'Crea squadra'})).toBeNull();
+  expect(screen.queryByRole('link',{name:'Amministrazione 2026'})).toBeNull();
+  expect(screen.getByAltText('Avatar attuale').closest('header')).not.toBeNull();
+  await waitFor(()=>expect(fetcher.mock.calls.some(([url])=>url==='/api/profile/secret-santa/delivery')).toBe(true));
 });

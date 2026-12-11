@@ -80,3 +80,16 @@ it('keeps approved text and navigation usable when the decorative player fails',
   expect(screen.getByRole('link', { name: 'Vai al profilo' }).getAttribute('href')).toBe(profileHref);
   expect(screen.getByRole('heading', { name: 'Ora tocca a te!' })).toBeTruthy();
 });
+it('uses the original lettering above the official participant delivery countdown', () => {
+  const delivery={gameId:id,revision:1,deadline:'2026-12-24T15:00:00Z',now:'2026-12-11T12:00:00Z',frozen:false};
+  render(<SecretSantaHome initial={{...initial,revealed:true}} endpoint={endpoint} profileHref={profileHref} delivery={delivery}/>);
+  const title=screen.getByRole('heading',{name:'Secret Santa'});
+  const countdown=screen.getByRole('heading',{name:'Regalo sotto l’albero entro'});
+  expect(title.compareDocumentPosition(countdown)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole('link',{name:'Vai al profilo'})).toBeTruthy();
+  expect(screen.queryByRole('heading',{name:'Secret Santa 2026'})).toBeNull();
+  expect(screen.queryByRole('heading',{name:'Ora tocca a te!'})).toBeNull();
+  expect(screen.queryByText('Prepara il regalo con cura e tieni il nome per te.')).toBeNull();
+  expect(screen.getByRole('heading',{name:'Il Fanta Claus sta arrivando!'})).toBeTruthy();
+  expect(document.querySelector('img[src*="home-cards.webp"]')).not.toBeNull();
+});

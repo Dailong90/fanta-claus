@@ -5,6 +5,7 @@ import { isTimestamp, isUuid } from '@/lib/simulation-contracts';
 export const FANTA_PHASES = { setup: 'Attesa apertura squadre', teams: 'Composizione squadra', waiting_votes: 'Attesa votazioni', votes: 'Votazioni aperte', closed: 'Attesa risultati', published: 'Risultati pubblicati' } as const;
 export const AWARD_CODES = ['best_wrapping', 'worst_wrapping', 'most_fitting'] as const;
 export type AwardCode = typeof AWARD_CODES[number];
+export const FANTA_REOPEN_PHASES = ['setup','teams','waiting_votes','votes','closed'] as const;
 export type FantaPerson = { id: string; firstName: string; lastName: string; avatarId: AvatarId };
 export type FantaCategory = { id: string; label: string; points: number };
 export type FantaAward = { code: AwardCode; label: string; points: number };
@@ -19,7 +20,7 @@ export type Fanta = FantaSummary & {
   scores: { teams: { ownerId: string; points: number; members: { id: string; points: number; captain: boolean }[] }[];
     winners: { code: AwardCode; participantId: string; votes: number; points: number }[] };
 };
-export const FANTA_ACTIONS = ['team','gift','category','delete_category','award','vote','ballot','open_votes','clock','schedule','publish','generate_teams','generate_gifts','generate_votes'] as const;
+export const FANTA_ACTIONS = ['team','gift','category','delete_category','award','vote','ballot','open_votes','phase','clock','schedule','publish','generate_teams','generate_gifts','generate_votes'] as const;
 export type FantaAction = typeof FANTA_ACTIONS[number];
 function invalid(): never { throw new Error('Dati della simulazione non validi.'); }
 function record(v: unknown): Record<string, unknown> { return isObject(v) ? v : invalid(); }

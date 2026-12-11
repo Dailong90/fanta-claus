@@ -2,7 +2,7 @@ import 'server-only';
 import { ApiError, isRecord, onlyFields, textField } from '@/lib/api';
 import { userClient } from '@/lib/supabase/server';
 import { isTimestamp, isUuid } from '@/lib/simulation-contracts';
-import { AWARD_CODES, FANTA_ACTIONS, type FantaAction } from '@/lib/fanta-contracts';
+import { AWARD_CODES, FANTA_ACTIONS, FANTA_REOPEN_PHASES, type FantaAction } from '@/lib/fanta-contracts';
 export async function fantaRpc(name: string, args?: Record<string, unknown>): Promise<unknown> {
   const client = await userClient(); const { data, error } = await client.rpc(name, args);
   if (error) {
@@ -43,6 +43,7 @@ export function fantaCommand(action: unknown, value: unknown): { action: FantaAc
       }
       break;
     }
+    case 'phase': onlyFields(payload,['phase']); if (!FANTA_REOPEN_PHASES.some(phase=>phase===payload.phase)) fail(); break;
     case 'clock': onlyFields(payload,['now']); date(payload.now); break;
     case 'schedule': onlyFields(payload,['teamOpensAt','teamClosesAt','votingClosesAt']); date(payload.teamOpensAt); date(payload.teamClosesAt); date(payload.votingClosesAt); break;
     default: onlyFields(payload,[]);

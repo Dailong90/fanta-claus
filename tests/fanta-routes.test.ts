@@ -19,6 +19,7 @@ it('creates session-owned trials and rejects caller-selected identities or roste
   expect((await list.POST(req('POST',{name:'Prova',participants:[fantaId(1)]}))).status).toBe(400);
 });
 it.each([
+  ['phase',{}],['phase',{phase:'published'}],['phase',{phase:'wrong'}],['phase',{phase:['votes']}],['phase',{phase:'votes',ownerId:fantaId(1)}],
   ['team',{ownerId:fantaId(1),members:[fantaId(1)],captainId:fantaId(1)}],['team',{ownerId:fantaId(1),members:[fantaId(2),fantaId(2)],captainId:null}],
   ['team',{ownerId:fantaId(1),members:[fantaId(2)],captainId:fantaId(3)}],['team',{ownerId:fantaId(1),members:Array.from({length:8},(_,i)=>fantaId(i+2)),captainId:null}],
   ['team',{ownerId:fantaId(1),members:[fantaId(2)]}],['gift',{giverId:fantaId(1),categoryIds:[],bonus:0}],['gift',{giverId:fantaId(1),categoryIds:[fantaId(70)],bonus:'5'}],
@@ -27,6 +28,7 @@ it.each([
   ['vote',{voterId:fantaId(1),targetId:fantaId(1),code:'best_wrapping'}],['clock',{now:'infinity'}],['publish',{official:true}],['unknown',{}],
 ])('rejects invalid %s before RPC',async(action,payload)=>{state.logged=state.admin=true;expect((await detail.PATCH(req('PATCH',{revision:0,action,payload}),ctx)).status).toBe(400);expect(state.rpc).not.toHaveBeenCalled();});
 it.each([
+  ...(['setup','teams','waiting_votes','votes','closed'] as const).map<[string,{phase:string}]>(phase=>['phase',{phase}]),
   ['team',{ownerId:fantaId(1),members:[fantaId(2)],captainId:fantaId(2)}],['gift',{giverId:fantaId(2),categoryIds:[fantaId(70),fantaId(71)],bonus:-2}],
   ['open_votes',{}],['ballot',{voterId:fantaId(1),votes:['best_wrapping','worst_wrapping','most_fitting'].map(code=>({code,targetId:fantaId(2)}))}],
   ['category',{id:null,label:'Libro',points:10}],['award',{code:'best_wrapping',label:'Fiocco d’oro',points:7}],['vote',{voterId:fantaId(1),targetId:fantaId(2),code:'best_wrapping'}],['publish',{}],

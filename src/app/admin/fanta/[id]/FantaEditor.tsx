@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Alert, Box, Button, Checkbox, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
 import AvatarImage from '@/components/AvatarImage';
 import { requestJson } from '@/lib/clientApi';
-import { FANTA_PHASES, parseFanta, points, type Fanta, type FantaAction, type FantaCategory, type FantaAward } from '@/lib/fanta-contracts';
+import { FANTA_PHASES, FANTA_REOPEN_PHASES, parseFanta, points, type Fanta, type FantaAction, type FantaCategory, type FantaAward } from '@/lib/fanta-contracts';
 import { useHydrated } from '@/lib/useHydrated';
 import { giftPoints } from '@/lib/fanta-scoring';
 
@@ -22,7 +22,7 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
   const inFlight = useRef(false); const hydrated = useHydrated(); const router = useRouter();
   const busy = saving || !hydrated; const disabled = busy || stale || sim.phase==='published'; const path = `/api/admin/fanta/${sim.id}`;
   const mutate: Mutate = async (action,payload={}) => {
-    if (inFlight.current || disabled) return false;
+    if (inFlight.current || busy || stale || sim.phase==='published'&&action!=='phase') return false;
     inFlight.current=true; setSaving(true); setError(''); setStatus('');
     try { setSim(await requestJson(path,parseFanta,{method:'PATCH',body:JSON.stringify({revision:sim.revision,action,payload})})); setStatus('Salvato.'); return true; }
     catch(e) { setError(e instanceof Error?e.message:'Salvataggio non riuscito.'); setStale(true); return false; }
@@ -49,6 +49,10 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
       <Typography>{new Date(sim.now).toLocaleString('it-IT')}</Typography>
       <Button disabled={busy} onClick={()=>void reload()}>Aggiorna</Button>
     </Stack>
+    {votingPreview&&<TextField select label="Fase" value={sim.phase} disabled={busy||stale} onChange={e=>void mutate('phase',{phase:e.target.value})} sx={{width:{xs:'100%',sm:280}}}>
+      {FANTA_REOPEN_PHASES.map(phase=><MenuItem key={phase} value={phase}>{FANTA_PHASES[phase]}</MenuItem>)}
+      {sim.phase==='published'&&<MenuItem value="published" disabled>{FANTA_PHASES.published}</MenuItem>}
+    </TextField>}
     {error && <Alert severity="error" action={<Button color="inherit" disabled={busy} onClick={()=>void reload()}>Aggiorna</Button>}>{error}</Alert>}
     <Typography role="status" aria-live="polite">{saving?'Salvataggio…':status}</Typography>
     <Tabs value={tab} onChange={(_,v:number)=>setTab(v)} variant="scrollable" scrollButtons="auto" aria-label="Simulazione Fanta">
@@ -88,9 +92,10 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
       <Button variant="outlined" disabled={disabled || sim.phase!=='teams' || sim.teams.length>0} onClick={()=>void mutate('generate_teams')}>Genera squadre</Button>
       <Button variant="outlined" disabled={disabled || sim.gifts.length>0 || !sim.categories.length} onClick={()=>void mutate('generate_gifts')}>Genera regali</Button>
       <Button variant="outlined" disabled={disabled || sim.phase!=='votes' || sim.votes.length>0} onClick={()=>void mutate('generate_votes')}>Genera voti</Button>
-      {votingPreview&&<Button variant="contained" disabled={disabled || sim.phase!=='waiting_votes'} onClick={()=>void mutate('open_votes')}>Sblocca votazioni</Button>}
-      <Button disabled={disabled || Date.parse(sim.now)>=Date.parse(sim.teamClosesAt)} onClick={()=>void mutate('clock',{now:sim.teamClosesAt})}>Chiudi squadre</Button>
-      <Button disabled={disabled || Date.parse(sim.now)>=Date.parse(sim.votingClosesAt)} onClick={()=>void mutate('clock',{now:sim.votingClosesAt})}>Chiudi votazioni</Button>
+      {!votingPreview&&<>
+        <Button disabled={disabled || Date.parse(sim.now)>=Date.parse(sim.teamClosesAt)} onClick={()=>void mutate('clock',{now:sim.teamClosesAt})}>Chiudi squadre</Button>
+        <Button disabled={disabled || Date.parse(sim.now)>=Date.parse(sim.votingClosesAt)} onClick={()=>void mutate('clock',{now:sim.votingClosesAt})}>Chiudi votazioni</Button>
+      </>}
     </Stack>
     <Button color="error" disabled={busy || stale} onClick={()=>{setConfirmation('');setRemove(true);}}>Elimina simulazione</Button>
     <Dialog open={remove} onClose={()=>{if(!busy)setRemove(false);}} aria-labelledby="delete-fanta-title">

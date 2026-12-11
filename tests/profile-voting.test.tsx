@@ -36,7 +36,8 @@ it('shows a single keyboard-focusable voting card with the current awards and ex
   render(await ProfiloPage());
   const card=screen.getByRole('link',{name:'Votazioni da fare'});
   expect(card.getAttribute('href')).toBe(`/profilo/votazioni?prova=${state.sim!.id}`);
-  expect(within(card).getAllByRole('listitem').map(item=>item.textContent)).toEqual(state.sim!.awards.map(award=>award.label));
+  expect(within(card).getAllByRole('listitem')).toHaveLength(state.sim!.awards.length);
+  for(const award of state.sim!.awards)expect(within(card).getByText(award.label)).toBeTruthy();
   expect(within(card).queryByRole('button')).toBeNull();
   card.focus();expect(document.activeElement).toBe(card);
   expect(fetch).not.toHaveBeenCalled();

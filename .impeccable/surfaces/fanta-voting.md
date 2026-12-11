@@ -2,7 +2,7 @@
 
 Modalità Operate. Solo account admin personale già autorizzato; nessuna apertura ufficiale.
 
-11 dicembre 2026: accesso dal profilo tramite card «Votazioni da fare», interamente cliccabile e con l'elenco dei premi correnti. La card usa verde, tipografia e spaziature esistenti; compare per la prova personale già selezionata soltanto durante il voto e prima della propria conferma, senza un nuovo bottone o testi esplicativi.
+11 dicembre 2026: card «Votazioni da fare» e hero riviste su richiesta dell'utente usando sagome, fondi, ritratti e sigilli dell'album squadra. Un unico componente VotingAward presenta i premi nel profilo e le scelte nella hero; carta rossa, Nunito, premio attivo in oro, conferma visiva verde e nomi completi. La card è interamente cliccabile e mantiene visibilità e destinazione precedenti. Hero affiancata su desktop e raccolta su mobile. Contenuti e logica di voto invariati. Verifiche locali a 320/1440 px su stati vuoti/compilati, nomi lunghi, tastiera e assenza di overflow/errori client; 22 test mirati, TypeScript e lint superati. Riscontro estetico online affidato all'utente.
 
 ## Direction contract
 THESIS: una scheda con tre scelte locali e una conferma definitiva, senza autosalvataggio dei voti del partecipante.

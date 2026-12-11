@@ -9,6 +9,7 @@ import album from '@/components/team-album/TeamAlbum.module.css';
 import { requestJson } from '@/lib/clientApi';
 import { parseFanta, type AwardCode, type Fanta } from '@/lib/fanta-contracts';
 import { useHydrated } from '@/lib/useHydrated';
+import {VotingAward} from './VotingAwards';
 import styles from './Voting.module.css';
 
 const name=(p:{firstName:string;lastName:string})=>`${p.firstName} ${p.lastName}`;
@@ -53,15 +54,18 @@ export default function FantaVotingView({initial,voterId}:{initial:Fanta;voterId
   return <main className={`${album.album} ${styles.page}`} aria-busy={saving}>
     <header className={styles.hero}><div className={styles.inner}>
       <Link href="/profilo" className={styles.back}><ArrowBackRounded fontSize="small"/>Profilo</Link>
+      <div className={styles.heroMain}>
+      <div className={styles.heading}>
       <h1>Votazioni</h1>
       {!confirmed&&!closed&&<p className={styles.deadline}>Fino al <time dateTime={sim.votingClosesAt}>{date.format(new Date(sim.votingClosesAt))}</time></p>}
+      </div>
       {!confirmed&&!closed&&<nav className={styles.awards} aria-label="Premi da votare">{sim.awards.map((a,i)=>{
         const selected=sim.participants.find(p=>p.id===choices[a.code]);
         return <button key={a.code} type="button" aria-current={!review&&step===i?'step':undefined} disabled={saving} onClick={()=>navigate(i)}>
-          <span className={styles.token}>{selected?<AvatarImage avatarId={selected.avatarId} size={42}/>:<span aria-hidden="true">{i+1}</span>}</span>
-          <span>{a.label}{selected&&<span className={styles.choiceName}>{name(selected)}</span>}</span>{selected&&<CheckRounded className={styles.done} fontSize="small"/>}
+          <VotingAward award={a} index={i} person={selected} active={!review&&step===i}/>
         </button>;
       })}</nav>}
+      </div>
     </div></header>
     <section className={`${album.collection} ${styles.sheet}`} aria-labelledby="vote-heading">
       <h2 id="vote-heading" ref={heading} tabIndex={-1}>{confirmed?'Voti confermati':closed?'Votazioni chiuse':review?'I tuoi voti':award.label}</h2>

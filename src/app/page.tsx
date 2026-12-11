@@ -11,9 +11,12 @@ import SecretSantaHome from '@/components/secret-santa/SecretSantaHome';
 import RegistrationWelcome from '@/components/secret-santa/RegistrationWelcome';
 import { secretRpc } from '@/lib/secret-santa';
 import { parseSharedGame } from '@/lib/invitation-contracts';
+import { availableFantaPreview } from '@/lib/fanta-preview';
+import FantaHomePreview from '@/components/FantaHomePreview';
 export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const [edition, account] = await Promise.all([currentEdition(), currentAccount()]);
+  let fanta;
   if (account) {
     const pending = await invitationContext(true);
     if (pending && (pending.invitation.registrationsOpen || pending.invitation.participating)) redirect(account.profile ? `/invito/${pending.token}` : '/profilo');
@@ -21,14 +24,16 @@ export default async function HomePage() {
     const selectedId = (await cookies()).get(GAME_COOKIE)?.value;
     const selected = shared.find(s => s.id === selectedId) ?? shared[0];
     if (selected) redirect(`/partite/${selected.id}`);
+    const preview = await availableFantaPreview(account);
+    fanta = preview ? <FantaHomePreview {...preview}/> : undefined;
     if (account.participating) {
       const initial = parseSharedGame(await secretRpc('my_secret_home'));
-      return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa"/></EditionFrame>;
+      return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta}/></EditionFrame>;
     }
   }
   // eslint-disable-next-line react-hooks/purity -- Dynamic Server Component: serialize one request timestamp for identical SSR and hydration.
   const initialNow = Date.now();
-  return <EditionFrame title="Fanta Claus 2026" home hideHeader><SecretSantaWelcome headingLevel="h1">
+  return <EditionFrame title="Fanta Claus 2026" home hideHeader={!fanta}>{fanta ?? <SecretSantaWelcome headingLevel="h1">
     <RegistrationWelcome initialEdition={edition} initialNow={initialNow} signedIn={Boolean(account)} isAdmin={account?.isAdmin ?? false}/>
-  </SecretSantaWelcome></EditionFrame>;
+  </SecretSantaWelcome>}</EditionFrame>;
 }

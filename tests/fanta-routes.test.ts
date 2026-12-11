@@ -1,14 +1,26 @@
 import { beforeEach,expect,it,vi } from 'vitest';
 import { fantaFixture,fantaId } from './fanta-fixture';
-const state=vi.hoisted(()=>({logged:false,admin:false,rpc:vi.fn()}));
-vi.mock('@/lib/auth',()=>({requireAdmin:async()=>{const{ApiError}=await import('@/lib/api');if(!state.logged)throw new ApiError(401,'Accesso');if(!state.admin)throw new ApiError(403,'Admin');}}));
+const state=vi.hoisted(()=>({logged:false,admin:false,userId:'',rpc:vi.fn()}));
+vi.mock('@/lib/auth',()=>({requireAdmin:async()=>{const{ApiError}=await import('@/lib/api');if(!state.logged)throw new ApiError(401,'Accesso');if(!state.admin)throw new ApiError(403,'Admin');return {userId:state.userId,isAdmin:true};}}));
 vi.mock('@/lib/supabase/server',()=>({userClient:async()=>({rpc:state.rpc})}));
 import * as list from '@/app/api/admin/fanta/route';
 import * as detail from '@/app/api/admin/fanta/[id]/route';
 import { parseFanta } from '@/lib/fanta-contracts';
 const ctx={params:Promise.resolve({id:fantaId(90)})};
 const req=(method='GET',body?:unknown,query='')=>new Request('https://game.test/api/admin/fanta/'+fantaId(90)+query,{method,headers:body===undefined?{}:{'content-type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});
-beforeEach(()=>{state.logged=state.admin=false;state.rpc.mockReset().mockImplementation(async(name:string)=>({data:name==='fanta_list'?[]:fantaFixture(),error:null}));});
+beforeEach(()=>{state.logged=state.admin=false;state.userId='';state.rpc.mockReset().mockImplementation(async(name:string)=>({data:name==='fanta_list'?[]:fantaFixture(),error:null}));});
+it('selects a trial only after a persisted personal-admin command',async()=>{
+  state.logged=state.admin=true;state.userId='c673253e-8eff-47da-a031-f24dfc976202';
+  const command={revision:0,action:'phase',payload:{phase:'teams'}};
+  const response=await detail.PATCH(req('PATCH',command),ctx);
+  expect(response.status).toBe(200);expect(response.headers.get('set-cookie')).toContain('fc_fanta_preview='+fantaId(90));
+  state.userId=fantaId(80);
+  expect((await detail.PATCH(req('PATCH',command),ctx)).headers.get('set-cookie')).toBeNull();
+  state.userId='c673253e-8eff-47da-a031-f24dfc976202';
+  state.rpc.mockResolvedValue({data:null,error:{code:'PT409'}});
+  const failed=await detail.PATCH(req('PATCH',command),ctx);
+  expect(failed.status).toBe(409);expect(failed.headers.get('set-cookie')).toBeNull();
+});
 it.each([false,true])('guards all methods before RPC, logged=%s',async logged=>{
   state.logged=logged;const result=await Promise.all([list.GET(req()),list.POST(req('POST',{name:'Prova'})),detail.GET(req(),ctx),detail.PATCH(req('PATCH',{}),ctx),detail.DELETE(req('DELETE',{}),ctx)]);
   expect(result.map(r=>r.status)).toEqual(Array(5).fill(logged?403:401));expect(state.rpc).not.toHaveBeenCalled();

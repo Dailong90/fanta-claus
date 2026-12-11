@@ -1,4 +1,5 @@
 import 'server-only';
+import { cookies } from 'next/headers';
 import { ApiError } from '@/lib/api';
 import type { Account } from '@/lib/identity-contracts';
 import { fantaRpc } from '@/lib/fanta';
@@ -6,12 +7,15 @@ import { parseFanta, parseFantaList, type Fanta } from '@/lib/fanta-contracts';
 
 // Temporary, explicitly authorized preview for the verified Luca Garofalo account.
 export const FANTA_PREVIEW_ACCOUNT_ID = 'c673253e-8eff-47da-a031-f24dfc976202';
+export const FANTA_PREVIEW_COOKIE = 'fc_fanta_preview';
 export function canPreviewFanta(account: Pick<Account, 'userId' | 'isAdmin'>): boolean {
   return account.isAdmin && account.userId === FANTA_PREVIEW_ACCOUNT_ID;
 }
 export async function latestFantaPreviewId(account: Account): Promise<string | null> {
   if (!canPreviewFanta(account)) return null;
-  return parseFantaList(await fantaRpc('fanta_list'))[0]?.id ?? null;
+  const trials = parseFantaList(await fantaRpc('fanta_list'));
+  const selected = (await cookies()).get(FANTA_PREVIEW_COOKIE)?.value;
+  return trials.find(trial => trial.id === selected)?.id ?? trials[0]?.id ?? null;
 }
 export async function myFantaPreview(account: Account, trialId?:string) {
   if (!canPreviewFanta(account)) throw new ApiError(403, 'Simulazione non disponibile.');
@@ -24,6 +28,22 @@ export async function myFantaPreview(account: Account, trialId?:string) {
   const owners = sim.participants.filter(p => key(p.firstName) === key(account.profile!.firstName) && key(p.lastName) === key(account.profile!.lastName));
   if (owners.length !== 1) throw new ApiError(404, 'Simulazione non disponibile.');
   return { sim, ownerId: owners[0].id };
+}
+
+export async function availableFantaPreview(account: Account) {
+  if (!canPreviewFanta(account)) return null;
+  try { return await myFantaPreview(account); }
+  catch (error) { if (error instanceof ApiError && [403,404].includes(error.status)) return null; throw error; }
+}
+
+export function profileFantaTeam(preview: {sim:Fanta;ownerId:string}) {
+  const {sim,ownerId}=preview;
+  if (sim.phase==='published') return {...demoFantaTeam(preview),phase:sim.phase};
+  const team=sim.teams.find(team=>team.ownerId===ownerId);
+  return {
+    formation:{participants:sim.participants,members:team?.members??[],captainId:team?.captainId??null,now:sim.now,closesAt:sim.teamClosesAt},
+    locked:sim.phase!=='teams',phase:sim.phase,
+  };
 }
 
 // Presentation-only example for the existing account-gated preview. Never persisted.

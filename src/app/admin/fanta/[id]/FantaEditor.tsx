@@ -24,7 +24,7 @@ export default function FantaEditor({ initial, votingPreview=false }: { initial:
   const mutate: Mutate = async (action,payload={}) => {
     if (inFlight.current || busy || stale || sim.phase==='published'&&action!=='phase') return false;
     inFlight.current=true; setSaving(true); setError(''); setStatus('');
-    try { setSim(await requestJson(path,parseFanta,{method:'PATCH',body:JSON.stringify({revision:sim.revision,action,payload})})); setStatus('Salvato.'); return true; }
+    try { setSim(await requestJson(path,parseFanta,{method:'PATCH',body:JSON.stringify({revision:sim.revision,action,payload})})); setStatus('Salvato.'); if(votingPreview)router.refresh(); return true; }
     catch(e) { setError(e instanceof Error?e.message:'Salvataggio non riuscito.'); setStale(true); return false; }
     finally { inFlight.current=false;setSaving(false); }
   };

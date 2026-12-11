@@ -90,5 +90,5 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
     </Stack>)}
     <Button component={Link} href="/auth/password" variant="outlined">Imposta o cambia password</Button><Button disabled={busy} color="inherit" onClick={()=>void exit()}>Esci</Button>
   </Stack>;
-  return teamPreview ? <ProfileTeamHeader {...teamPreview} identity={account.profile?{...account.profile,onEditAvatar:editAvatar,disabled:busy}:undefined}><EditionFrame title="Il tuo profilo" hideHeader>{content}</EditionFrame></ProfileTeamHeader> : content;
+  return teamPreview ? <ProfileTeamHeader key={teamPreview.phase} {...teamPreview} identity={account.profile?{...account.profile,onEditAvatar:editAvatar,disabled:busy}:undefined}><EditionFrame title="Il tuo profilo" hideHeader>{content}</EditionFrame></ProfileTeamHeader> : content;
 }

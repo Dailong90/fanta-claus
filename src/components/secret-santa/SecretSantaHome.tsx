@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
@@ -9,7 +9,7 @@ import GiftAnimation from './GiftAnimation';
 import { requestJson } from '@/lib/clientApi';
 import { parseSharedGame, type SharedGame } from '@/lib/invitation-contracts';
 
-export default function SecretSantaHome({ initial, endpoint, profileHref }: { initial: SharedGame; endpoint: string; profileHref: string }) {
+export default function SecretSantaHome({ initial, endpoint, profileHref, fanta }: { initial: SharedGame; endpoint: string; profileHref: string; fanta?:ReactNode }) {
   const [game, setGame] = useState(initial); const [error, setError] = useState('');
   useEffect(() => {
     let active = true; let controller: AbortController | null = null; let loading = false;
@@ -45,9 +45,9 @@ export default function SecretSantaHome({ initial, endpoint, profileHref }: { in
     </Stack>
     {error && <Alert severity="error">{error}</Alert>}
     <Button component={Link} href={profileHref} variant="contained" size="large">{game.phase === 'ready' && !game.revealed ? 'Scopri nel profilo' : 'Vai al profilo'}</Button>
-    {ready && <Stack spacing={1} sx={{ textAlign: 'center', pt: 1 }}>
+    {fanta ?? (ready && <Stack spacing={1} sx={{ textAlign: 'center', pt: 1 }}>
       <Typography component="h3" variant="h6">Il Fanta Claus sta arrivando!</Typography>
       <Typography>Presto potrai comporre la tua squadra di colleghi e fare punti con i regali che faranno. Inizia a pensare a chi scegliere!</Typography>
-    </Stack>}
+    </Stack>)}
   </Stack>;
 }

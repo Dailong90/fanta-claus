@@ -8,6 +8,7 @@ import {fantaFixture,fantaId} from './fanta-fixture';
 
 const state=vi.hoisted(()=>({account:null as Account|null,sim:null as Fanta|null,rpc:vi.fn()}));
 vi.mock('@/lib/auth',()=>({currentAccount:async()=>state.account}));
+vi.mock('next/headers',()=>({cookies:async()=>({get:()=>undefined})}));
 vi.mock('@/lib/edition',()=>({currentEdition:async()=>({editionId:2026,active:false,registrationsOpen:false})}));
 vi.mock('@/lib/simulations',()=>({simulationRpc:async()=>[]}));
 vi.mock('@/lib/invitations',()=>({invitationContext:async()=>null}));

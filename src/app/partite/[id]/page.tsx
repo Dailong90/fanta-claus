@@ -6,6 +6,8 @@ import { isUuid } from '@/lib/simulation-contracts';
 import { secretRpc } from '@/lib/secret-santa';
 import { parseSharedGame } from '@/lib/invitation-contracts';
 import GameHome from './GameHome';
+import { availableFantaPreview } from '@/lib/fanta-preview';
+import FantaHomePreview from '@/components/FantaHomePreview';
 
 export default async function SharedGamePage({ params }: { params: Promise<{ id: string }> }) {
   const account = await currentAccount(); if (!account) redirect('/login');
@@ -18,5 +20,6 @@ export default async function SharedGamePage({ params }: { params: Promise<{ id:
     if (!(error instanceof ApiError) || ![403,404].includes(error.status)) throw error;
     return <EditionFrame title="Partita non disponibile">{null}</EditionFrame>;
   }
-  return <EditionFrame title="Fanta Claus 2026" home><GameHome key={id} initial={game}/></EditionFrame>;
+  const preview=await availableFantaPreview(account);
+  return <EditionFrame title="Fanta Claus 2026" home><GameHome key={id} initial={game} fanta={preview?<FantaHomePreview {...preview}/>:undefined}/></EditionFrame>;
 }

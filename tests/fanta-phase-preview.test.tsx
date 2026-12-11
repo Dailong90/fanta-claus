@@ -38,14 +38,14 @@ it.each(Object.keys(FANTA_PHASES) as Fanta['phase'][])('home and profile follow 
   render(await HomePage());
   expect(screen.getByText(FANTA_PHASES[phase])).toBeTruthy();
   expect(screen.queryByRole('link',{name:'Modifica squadra'})!==null).toBe(phase==='teams');
-  expect(screen.queryByRole('link',{name:'Votazioni da fare'})!==null).toBe(phase==='votes');
+  expect(screen.queryByRole('link',{name:'Votazioni'})!==null).toBe(phase==='votes');
   expect(screen.queryByRole('link',{name:'Scopri punteggio'})!==null).toBe(phase==='published');
   cleanup();render(await ProfiloPage());
   expect(screen.queryByText(FANTA_PHASES[phase])).toBeNull();
   expect(screen.queryByRole('button',{name:'Scopri punteggio'})!==null).toBe(phase==='published');
   expect(screen.queryByText('Modificabile fino a')!==null).toBe(phase==='teams');
   if(phase!=='published')expect(screen.getByRole('link',{name:'Modifica squadra'}).getAttribute('aria-disabled')==='true').toBe(phase!=='teams');
-  expect(screen.queryByRole('link',{name:'Votazioni da fare'})!==null).toBe(phase==='votes');
+  expect(screen.queryByRole('link',{name:'Votazioni'})!==null).toBe(phase==='votes');
 });
 it('reopening teams restores empty slots and the create action instead of an invented formation',async()=>{
   state.sim!.teams=[];render(await ProfiloPage());
@@ -71,5 +71,5 @@ it.each(['other-admin','participant','anonymous'])('does not read or show the Fa
 });
 it('omits the home vote action once the personal ballot is confirmed',async()=>{
   state.sim!.phase='votes';state.sim!.ballots=[{voterId:fantaId(1),confirmedAt:state.sim!.now}];
-  render(await HomePage());expect(screen.queryByRole('link',{name:'Votazioni da fare'})).toBeNull();
+  render(await HomePage());expect(screen.queryByRole('link',{name:'Votazioni'})).toBeNull();
 });

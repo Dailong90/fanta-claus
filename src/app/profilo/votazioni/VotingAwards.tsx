@@ -18,7 +18,7 @@ export function VotingAward({award,index,person,active=false}:{award:FantaAward;
 export function ProfileVotingCard({id,awards}:{id:string;awards:FantaAward[]}) {
   return <Link href={`/profilo/votazioni?prova=${id}`} prefetch={false} aria-labelledby="profile-voting-title" className={`${album.album} ${styles.entry}`}>
     <div className={styles.entryHeading}>
-      <h2 id="profile-voting-title">Votazioni da fare</h2>
+      <h2 id="profile-voting-title">Votazioni</h2>
       <span className={styles.arrow} aria-hidden="true"><AlbumIcon name="back"/></span>
     </div>
     <ul className={styles.entryAwards}>{awards.map((award,index)=><li key={award.code}><VotingAward award={award} index={index}/></li>)}</ul>

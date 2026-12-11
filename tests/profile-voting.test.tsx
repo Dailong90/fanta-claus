@@ -35,7 +35,7 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 it('shows a single keyboard-focusable voting card with the current awards and exact trial link',async()=>{
   state.sim!.awards[0].label='Premio personalizzato';
   render(await ProfiloPage());
-  const card=screen.getByRole('link',{name:'Votazioni da fare'});
+  const card=screen.getByRole('link',{name:'Votazioni'});
   expect(card.getAttribute('href')).toBe(`/profilo/votazioni?prova=${state.sim!.id}`);
   expect(within(card).getAllByRole('listitem')).toHaveLength(state.sim!.awards.length);
   for(const award of state.sim!.awards)expect(within(card).getByText(award.label)).toBeTruthy();
@@ -45,18 +45,18 @@ it('shows a single keyboard-focusable voting card with the current awards and ex
 });
 it.each(['setup','teams','waiting_votes','closed','published'] as const)('omits the card outside the voting window: %s',async phase=>{
   state.sim!.phase=phase;render(await ProfiloPage());
-  expect(screen.queryByRole('link',{name:'Votazioni da fare'})).toBeNull();
+  expect(screen.queryByRole('link',{name:'Votazioni'})).toBeNull();
 });
 it('removes the task after the owner confirms the ballot',async()=>{
   state.sim!.ballots=[{voterId:fantaId(1),confirmedAt:state.sim!.now}];
-  render(await ProfiloPage());expect(screen.queryByRole('link',{name:'Votazioni da fare'})).toBeNull();
+  render(await ProfiloPage());expect(screen.queryByRole('link',{name:'Votazioni'})).toBeNull();
 });
 it('keeps the task when another participant has confirmed',async()=>{
   state.sim!.ballots=[{voterId:fantaId(2),confirmedAt:state.sim!.now}];
-  render(await ProfiloPage());expect(screen.getByRole('link',{name:'Votazioni da fare'})).toBeTruthy();
+  render(await ProfiloPage());expect(screen.getByRole('link',{name:'Votazioni'})).toBeTruthy();
 });
 it.each(['other-admin','participant'])('keeps the preview hidden from %s without reading trial data',async role=>{
   state.account={...state.account!,userId:role==='other-admin'?fantaId(80):FANTA_PREVIEW_ACCOUNT_ID,isAdmin:role==='other-admin'};
-  render(await ProfiloPage());expect(screen.queryByRole('link',{name:'Votazioni da fare'})).toBeNull();
+  render(await ProfiloPage());expect(screen.queryByRole('link',{name:'Votazioni'})).toBeNull();
   expect(state.rpc).not.toHaveBeenCalled();
 });

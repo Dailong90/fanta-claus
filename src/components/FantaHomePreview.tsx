@@ -11,7 +11,7 @@ export default function FantaHomePreview({sim,ownerId}:{sim:Fanta;ownerId:string
     <Typography component="h2" variant="h5" sx={{overflowWrap:'anywhere'}}>{sim.name}</Typography>
     <Typography role="status">{FANTA_PHASES[sim.phase]}</Typography>
     {sim.phase==='teams'&&<LinkButton href="/profilo/squadra" variant="contained">{complete?'Modifica squadra':'Crea squadra'}</LinkButton>}
-    {voting&&<LinkButton href={`/profilo/votazioni?prova=${sim.id}`} variant="contained">Votazioni da fare</LinkButton>}
+    {voting&&<LinkButton href={`/profilo/votazioni?prova=${sim.id}`} variant="contained">Votazioni</LinkButton>}
     {sim.phase==='published'?<LinkButton href="/profilo" variant="contained">Scopri punteggio</LinkButton>:<>
       <LinkButton href="/profilo/regole" variant="outlined">Regole</LinkButton>
       <LinkButton href="/profilo" variant="contained">Vai al profilo</LinkButton>

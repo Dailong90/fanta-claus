@@ -1,5 +1,7 @@
 # Fanta Claus — specifiche funzionali
 
+**Home senza schermata dedicata — 11 dicembre 2026:** su indicazione esplicita dell'utente, una fase priva di home concordata conserva la schermata della fase precedente disponibile. L'assenza di contenuti dedicati non deve mostrare «Servizio non disponibile». Le azioni restano soggette alla fase effettiva: mantenere la schermata non riapre squadra o votazioni. Da concordare contenuti, elementi visivi e azioni principali delle home Fanta, compresi gli stati dopo conferma del voto e dopo scoperta dei punti; nessun nuovo testo implementato in questo intervento.
+
 **Fasi della prova in home e profilo — 11 dicembre 2026:** il selettore della prova Fanta governa anche le due viste del solo admin personale già abilitato. Le sei etichette esistenti identificano lo stato; composizione/modifica e countdown disponibili soltanto con squadre aperte, votazioni soltanto nella relativa fase prima della conferma personale, scoperta dei punteggi soltanto dopo pubblicazione. Prima dei risultati si usa esclusivamente la squadra salvata, anche vuota; la dimostrazione dei punteggi già concordata resta limitata ai risultati pubblicati. L'ultima prova modificata dall'admin diventa quella mostrata anche dai collegamenti squadra/regole/votazioni. Nessuna apertura agli altri account o modifica alla partita ufficiale.
 
 ## Fasi ripetibili delle prove Fanta — 11 dicembre 2026

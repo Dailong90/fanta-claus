@@ -41,7 +41,7 @@ it.each(Object.keys(FANTA_PHASES) as Fanta['phase'][])('home and profile follow 
   expect(screen.queryByRole('link',{name:'Votazioni da fare'})!==null).toBe(phase==='votes');
   expect(screen.queryByRole('link',{name:'Scopri punteggio'})!==null).toBe(phase==='published');
   cleanup();render(await ProfiloPage());
-  expect(screen.getByText(FANTA_PHASES[phase])).toBeTruthy();
+  expect(screen.queryByText(FANTA_PHASES[phase])).toBeNull();
   expect(screen.queryByRole('button',{name:'Scopri punteggio'})!==null).toBe(phase==='published');
   expect(screen.queryByText('Modificabile fino a')!==null).toBe(phase==='teams');
   if(phase!=='published')expect(screen.getByRole('link',{name:'Modifica squadra'}).getAttribute('aria-disabled')==='true').toBe(phase!=='teams');

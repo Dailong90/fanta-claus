@@ -25,6 +25,8 @@ export default async function ProfiloPage() {
   const deliveryRead=canPreviewFanta(account)?Promise.all([account.participating?giftDeliveryStatus(null):Promise.resolve(null),simulationsRead.then(sims=>Promise.all(sims.map(sim=>giftDeliveryStatus(sim.id))))]).then(([official,simulations])=>({official,simulations})):Promise.resolve(undefined);
   const [edition, simulations, invitation, preview,delivery] = await Promise.all([currentEdition(), simulationsRead, invitationContext(true), profileTeam(account),deliveryRead]);
   if (account.profile && invitation && (invitation.invitation.registrationsOpen || invitation.invitation.participating)) redirect(`/invito/${invitation.token}`);
-  const editor=<ProfileEditor initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={preview?demoFantaTeam(preview):undefined}/>;
+  const votingPreview=preview?.sim.phase==='votes'&&!preview.sim.ballots.some(ballot=>ballot.voterId===preview.ownerId)
+    ?{id:preview.sim.id,awards:preview.sim.awards}:undefined;
+  const editor=<ProfileEditor initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={preview?demoFantaTeam(preview):undefined} votingPreview={votingPreview}/>;
   return preview?<ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent categories={preview.sim.categories} awards={preview.sim.awards} prefetchProfile={false} contentId="regole-contenuto"/></div>}>{editor}</ProfileRulesView>:<><MainNavbar/><EditionFrame title="Il tuo profilo" hideHeader>{editor}</EditionFrame></>;
 }

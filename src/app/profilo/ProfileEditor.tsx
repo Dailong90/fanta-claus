@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Alert, Box, Button, ButtonBase, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Stack, TextField, Typography } from "@mui/material";
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { parseAccount, type Account, type EditionStatus } from "@/lib/identity-contracts";
 import { avatarKey, parseAvailableAvatars, type ChristmasAvatarId } from '@/lib/avatars';
 import { logout, notifyAuthChanged, requestJson } from "@/lib/clientApi";
@@ -17,7 +18,8 @@ import EditionFrame from '@/components/EditionFrame';
 import ProfileTeamHeader,{type ProfileTeamPreview} from './ProfileTeamHeader';
 import GiftDeliveryPreview from '@/components/secret-santa/GiftDeliveryPreview';
 import type {GiftDeliveryStatus} from '@/lib/gift-delivery-contracts';
-export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]} }) {
+import type {FantaAward} from '@/lib/fanta-contracts';
+export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview,votingPreview }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]};votingPreview?:{id:string;awards:FantaAward[]} }) {
   const [account,setAccount]=useState(initialAccount); const [firstName,setFirstName]=useState(''); const [lastName,setLastName]=useState('');
   const [avatarId,setAvatarId]=useState<ChristmasAvatarId | null>(account.profile ? avatarKey(account.profile.avatarId) : null);
   const [editingAvatar,setEditingAvatar]=useState(false);
@@ -75,6 +77,15 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
       <Stack component="form" onSubmit={save} sx={{minHeight:0}}><DialogTitle id="avatar-dialog-title">Cambia avatar</DialogTitle><DialogContent>{selector}</DialogContent><DialogActions><Button disabled={saving} onClick={()=>setEditingAvatar(false)}>Annulla</Button><Button type="submit" variant="contained" sx={fantaPrimaryButtonSx} disabled={!canSave}>{saving?'Salvataggio…':'Salva avatar'}</Button></DialogActions></Stack>
     </Dialog>
     {saved && <Alert severity="success" role="status">{saved}</Alert>}{error && account.profile && !editingAvatar && <Alert severity="error">{error}</Alert>}
+    {account.isAdmin&&votingPreview&&<ButtonBase component={Link} href={`/profilo/votazioni?prova=${votingPreview.id}`} prefetch={false} aria-labelledby="profile-voting-title" sx={{display:'block',width:'100%',textAlign:'left',p:{xs:2,sm:3},borderRadius:3,border:`1px solid ${fantaPalette.timerGreenTitle}`,color:fantaPalette.textPrimary,'&:hover':{backgroundColor:'rgba(22,101,52,.05)'},'&.Mui-focusVisible':{outline:`3px solid ${fantaPalette.timerGreenTitle}`,outlineOffset:4}}}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={2}>
+        <Typography id="profile-voting-title" component="h2" variant="h5" sx={{fontWeight:800,color:fantaPalette.timerGreenTitle}}>Votazioni da fare</Typography>
+        <ArrowForwardRoundedIcon sx={{color:fantaPalette.timerGreenTitle,flexShrink:0}}/>
+      </Stack>
+      <Box component="ul" sx={{m:0,mt:1,pl:2.5,lineHeight:1.75,overflowWrap:'anywhere'}}>
+        {votingPreview.awards.map(award=><li key={award.code}>{award.label}</li>)}
+      </Box>
+    </ButtonBase>}
     {!teamPreview&&<Divider/>}
     {!trialMode && !account.participating && edition.registrationsOpen && <Button variant="contained" onClick={()=>void join()} disabled={busy || !account.profile}>Iscriviti al 2026</Button>}
     {account.isAdmin && <Button component={Link} href="/admin" color="secondary">Amministrazione 2026</Button>}

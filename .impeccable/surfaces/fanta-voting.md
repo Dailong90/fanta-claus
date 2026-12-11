@@ -2,6 +2,8 @@
 
 Modalità Operate. Solo account admin personale già autorizzato; nessuna apertura ufficiale.
 
+11 dicembre 2026: accesso dal profilo tramite card «Votazioni da fare», interamente cliccabile e con l'elenco dei premi correnti. La card usa verde, tipografia e spaziature esistenti; compare per la prova personale già selezionata soltanto durante il voto e prima della propria conferma, senza un nuovo bottone o testi esplicativi.
+
 ## Direction contract
 THESIS: una scheda con tre scelte locali e una conferma definitiva, senza autosalvataggio dei voti del partecipante.
 OWN-WORLD: Nunito e avatar esistenti, testata rossa, carta rosa chiaro, selezione verde e sigillo oro; stessi controlli accessibili dell'app.

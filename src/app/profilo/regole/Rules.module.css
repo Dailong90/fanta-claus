@@ -33,7 +33,7 @@
 .sheet section { padding-block: 48px; scroll-margin-top: 24px; }
 .sectionHeading h2 { margin: 0 0 14px; font-size: clamp(28px, 3.5vw, 38px); font-weight: 1000; line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
 .sectionHeading h2 span { color: #166534; }
-.sectionHeading p, .steps p, .scoring { font-size: 16px; line-height: 1.65; margin: 0; max-width: 68ch; }
+.sectionHeading p, .steps p { font-size: 16px; line-height: 1.65; margin: 0; max-width: 68ch; }
 .sectionHeading p + p { margin-top: 12px; }
 .team { display: grid; grid-template-columns: 1fr 1.35fr; gap: 64px; }
 .steps { list-style: none; margin: 0; padding: 0; }
@@ -62,12 +62,7 @@
 .bell { color: #c78616; transform: rotate(14deg); }
 .bauble { color: #507858; transform: rotate(-12deg); }
 .candy { color: #cb6859; transform: rotate(20deg); }
-.scoring { margin-top: 20px; }
 .voting { border-top: 2px solid #d6dfd1; }
-.awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 28px 0 0; padding: 8px 0; list-style: none; }
-.awards li { min-width: 0; padding: 8px 24px; color: #166534; font-size: clamp(20px, 2.2vw, 26px); font-weight: 900; line-height: 1.3; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
-.awards li:first-child { padding-left: 0; }
-.awards li + li { border-left: 1px solid #b4c6b5; }
 .footer { display: flex; justify-content: center; padding-bottom: 8px; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -83,9 +78,6 @@
   .team { grid-template-columns: 1fr; gap: 24px; }
   .steps li + li { margin-top: 20px; }
   .wordCloud { gap: 18px 16px; padding: 24px 4px; }
-  .awards { grid-template-columns: 1fr; margin-top: 20px; padding: 0; }
-  .awards li { padding: 16px 0; font-size: 22px; }
-  .awards li + li { border-left: 0; border-top: 1px solid #d6dfd1; }
   .word { font-size: 15px; }
   .word:nth-child(7n + 1) { font-size: 18px; }
   .word:nth-child(7n + 3) { font-size: 16px; }

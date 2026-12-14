@@ -33,7 +33,7 @@ function RuleOrnament({ kind }: { kind: 'bell' | 'bauble' | 'candy' }) {
   </svg>;
 }
 
-export default function RulesContent({ awards, prefetchProfile = true, contentId = 'contenuto' }: { awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
+export default function RulesContent({ prefetchProfile = true, contentId = 'contenuto' }: { awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
   return <main id={contentId} className={styles.rules}>
     <header className={styles.hero}>
       <div className={styles.heroInner}>
@@ -78,10 +78,8 @@ export default function RulesContent({ awards, prefetchProfile = true, contentId
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">
         <div className={styles.sectionHeading}>
           <h2 id="voting-title">Premi e votazioni</h2>
-          <p>Quando si apriranno le votazioni, potrai scegliere un collega per ciascun premio (te stesso escluso!).</p>
+          <p>Quando si apriranno le votazioni, la parola passerà a voi: potrai votare un collega per ciascun premio. Cosa votare sarà svelato più avanti. Se più colleghi arriveranno primi a pari voti, ognuno riceverà per intero il bonus o il malus previsto.</p>
         </div>
-        <ul className={styles.awards}>{awards.map(award => <li key={award.code}>{award.label}</li>)}</ul>
-        <p className={styles.scoring}>Se più colleghi arrivano primi a pari voti, ognuno riceve per intero il bonus o il malus previsto.</p>
       </section>
 
       <footer className={styles.footer}><RulesBackButton prefetch={prefetchProfile}/></footer>

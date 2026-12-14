@@ -9,10 +9,14 @@ import styles from './Rules.module.css';
 const categoryNames = giftCategories.map(rule => ({ id: rule.id, label: rule.label, kind: 'bonus', kindLabel: 'Bonus' }));
 const penaltyNames = classicPenalties.map(rule => ({ id: rule.id, label: rule.label, kind: 'malus', kindLabel: 'Malus' }));
 const specialNames = [...specialBonuses, ...specialPenalties].map(rule => ({ id: rule.id, label: rule.label, kind: 'special', kindLabel: 'Speciale' }));
-const ruleNames = categoryNames.flatMap((rule, index) => {
-  const trio = [rule, penaltyNames[index], specialNames[index]];
-  return [...trio.slice(index % 3), ...trio.slice(0, index % 3)].filter(tile => tile !== undefined);
-});
+const mixOrder = [
+  'bonus', 'special', 'malus', 'bonus', 'bonus', 'malus', 'special', 'bonus', 'malus',
+  'bonus', 'special', 'malus', 'bonus', 'malus', 'bonus', 'special', 'malus', 'bonus',
+  'special', 'malus', 'bonus', 'malus', 'bonus', 'special', 'bonus', 'bonus',
+] as const;
+const rulePools = { bonus: categoryNames, malus: penaltyNames, special: specialNames };
+const poolIndexes = { bonus: 0, malus: 0, special: 0 };
+const ruleNames = mixOrder.map(kind => rulePools[kind][poolIndexes[kind]++]);
 
 const ornaments: Record<number, 'bell' | 'bauble' | 'candy'> = { 1: 'bell', 5: 'bauble', 10: 'candy', 15: 'bauble', 19: 'bell', 23: 'candy' };
 

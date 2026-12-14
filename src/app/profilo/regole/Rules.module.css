@@ -65,7 +65,7 @@
 .scoring { margin-top: 20px; }
 .voting { border-top: 2px solid #d6dfd1; }
 .awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
-.awards li { display: flex; min-width: 0; min-height: 64px; align-items: center; justify-content: center; padding: 12px 10px; border: 1px solid #f0dfb1; border-bottom: 3px solid #facc15; border-radius: 10px 10px 4px 4px; background: #fffaf0; color: #6b391c; font-size: clamp(14px, 1.5vw, 17px); font-weight: 900; line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.awards li { display: flex; min-width: 0; min-height: 64px; align-items: center; justify-content: center; padding: 12px 10px; border: 1px solid #f0dfb1; border-radius: 10px; background: #fffaf0; color: #6b391c; font-size: clamp(14px, 1.5vw, 17px); font-weight: 900; line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .footer { display: flex; justify-content: center; padding-bottom: 8px; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

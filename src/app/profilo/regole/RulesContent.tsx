@@ -77,7 +77,7 @@ export default function RulesContent({ prefetchProfile = true, contentId = 'cont
 
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">
         <div className={styles.sectionHeading}>
-          <h2 id="voting-title">Premi e votazioni</h2>
+          <h2 id="voting-title">Pronto a votare?</h2>
           <p>Quando si apriranno le votazioni, la parola passerà a voi: potrai votare un collega per ciascun premio. Cosa votare sarà svelato più avanti. Se più colleghi arriveranno primi a pari voti, ognuno riceverà per intero il bonus o il malus previsto.</p>
         </div>
       </section>

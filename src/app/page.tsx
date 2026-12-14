@@ -16,6 +16,8 @@ import FantaHomePreview from '@/components/FantaHomePreview';
 import FantaHomeOfficial from '@/components/FantaHomeOfficial';
 import { availableOfficialFanta } from '@/lib/fanta-official';
 import { giftDeliveryStatus } from '@/lib/gift-delivery';
+import GiftDeliveryPreview from '@/components/secret-santa/GiftDeliveryPreview';
+import Stack from '@mui/material/Stack';
 export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const [edition, account] = await Promise.all([currentEdition(), currentAccount()]);
@@ -29,8 +31,12 @@ export default async function HomePage() {
     if (selected) redirect(`/partite/${selected.id}`);
     const official = await availableOfficialFanta(account);
     const preview = official ? null : await availableFantaPreview(account);
-    fanta = official ? <FantaHomeOfficial game={official}/> : preview ? <FantaHomePreview {...preview}/> : undefined;
+    fanta = preview ? <FantaHomePreview {...preview}/> : undefined;
     if (account.participating) {
+      if (official) {
+        const delivery = await giftDeliveryStatus(null);
+        return <EditionFrame title="Fanta Claus 2026" home><Stack spacing={3}><FantaHomeOfficial game={official}/>{delivery && <GiftDeliveryPreview initial={delivery} endpoint="/api/profile/secret-santa/delivery"/>}</Stack></EditionFrame>;
+      }
       const [initial, delivery] = await Promise.all([secretRpc('my_secret_home').then(parseSharedGame), giftDeliveryStatus(null)]);
       return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta} delivery={delivery}/></EditionFrame>;
     }

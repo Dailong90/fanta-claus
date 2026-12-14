@@ -64,8 +64,7 @@ export default function RulesContent({ awards, prefetchProfile = true, contentId
       <section id="regali" className={styles.gifts} aria-labelledby="gifts-title">
         <div className={styles.sectionHeading}>
           <h2 id="gifts-title">Regali e punti</h2>
-          <p>I punti sono attribuiti a chi fa il regalo, non a chi lo riceve. I colleghi della tua squadra ti faranno guadagnare o perdere punti in base ai regali che faranno.</p>
-          <p>Ogni regalo consegnato appartiene a una sola categoria: i punti di categorie diverse non si sommano.</p>
+          <p>I regali dei colleghi che hai scelto possono farti guadagnare o perdere punti. Per ogni regalo si applica una sola categoria positiva; sullo stesso regalo possono per? aggiungersi categorie negative e speciali. I punti si attribuiscono a chi fa il regalo, non a chi lo riceve. Quanto vale ogni categoria lo sveleremo pi? avanti: per ora, spazio alle ipotesi!</p>
         </div>
         <ul className={styles.wordCloud} aria-label="Bonus, malus e speciali">
           {ruleNames.map((rule, index) => <li key={rule.id} className={`${styles.word} ${styles[rule.kind]}`}>
@@ -78,11 +77,14 @@ export default function RulesContent({ awards, prefetchProfile = true, contentId
 
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">
         <div className={styles.sectionHeading}>
-          <h2 id="voting-title">I premi delle votazioni</h2>
-          <p>All’apertura delle votazioni, ogni partecipante potrà votare un collega per ciascuna categoria, senza poter scegliere se stesso.</p>
+          <h2 id="voting-title">Premi e votazioni</h2>
+          <p>Quando si apriranno le votazioni, potrai scegliere un collega per ciascun premio (te stesso escluso!).</p>
         </div>
-        <ul className={styles.awards}>{awards.map(award => <li key={award.code}>{award.label}</li>)}</ul>
-        <p className={styles.scoring}><strong>In caso di parità nelle categorie a votazione,</strong> tutti i partecipanti a pari merito al primo posto ricevono l&apos;intero bonus o malus previsto.</p>
+        <ul className={styles.awards}>{awards.map(award => <li key={award.code}>
+          <span className={styles.awardSeal} aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="m20 3 4.5 10 11 1.2-8.2 7.5 2.3 10.8L20 27l-9.6 5.5 2.3-10.8-8.2-7.5 11-1.2L20 3Z" /></svg></span>
+          <span>{award.label}</span>
+        </li>)}</ul>
+        <p className={styles.scoring}>Se pi? colleghi arrivano primi a pari voti, ognuno riceve per intero il bonus o il malus previsto.</p>
       </section>
 
       <footer className={styles.footer}><RulesBackButton prefetch={prefetchProfile}/></footer>

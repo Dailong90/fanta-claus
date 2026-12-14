@@ -1,0 +1,24 @@
+.profilePrompt {
+  display: inline-flex;
+  animation: profilePrompt 3s ease-in-out infinite;
+}
+
+.profilePrompt :global(.MuiButton-root) {
+  font-family: Nunito, Arial, sans-serif;
+}
+
+.profilePrompt:hover,
+.profilePrompt:focus-within {
+  animation: none;
+}
+
+@keyframes profilePrompt {
+  0%, 74%, 100% { transform: translateY(0) rotate(0); }
+  80% { transform: translateY(-4px) rotate(-2deg); }
+  86% { transform: translateY(0) rotate(2deg); }
+  92% { transform: translateY(-2px) rotate(-1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profilePrompt { animation: none; }
+}

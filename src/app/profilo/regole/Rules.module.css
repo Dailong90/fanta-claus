@@ -41,32 +41,25 @@
 .steps h3 { margin: 0 0 5px; font-size: 20px; font-weight: 900; line-height: 1.4; }
 .multiplier { display: inline-block; padding: 1px 10px; margin-left: 4px; background: #ffe49a; color: #6b391c; border-radius: 999px; font-variant-numeric: tabular-nums; }
 .gifts { border-top: 2px solid #d6dfd1; }
-.scoreTable { width: 100%; margin-top: 28px; border-collapse: collapse; }
-.scoreTable th, .scoreTable td { padding: 15px 20px; text-align: left; overflow-wrap: anywhere; }
-.scoreTable thead { background: #166534; color: #fff7f7; font-size: 14px; }
-.scoreTable thead th:last-child { text-align: right; }
-.scoreTable tbody th { font-size: 18px; font-weight: 800; }
-.ruleDescription { display: block; margin-top: 4px; max-width: 68ch; font-size: 15px; font-weight: 500; line-height: 1.5; }
-.scoreTable tbody tr { border-bottom: 1px solid #d6dfd1; }
-.scoreTable tbody tr:nth-child(even) { background: #eef3e9; }
-.scoreTable td { text-align: right; width: 120px; }
-.points { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 6px; white-space: nowrap; color: #166534; font-size: 25px; font-weight: 1000; font-variant-numeric: tabular-nums; }
-.points > span { font-size: 13px; font-weight: 700; }
-.negative { color: #b91c1c; }
+.bonus { color: #166534; }
+.malus { color: #b91c1c; }
+.special { color: #a34a08; }
+.wordCloud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: 30px 26px; margin: 28px 0 0; padding: 24px 12px 32px; list-style: none; }
+.word { position: relative; min-width: 0; margin: 0; font-size: clamp(17px, 1.6vw, 21px); font-weight: 900; line-height: 1.35; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.word:nth-child(5n + 1) { transform: translateY(-5px) rotate(-5deg); font-size: clamp(19px, 1.9vw, 25px); }
+.word:nth-child(5n + 2) { transform: translateY(6px) rotate(4deg); }
+.word:nth-child(5n + 3) { transform: rotate(-2deg); font-size: clamp(18px, 1.8vw, 23px); }
+.word:nth-child(5n + 4) { transform: translateY(3px) rotate(5deg); }
+.word.special { text-shadow: 0 2px 0 #facc1566, 0 2px 6px #fff7f7, 0 -2px 6px #fff7f7; }
+.ornament { position: absolute; width: 24px; top: -27px; right: 3px; opacity: .65; pointer-events: none; }
+.ornament svg { display: block; width: 100%; height: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bell { color: #c78616; transform: rotate(14deg); }
+.bauble { color: #507858; transform: rotate(-12deg); }
+.candy { color: #cb6859; transform: rotate(20deg); }
 .scoring { margin-top: 20px; }
-.specialGroup { margin-top: 28px; }
-.specialGroup h3 { margin: 0; font-size: 22px; font-weight: 900; }
-.specialRules { margin: 8px 0 0; }
-.specialRules > div { padding-block: 20px; border-bottom: 1px solid #d6dfd1; }
-.specialRules dt { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 18px; font-weight: 800; }
-.specialRules dd { margin: 8px 0 0; max-width: 68ch; font-size: 16px; line-height: 1.65; }
-.specialRules p { margin: 0; }
-.specialRules p + p { margin-top: 8px; }
 .voting { border-top: 2px solid #d6dfd1; }
-.awards { margin: 28px 0 0; }
-.awards > div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-block: 16px; border-bottom: 1px solid #d6dfd1; }
-.awards dt { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
-.awards dd { margin: 0; flex-shrink: 0; }
+.awards { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 28px 0 0; padding: 0; list-style: none; }
+.awards li { padding-block: 12px; border-bottom: 2px solid #facc15; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
 .footer { display: flex; justify-content: center; padding-bottom: 8px; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -81,10 +74,11 @@
   .sheet section { padding-block: 32px; }
   .team { grid-template-columns: 1fr; gap: 24px; }
   .steps li + li { margin-top: 20px; }
-  .scoreTable th, .scoreTable td { padding: 14px 12px; }
-  .scoreTable tbody th { font-size: 16px; }
-  .scoreTable td { width: 96px; }
-  .points { font-size: 23px; }
+  .wordCloud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; padding: 24px 4px; }
+  .word { font-size: 15px; }
+  .word:nth-child(5n + 1) { font-size: 18px; }
+  .word:nth-child(5n + 3) { font-size: 16px; }
+  .ornament { width: 20px; top: -23px; right: 0; }
 }
 
 .loadingHero { height: 300px; background: #b91c1c; }

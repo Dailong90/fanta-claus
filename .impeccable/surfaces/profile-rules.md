@@ -15,6 +15,8 @@ Aggiornamento richiesto il 14 dicembre: categorie, malus e speciali dal file `FA
 
 ## Direction contract
 
+Revisione successiva del 14 dicembre: sostituire le tabelle con i soli titoli, verdi per bonus, rossi per malus e arancio dorato per speciali. Composizione di parole compatta, con dimensioni e inclinazioni variate: due per riga su telefono, quattro su desktop. Nessuna card, legenda o immagine di sfondo (proposte rifiutate). Piccoli ornamenti lineari fra le parole: campanelle, palline, bastoncini; non riusare neve/scintille della hero squadra. Nascondere valori, descrizioni e budget; conservare regole squadra e capitano ×1,5. Cambi nome approvati: Non dà segni di vita, Patatrac!; Ce l’ho già! resta. Ordine di calcolo rimandato. Queste scelte superano i precedenti riferimenti alle tabelle.
+
 THESIS: un regolamento consultabile per squadra, regali e punteggi, con tabella facilmente confrontabile.
 OWN-WORLD: ereditare Nunito locale, rosso #b91c1c, verde #166534, oro #facc15 e carta #fff7f7. Regole a sinistra e con lo stesso gradiente della busta; hero con illustrazione originale basata sui sette avatar già scelti.
 STORY: apro Regole accanto a Crea/Modifica squadra, leggo le regole e torno al profilo; scorciatoie interne alle sezioni.

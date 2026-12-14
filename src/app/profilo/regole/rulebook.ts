@@ -20,7 +20,7 @@ export const giftCategories: readonly ScoredRule[] = [
 
 export const classicPenalties: readonly ScoredRule[] = [
   { id: 'price-tag', label: 'Quanto mi costi!', description: 'Prezzo ancora attaccato.', points: -5 },
-  { id: 'batteries', label: 'Batterie non incluse', description: 'Batterie necessarie ma non incluse.', points: -4 },
+  { id: 'batteries', label: 'Non dà segni di vita', description: 'Batterie necessarie ma non incluse.', points: -4 },
   { id: 'courier', label: 'Christmas Express', description: 'Presente il pacco Amazon o di un altro corriere.', points: -4 },
   { id: 'missing-name', label: 'Amnesia natalizia', description: 'Nome del destinatario assente sul pacco.', points: -4 },
   { id: 'absent-giver', label: "Chi l'ha visto?", description: 'Donatore assente durante lo scambio dei regali.', points: -3 },
@@ -42,7 +42,7 @@ export const specialBonuses: readonly SpecialRule[] = [
 ];
 
 export const specialPenalties: readonly SpecialRule[] = [
-  { id: 'broken-gift', label: 'Chi rompe paga', points: null,
+  { id: 'broken-gift', label: 'Patatrac!', points: null,
     description: 'Se un regalo si rompe durante l’apertura, viene azzerato il contributo positivo più alto della squadra, anche se appartiene a un altro membro.',
     detail: 'Massimo una volta per squadra, anche con più regali rotti. In caso di parità si azzera un solo contributo; se nessun contributo è positivo, non si azzera nulla.' },
   { id: 'clones', label: 'Attacco dei cloni', points: -2,

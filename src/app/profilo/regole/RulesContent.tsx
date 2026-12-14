@@ -6,12 +6,27 @@ import RulesBackButton from './RulesBackButton';
 import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from './rulebook';
 import styles from './Rules.module.css';
 
-const pointsFormat = new Intl.NumberFormat('it-IT', { signDisplay: 'exceptZero', maximumFractionDigits: 2 });
+const categoryNames = giftCategories.map(rule => ({ id: rule.id, label: rule.label, kind: 'bonus', kindLabel: 'Bonus' }));
+const penaltyNames = classicPenalties.map(rule => ({ id: rule.id, label: rule.label, kind: 'malus', kindLabel: 'Malus' }));
+const specialNames = [...specialBonuses, ...specialPenalties].map(rule => ({ id: rule.id, label: rule.label, kind: 'special', kindLabel: 'Speciale' }));
+const ruleNames = categoryNames.flatMap((rule, index) => {
+  const trio = [rule, penaltyNames[index], specialNames[index]];
+  return [...trio.slice(index % 3), ...trio.slice(0, index % 3)].filter(tile => tile !== undefined);
+});
 
-function Points({ value }: { value: number }) {
-  return <span className={`${styles.points} ${value < 0 ? styles.negative : ''}`}>
-    {pointsFormat.format(value)}<span>punti</span>
-  </span>;
+const ornaments: Record<number, 'bell' | 'bauble' | 'candy'> = { 1: 'bell', 5: 'bauble', 10: 'candy', 15: 'bauble', 19: 'bell', 23: 'candy' };
+
+function RuleOrnament({ kind }: { kind: 'bell' | 'bauble' | 'candy' }) {
+  return <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    {kind === 'bell' ? <>
+      <path d="M7 23h18l-3-5v-6a6 6 0 0 0-12 0v6l-3 5ZM13 27a3 3 0 0 0 6 0M16 3v3" />
+      <path d="m4 10-2-2m26 2 2-2" />
+    </> : kind === 'bauble' ? <>
+      <circle cx="16" cy="19" r="10" /><path d="M12 9V5h8v4M16 5V2M7 15c5 5 13 5 18 0M7 23c5-5 13-5 18 0" />
+    </> : <>
+      <path d="M10 28V10a7 7 0 0 1 14 0v2h-5v-2a2 2 0 0 0-4 0v18ZM10 15l5 3m-5 4 5 3M12 5l4 4m4-5-2 4" />
+    </>}
+  </svg>;
 }
 
 export default function RulesContent({ awards, prefetchProfile = true, contentId = 'contenuto' }: { awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
@@ -26,8 +41,6 @@ export default function RulesContent({ awards, prefetchProfile = true, contentId
         <nav className={styles.contents} aria-label="Sezioni del regolamento">
           <a href="#squadra">La squadra</a>
           <a href="#regali">Regali e punti</a>
-          <a href="#malus">Malus</a>
-          <a href="#speciali">Speciali</a>
           <a href="#votazioni">Votazioni</a>
         </nav>
       </div>
@@ -47,45 +60,16 @@ export default function RulesContent({ awards, prefetchProfile = true, contentId
       <section id="regali" className={styles.gifts} aria-labelledby="gifts-title">
         <div className={styles.sectionHeading}>
           <h2 id="gifts-title">Regali e punti</h2>
-          <p>Il budget del regalo è <strong>20 €</strong>.</p>
           <p>I punti sono attribuiti a chi fa il regalo, non a chi lo riceve. I colleghi della tua squadra ti faranno guadagnare o perdere punti in base ai regali che faranno.</p>
           <p>Ogni regalo consegnato appartiene a una sola categoria: i punti di categorie diverse non si sommano.</p>
         </div>
-        <table className={styles.scoreTable}>
-          <caption className={styles.visuallyHidden}>Categorie dei regali e relativi punti</caption>
-          <thead><tr><th scope="col">Tipo di regalo</th><th scope="col">Punteggio</th></tr></thead>
-          <tbody>{giftCategories.map(category => <tr key={category.id}>
-            <th scope="row">{category.label}<span className={styles.ruleDescription}>{category.description}</span></th><td><Points value={category.points} /></td>
-          </tr>)}</tbody>
-        </table>
-      </section>
-
-      <section id="malus" className={styles.gifts} aria-labelledby="penalties-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="penalties-title">Malus classici</h2>
-          <p>I malus si sommano tra loro e agli speciali. Ogni malus si applica al massimo una volta per donatore e il punteggio personale può diventare negativo.</p>
-        </div>
-        <table className={styles.scoreTable}>
-          <caption className={styles.visuallyHidden}>Malus classici e relativi punti</caption>
-          <thead><tr><th scope="col">Malus</th><th scope="col">Punteggio</th></tr></thead>
-          <tbody>{classicPenalties.map(penalty => <tr key={penalty.id}>
-            <th scope="row">{penalty.label}<span className={styles.ruleDescription}>{penalty.description}</span></th><td><Points value={penalty.points} /></td>
-          </tr>)}</tbody>
-        </table>
-      </section>
-
-      <section id="speciali" className={styles.gifts} aria-labelledby="specials-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="specials-title">Gli speciali</h2>
-          <p>I bonus e i malus speciali si sommano tra loro e ai malus classici, secondo le condizioni di ciascuno.</p>
-        </div>
-        {[{ title: 'Bonus speciali', rules: specialBonuses }, { title: 'Malus speciali', rules: specialPenalties }].map(group => <div key={group.title} className={styles.specialGroup}>
-          <h3>{group.title}</h3>
-          <dl className={styles.specialRules}>{group.rules.map(rule => <div key={rule.id}>
-            <dt>{rule.label}{rule.points !== null && <Points value={rule.points} />}</dt>
-            <dd><p>{rule.description}</p><p>{rule.detail}</p></dd>
-          </div>)}</dl>
-        </div>)}
+        <ul className={styles.wordCloud} aria-label="Bonus, malus e speciali">
+          {ruleNames.map((rule, index) => <li key={rule.id} className={`${styles.word} ${styles[rule.kind]}`}>
+              <span className={styles.visuallyHidden}>{rule.kindLabel}: </span>
+              <span>{rule.label}</span>
+              {ornaments[index] && <span className={`${styles.ornament} ${styles[ornaments[index]]}`} aria-hidden="true"><RuleOrnament kind={ornaments[index]} /></span>}
+            </li>)}
+        </ul>
       </section>
 
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">
@@ -93,9 +77,7 @@ export default function RulesContent({ awards, prefetchProfile = true, contentId
           <h2 id="voting-title">I premi delle votazioni</h2>
           <p>All’apertura delle votazioni, ogni partecipante potrà votare un collega per ciascuna categoria, senza poter scegliere se stesso.</p>
         </div>
-        <dl className={styles.awards}>{awards.map(award => <div key={award.code}>
-          <dt>{award.label}</dt><dd><Points value={award.points} /></dd>
-        </div>)}</dl>
+        <ul className={styles.awards}>{awards.map(award => <li key={award.code}>{award.label}</li>)}</ul>
         <p className={styles.scoring}><strong>In caso di parità nelle categorie a votazione,</strong> tutti i partecipanti a pari merito al primo posto ricevono l&apos;intero bonus o malus previsto.</p>
       </section>
 

@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import type { FantaAward } from '@/lib/fanta-contracts';
 import RulesBackButton from './RulesBackButton';
 import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from './rulebook';
 import styles from './Rules.module.css';
@@ -33,7 +32,7 @@ function RuleOrnament({ kind }: { kind: 'bell' | 'bauble' | 'candy' }) {
   </svg>;
 }
 
-export default function RulesContent({ prefetchProfile = true, contentId = 'contenuto' }: { awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
+export default function RulesContent({ prefetchProfile = true, contentId = 'contenuto' }: { prefetchProfile?: boolean; contentId?: string }) {
   return <main id={contentId} className={styles.rules}>
     <header className={styles.hero}>
       <div className={styles.heroInner}>

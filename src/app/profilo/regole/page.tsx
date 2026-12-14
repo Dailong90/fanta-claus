@@ -5,15 +5,17 @@ import { ApiError } from '@/lib/api';
 import MainNavbar from '@/components/MainNavbar/MainNavbar';
 import RulesContent from './RulesContent';
 import styles from './Rules.module.css';
+import { availableOfficialFanta } from '@/lib/fanta-official';
 
 export default async function RulesPage() {
   const account = await currentAccount();
   if (!account) redirect('/login');
+  const official = await availableOfficialFanta(account);
+  if (official) return <div className={styles.page}><MainNavbar variant="team"/><RulesContent/></div>;
   if (!canPreviewFanta(account)) redirect('/profilo');
 
-  let preview;
   try {
-    preview = await myFantaPreview(account);
+    await myFantaPreview(account);
   } catch (error) {
     if (!(error instanceof ApiError) || ![403, 404].includes(error.status)) throw error;
     redirect('/profilo');
@@ -21,6 +23,6 @@ export default async function RulesPage() {
 
   return <div className={styles.page}>
     <MainNavbar variant="team" />
-    <RulesContent awards={preview.sim.awards} />
+    <RulesContent />
   </div>;
 }

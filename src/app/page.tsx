@@ -13,6 +13,8 @@ import { secretRpc } from '@/lib/secret-santa';
 import { parseSharedGame } from '@/lib/invitation-contracts';
 import { availableFantaPreview } from '@/lib/fanta-preview';
 import FantaHomePreview from '@/components/FantaHomePreview';
+import FantaHomeOfficial from '@/components/FantaHomeOfficial';
+import { availableOfficialFanta } from '@/lib/fanta-official';
 import { giftDeliveryStatus } from '@/lib/gift-delivery';
 export const dynamic = 'force-dynamic';
 export default async function HomePage() {
@@ -25,8 +27,9 @@ export default async function HomePage() {
     const selectedId = (await cookies()).get(GAME_COOKIE)?.value;
     const selected = shared.find(s => s.id === selectedId) ?? shared[0];
     if (selected) redirect(`/partite/${selected.id}`);
-    const preview = await availableFantaPreview(account);
-    fanta = preview ? <FantaHomePreview {...preview}/> : undefined;
+    const official = await availableOfficialFanta(account);
+    const preview = official ? null : await availableFantaPreview(account);
+    fanta = official ? <FantaHomeOfficial game={official}/> : preview ? <FantaHomePreview {...preview}/> : undefined;
     if (account.participating) {
       const [initial, delivery] = await Promise.all([secretRpc('my_secret_home').then(parseSharedGame), giftDeliveryStatus(null)]);
       return <EditionFrame title="Fanta Claus 2026" home><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta} delivery={delivery}/></EditionFrame>;

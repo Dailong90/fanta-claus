@@ -4,9 +4,10 @@ import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import type {Account} from '@/lib/identity-contracts';
 import type {Fanta} from '@/lib/fanta-contracts';
+import type {OfficialFanta} from '@/lib/fanta-official-contracts';
 import {FANTA_PHASES} from '@/lib/fanta-contracts';
 import {fantaFixture,fantaId} from './fanta-fixture';
-const state=vi.hoisted(()=>({account:null as Account|null,sim:null as Fanta|null,rpc:vi.fn()}));
+const state=vi.hoisted(()=>({account:null as Account|null,sim:null as Fanta|null,official:null as OfficialFanta|null,rpc:vi.fn()}));
 vi.mock('@/lib/auth',()=>({currentAccount:async()=>state.account}));
 vi.mock('next/headers',()=>({cookies:async()=>({get:()=>undefined})}));
 vi.mock('@/lib/edition',()=>({currentEdition:async()=>({editionId:2026,active:false,registrationsOpen:false})}));
@@ -14,6 +15,7 @@ vi.mock('@/lib/simulations',()=>({simulationRpc:async()=>[]}));
 vi.mock('@/lib/invitations',()=>({invitationContext:async()=>null,GAME_COOKIE:'game'}));
 vi.mock('@/lib/gift-delivery',()=>({giftDeliveryStatus:vi.fn()}));
 vi.mock('@/lib/fanta',()=>({fantaRpc:state.rpc}));
+vi.mock('@/lib/fanta-official',()=>({availableOfficialFanta:async()=>state.official}));
 vi.mock('@/lib/secret-santa',()=>({secretRpc:async()=>({id:fantaId(95),name:'Secret Santa',phase:'ready',revealed:false})}));
 vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error('redirect:'+url);},useRouter:()=>({refresh:vi.fn(),replace:vi.fn()})}));
 vi.mock('@/components/MainNavbar/MainNavbar',()=>({default:()=>null}));
@@ -28,6 +30,7 @@ import SharedGamePage from '@/app/partite/[id]/page';
 import {FANTA_PREVIEW_ACCOUNT_ID} from '@/lib/fanta-preview';
 beforeEach(()=>{
   state.account={userId:FANTA_PREVIEW_ACCOUNT_ID,email:'preview@example.test',profile:{firstName:'Luca',lastName:'Garofalo',avatarId:'elf'},isAdmin:true,participating:false};
+  state.official=null;
   state.sim=fantaFixture();state.sim.participants[0]={...state.sim.participants[0],firstName:'Luca',lastName:'Garofalo'};
   state.sim.teams=[{ownerId:fantaId(1),members:Array.from({length:7},(_,i)=>fantaId(i+2)),captainId:fantaId(2)}];
   state.rpc.mockReset().mockImplementation(async(name:string)=>name==='fanta_list'?[{id:state.sim!.id,name:state.sim!.name,createdAt:state.sim!.createdAt}]:state.sim);
@@ -64,6 +67,17 @@ it('shows Fanta alongside both official and shared Secret Santa home without the
   expect(screen.getByText(FANTA_PHASES.teams)).toBeTruthy();expect(screen.queryByText('Il Fanta Claus sta arrivando!')).toBeNull();
   cleanup();render(await SharedGamePage({params:Promise.resolve({id:fantaId(95)})}));
   expect(screen.getByText(FANTA_PHASES.teams)).toBeTruthy();expect(screen.queryByText('Il Fanta Claus sta arrivando!')).toBeNull();
+});
+it('opens the official team home and profile to an enrolled non-admin without reading a trial',async()=>{
+  const people=Array.from({length:8},(_,index)=>({id:fantaId(index+1),firstName:`Persona ${index+1}`,lastName:'Prova',avatarId:'elf' as const}));
+  state.account={userId:people[0].id,email:'participant@example.test',profile:{firstName:people[0].firstName,lastName:'Prova',avatarId:'elf'},isAdmin:false,participating:true};
+  state.official={id:fantaId(90),ownerId:people[0].id,revision:0,now:'2026-12-14T20:00:00Z',teamClosesAt:'2026-12-20T20:00:00Z',phase:'teams',participants:people,team:null};
+  render(await HomePage());
+  expect(screen.getByRole('link',{name:'Crea squadra'})).toBeTruthy();
+  cleanup();render(await ProfiloPage());
+  expect(document.querySelectorAll('[data-profile-formation] [data-empty="true"]')).toHaveLength(7);
+  expect(screen.getByRole('link',{name:'Regole'})).toBeTruthy();
+  expect(state.rpc).not.toHaveBeenCalled();
 });
 it.each(['other-admin','participant','anonymous'])('does not read or show the Fanta preview for %s',async role=>{
   state.account=role==='anonymous'?null:{...state.account!,userId:fantaId(80),isAdmin:role==='other-admin'};

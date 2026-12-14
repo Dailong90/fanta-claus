@@ -5,6 +5,7 @@ const state=vi.hoisted(()=>({account:null as Account|null,rpc:vi.fn(),selected:u
 vi.mock('next/headers',()=>({cookies:async()=>({get:()=>state.selected?{value:state.selected}:undefined})}));
 vi.mock('@/lib/auth',()=>({currentAccount:async()=>state.account}));
 vi.mock('@/lib/fanta',()=>({fantaRpc:state.rpc}));
+vi.mock('@/lib/fanta-official',()=>({availableOfficialFanta:async()=>null}));
 vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error('redirect:'+url);}}));
 import { canPreviewFanta, FANTA_PREVIEW_ACCOUNT_ID, latestFantaPreviewId, myFantaPreview, demoFantaTeam, profileFantaTeam } from '@/lib/fanta-preview';
 import SquadPreviewPage from '@/app/profilo/squadra/page';

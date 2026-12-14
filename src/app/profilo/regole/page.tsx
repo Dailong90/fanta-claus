@@ -21,6 +21,6 @@ export default async function RulesPage() {
 
   return <div className={styles.page}>
     <MainNavbar variant="team" />
-    <RulesContent categories={preview.sim.categories} awards={preview.sim.awards} />
+    <RulesContent awards={preview.sim.awards} />
   </div>;
 }

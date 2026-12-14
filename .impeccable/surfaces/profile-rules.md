@@ -11,6 +11,8 @@ related_targets:
 Target: `src/app/profilo/regole/page.tsx`; collegamento nella hero `ProfileTeamHeader`.
 Modalità: Read. Contenuti richiesti il 10 dicembre 2026: composizione squadra, categorie dei regali e punti; accesso limitato al collaudo admin esistente. Categorie e premi dalla stessa prova personale, senza cataloghi fittizi o nuove regole.
 
+Aggiornamento richiesto il 14 dicembre: categorie, malus e speciali dal file `FANTA_CLAUS_2026_REGOLE_PUNTEGGIO.md` dell’utente, versionati in `rulebook.ts`; i premi delle votazioni restano quelli della prova personale. Budget 20 €, una categoria per regalo, malus cumulabili. Nuove scorciatoie Malus e Speciali, tabelle con nome/descrizione/punti e speciali con condizioni ed effetto. Stesso mondo visivo e accesso admin personale. Solo consultazione: nessun cambiamento del motore o apertura pubblica.
+
 ## Direction contract
 
 THESIS: un regolamento consultabile per squadra, regali e punteggi, con tabella facilmente confrontabile.

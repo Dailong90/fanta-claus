@@ -8,7 +8,7 @@
 
 ## Navigazione Profilo / Regole — 10 dicembre 2026
 
-Per il solo account già abilitato all’anteprima, `ProfileRulesView` riceve dal render autenticato del profilo anche il regolamento, usando categorie e premi già letti. Il passaggio tra le due viste usa la History API integrata nel router Next e non ripete le RPC; `Activity` conserva lo stato del profilo. Restano URL, link apribili in un’altra scheda, cronologia, focus e posizione di scorrimento. L’accesso diretto a `/profilo/regole` conserva la pagina server protetta; il ritorno diretto precarica il profilo. Nessuna modifica ad autenticazione, API o database.
+Per il solo account già abilitato all’anteprima, `ProfileRulesView` riceve dal render autenticato del profilo anche il regolamento. Dal 14 dicembre categorie, malus e speciali provengono dal catalogo consultabile `src/app/profilo/regole/rulebook.ts`, trascritto dal file di regole 2026 fornito dall’utente; soltanto i premi delle votazioni usano ancora la prova personale già letta. Questo catalogo descrive il regolamento e non governa il motore dei punteggi. Il passaggio tra le due viste usa la History API integrata nel router Next e non ripete le RPC; `Activity` conserva lo stato del profilo. Restano URL, link apribili in un’altra scheda, cronologia, focus e posizione di scorrimento. L’accesso diretto a `/profilo/regole` conserva la pagina server protetta; il ritorno diretto precarica il profilo. Nessuna modifica ad autenticazione, API o database.
 
 ## Consegna regalo persistita per partita — chiarimento del 10 dicembre 2026
 

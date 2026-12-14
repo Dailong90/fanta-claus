@@ -20,5 +20,5 @@ export default async function ProfiloPage() {
   const votingPreview=preview?.sim.phase==='votes'&&!preview.sim.ballots.some(ballot=>ballot.voterId===preview.ownerId)
     ?{id:preview.sim.id,awards:preview.sim.awards}:undefined;
   const editor=<ProfileEditor key={preview?.sim.id} initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={preview?profileFantaTeam(preview):undefined} votingPreview={votingPreview}/>;
-  return preview?<ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent categories={preview.sim.categories} awards={preview.sim.awards} prefetchProfile={false} contentId="regole-contenuto"/></div>}>{editor}</ProfileRulesView>:editor;
+  return preview?<ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent awards={preview.sim.awards} prefetchProfile={false} contentId="regole-contenuto"/></div>}>{editor}</ProfileRulesView>:editor;
 }

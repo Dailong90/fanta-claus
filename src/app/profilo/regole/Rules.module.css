@@ -46,6 +46,7 @@
 .scoreTable thead { background: #166534; color: #fff7f7; font-size: 14px; }
 .scoreTable thead th:last-child { text-align: right; }
 .scoreTable tbody th { font-size: 18px; font-weight: 800; }
+.ruleDescription { display: block; margin-top: 4px; max-width: 68ch; font-size: 15px; font-weight: 500; line-height: 1.5; }
 .scoreTable tbody tr { border-bottom: 1px solid #d6dfd1; }
 .scoreTable tbody tr:nth-child(even) { background: #eef3e9; }
 .scoreTable td { text-align: right; width: 120px; }
@@ -53,7 +54,14 @@
 .points > span { font-size: 13px; font-weight: 700; }
 .negative { color: #b91c1c; }
 .scoring { margin-top: 20px; }
-.empty { padding: 24px 0; }
+.specialGroup { margin-top: 28px; }
+.specialGroup h3 { margin: 0; font-size: 22px; font-weight: 900; }
+.specialRules { margin: 8px 0 0; }
+.specialRules > div { padding-block: 20px; border-bottom: 1px solid #d6dfd1; }
+.specialRules dt { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; font-size: 18px; font-weight: 800; }
+.specialRules dd { margin: 8px 0 0; max-width: 68ch; font-size: 16px; line-height: 1.65; }
+.specialRules p { margin: 0; }
+.specialRules p + p { margin-top: 8px; }
 .voting { border-top: 2px solid #d6dfd1; }
 .awards { margin: 28px 0 0; }
 .awards > div { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-block: 16px; border-bottom: 1px solid #d6dfd1; }

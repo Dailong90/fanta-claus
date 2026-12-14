@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import type { FantaAward, FantaCategory } from '@/lib/fanta-contracts';
+import type { FantaAward } from '@/lib/fanta-contracts';
 import RulesBackButton from './RulesBackButton';
+import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from './rulebook';
 import styles from './Rules.module.css';
 
 const pointsFormat = new Intl.NumberFormat('it-IT', { signDisplay: 'exceptZero', maximumFractionDigits: 2 });
@@ -13,7 +14,7 @@ function Points({ value }: { value: number }) {
   </span>;
 }
 
-export default function RulesContent({ categories, awards, prefetchProfile = true, contentId = 'contenuto' }: { categories: FantaCategory[]; awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
+export default function RulesContent({ awards, prefetchProfile = true, contentId = 'contenuto' }: { awards: FantaAward[]; prefetchProfile?: boolean; contentId?: string }) {
   return <main id={contentId} className={styles.rules}>
     <header className={styles.hero}>
       <div className={styles.heroInner}>
@@ -25,6 +26,8 @@ export default function RulesContent({ categories, awards, prefetchProfile = tru
         <nav className={styles.contents} aria-label="Sezioni del regolamento">
           <a href="#squadra">La squadra</a>
           <a href="#regali">Regali e punti</a>
+          <a href="#malus">Malus</a>
+          <a href="#speciali">Speciali</a>
           <a href="#votazioni">Votazioni</a>
         </nav>
       </div>
@@ -44,17 +47,45 @@ export default function RulesContent({ categories, awards, prefetchProfile = tru
       <section id="regali" className={styles.gifts} aria-labelledby="gifts-title">
         <div className={styles.sectionHeading}>
           <h2 id="gifts-title">Regali e punti</h2>
-          <p>I colleghi della tua squadra ti faranno guadagnare o perdere punti in base ai regali che faranno.</p>
-          <p>Se un regalo rientra in più categorie, si contano solo il bonus più alto e il malus più pesante. Se sono presenti entrambi, il malus viene sottratto al bonus.</p>
-          <p>Ad esempio, un regalo a cui vengono assegnati +15, +10 e -7 punti contribuirà al punteggio della tua squadra con <strong>+8 punti</strong>.</p>
+          <p>Il budget del regalo è <strong>20 €</strong>.</p>
+          <p>I punti sono attribuiti a chi fa il regalo, non a chi lo riceve. I colleghi della tua squadra ti faranno guadagnare o perdere punti in base ai regali che faranno.</p>
+          <p>Ogni regalo consegnato appartiene a una sola categoria: i punti di categorie diverse non si sommano.</p>
         </div>
-        {categories.length > 0 ? <table className={styles.scoreTable}>
+        <table className={styles.scoreTable}>
           <caption className={styles.visuallyHidden}>Categorie dei regali e relativi punti</caption>
           <thead><tr><th scope="col">Tipo di regalo</th><th scope="col">Punteggio</th></tr></thead>
-          <tbody>{categories.map(category => <tr key={category.id}>
-            <th scope="row">{category.label}</th><td><Points value={category.points} /></td>
+          <tbody>{giftCategories.map(category => <tr key={category.id}>
+            <th scope="row">{category.label}<span className={styles.ruleDescription}>{category.description}</span></th><td><Points value={category.points} /></td>
           </tr>)}</tbody>
-        </table> : <p className={styles.empty}>Nessuna categoria configurata.</p>}
+        </table>
+      </section>
+
+      <section id="malus" className={styles.gifts} aria-labelledby="penalties-title">
+        <div className={styles.sectionHeading}>
+          <h2 id="penalties-title">Malus classici</h2>
+          <p>I malus si sommano tra loro e agli speciali. Ogni malus si applica al massimo una volta per donatore e il punteggio personale può diventare negativo.</p>
+        </div>
+        <table className={styles.scoreTable}>
+          <caption className={styles.visuallyHidden}>Malus classici e relativi punti</caption>
+          <thead><tr><th scope="col">Malus</th><th scope="col">Punteggio</th></tr></thead>
+          <tbody>{classicPenalties.map(penalty => <tr key={penalty.id}>
+            <th scope="row">{penalty.label}<span className={styles.ruleDescription}>{penalty.description}</span></th><td><Points value={penalty.points} /></td>
+          </tr>)}</tbody>
+        </table>
+      </section>
+
+      <section id="speciali" className={styles.gifts} aria-labelledby="specials-title">
+        <div className={styles.sectionHeading}>
+          <h2 id="specials-title">Gli speciali</h2>
+          <p>I bonus e i malus speciali si sommano tra loro e ai malus classici, secondo le condizioni di ciascuno.</p>
+        </div>
+        {[{ title: 'Bonus speciali', rules: specialBonuses }, { title: 'Malus speciali', rules: specialPenalties }].map(group => <div key={group.title} className={styles.specialGroup}>
+          <h3>{group.title}</h3>
+          <dl className={styles.specialRules}>{group.rules.map(rule => <div key={rule.id}>
+            <dt>{rule.label}{rule.points !== null && <Points value={rule.points} />}</dt>
+            <dd><p>{rule.description}</p><p>{rule.detail}</p></dd>
+          </div>)}</dl>
+        </div>)}
       </section>
 
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">

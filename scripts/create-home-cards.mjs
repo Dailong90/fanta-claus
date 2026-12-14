@@ -1,18 +1,19 @@
 // Static illustration using the original portraits and TeamFormation card geometry.
-// No generated/repainted characters or participant names.
+// The --team variant adds fictional names; the original Secret Santa illustration stays separate.
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import sharp from 'sharp';
 
 const root=resolve(import.meta.dirname,'..');
+const withNames=process.argv.includes('--team');
 const cards=[
-  {avatar:'009-santa-claus.png',x:210,y:56.56,scale:1.05,tilt:-2,captain:true},
-  {avatar:'002-reindeer.png',x:75.6,y:60.6,scale:.82,tilt:-8},
-  {avatar:'036-elf-2.png',x:344.4,y:60.6,scale:.82,tilt:8},
-  {avatar:'006-girl-1.png',x:50.4,y:157.56,scale:.78,tilt:-7},
-  {avatar:'013-snowman.png',x:155.4,y:157.56,scale:.78,tilt:3},
-  {avatar:'001-grandmother.png',x:264.6,y:157.56,scale:.78,tilt:-3},
-  {avatar:'021-gingerbread-man.png',x:369.6,y:157.56,scale:.78,tilt:7},
+  {avatar:'009-santa-claus.png',name:'Marco',x:210,y:56.56,scale:1.05,tilt:-2,captain:true},
+  {avatar:'002-reindeer.png',name:'Paolo',x:75.6,y:60.6,scale:.82,tilt:-8},
+  {avatar:'036-elf-2.png',name:'Sara',x:344.4,y:60.6,scale:.82,tilt:8},
+  {avatar:'006-girl-1.png',name:'Anna',x:50.4,y:157.56,scale:.78,tilt:-7},
+  {avatar:'013-snowman.png',name:'Bruno',x:155.4,y:157.56,scale:.78,tilt:3},
+  {avatar:'001-grandmother.png',name:'Elena',x:264.6,y:157.56,scale:.78,tilt:-3},
+  {avatar:'021-gingerbread-man.png',name:'Aldo',x:369.6,y:157.56,scale:.78,tilt:7},
 ];
 const embedded=await Promise.all(cards.map(async card=>({...card,image:(await readFile(resolve(root,'public/assets/avatars',card.avatar))).toString('base64')})));
 function render(card){
@@ -23,6 +24,7 @@ function render(card){
     <path d="${frame}" fill="${c?'#facc15':'#ffedc7'}" stroke="${c?'#ffe888':'#fff9eb'}" stroke-width="4" transform="rotate(-2 0 ${h/2})"/>
     <image href="data:image/png;base64,${card.image}" x="${-iw/2}" y="${h-ih-2}" width="${iw}" height="${ih}" transform="rotate(-2 0 ${h/2})"/>
     <path d="M-24,${h-3}H24V${h+8}Q24,${h+15} 17,${h+15}H-17Q-24,${h+15} -24,${h+8}Z" fill="${c?'#ffe888':'#fff9eb'}"/>
+    ${withNames?`<text x="0" y="${h+9}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="900" fill="${c?'#6b391c':'#773027'}">${card.name}</text>`:''}
     ${c?`<circle cx="35" cy="${h-4}" r="12" fill="#166534" stroke="#ffe888" stroke-width="2"/><text x="35" y="${h+.5}" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="900" fill="#facc15">C</text>`:''}
   </g></g>`;
 }
@@ -36,7 +38,7 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.or
   </g>
 </svg>`;
 await mkdir(resolve(root,'.local/home-cards'),{recursive:true});
-await writeFile(resolve(root,'.local/home-cards/reference.svg'),svg);
-const output=resolve(root,'public/assets/illustrations/home-cards.webp');
+await writeFile(resolve(root,withNames?'.local/home-cards/reference-team.svg':'.local/home-cards/reference.svg'),svg);
+const output=resolve(root,withNames?'public/assets/illustrations/home-team-cards.webp':'public/assets/illustrations/home-cards.webp');
 await sharp(Buffer.from(svg)).webp({quality:92,alphaQuality:100}).toFile(output);
 console.log(output);

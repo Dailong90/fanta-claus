@@ -44,8 +44,8 @@
 .bonus { color: #166534; }
 .malus { color: #b91c1c; }
 .special { color: #a34a08; }
-.wordCloud { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: 30px 26px; margin: 28px 0 0; padding: 24px 12px 32px; list-style: none; }
-.word { position: relative; min-width: 0; margin: 0; font-size: clamp(18px, 1.65vw, 22px); font-weight: 900; line-height: 1.35; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.wordCloud { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 24px; margin: 28px 0 0; padding: 24px 12px 32px; list-style: none; }
+.word { position: relative; flex: 0 1 auto; max-width: 24ch; margin: 0; padding-inline: 5px; font-size: clamp(18px, 1.65vw, 22px); font-weight: 900; line-height: 1.35; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .word:nth-child(7n + 1) { transform: translateY(-4px) rotate(-3deg); font-size: clamp(20px, 1.9vw, 25px); }
 .word:nth-child(7n + 2) { transform: translateY(3px) rotate(2deg); }
 .word:nth-child(7n + 3) { transform: translateY(-2px) rotate(-1deg); font-size: clamp(19px, 1.75vw, 23px); }
@@ -64,8 +64,8 @@
 .candy { color: #cb6859; transform: rotate(20deg); }
 .scoring { margin-top: 20px; }
 .voting { border-top: 2px solid #d6dfd1; }
-.awards { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 28px 0 0; padding: 0; list-style: none; }
-.awards li { padding-block: 12px; border-bottom: 2px solid #facc15; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
+.awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+.awards li { display: flex; min-width: 0; min-height: 64px; align-items: center; justify-content: center; padding: 12px 10px; border: 1px solid #f0dfb1; border-bottom: 3px solid #facc15; border-radius: 10px 10px 4px 4px; background: #fffaf0; color: #6b391c; font-size: clamp(14px, 1.5vw, 17px); font-weight: 900; line-height: 1.25; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .footer { display: flex; justify-content: center; padding-bottom: 8px; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -80,7 +80,7 @@
   .sheet section { padding-block: 32px; }
   .team { grid-template-columns: 1fr; gap: 24px; }
   .steps li + li { margin-top: 20px; }
-  .wordCloud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; padding: 24px 4px; }
+  .wordCloud { gap: 18px 16px; padding: 24px 4px; }
   .word { font-size: 15px; }
   .word:nth-child(7n + 1) { font-size: 18px; }
   .word:nth-child(7n + 3) { font-size: 16px; }

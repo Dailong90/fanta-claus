@@ -44,7 +44,9 @@ it('starts with no category and preserves current facts when correcting a regist
   const initial=base();initial.gifts=[{giverId:a,delivery:'delivered',categoryKey:'culture',notes:'Libro',malusKeys:['price-tag'],manualSpecialKeys:['greeting-card'],revision:3}];
   render(<GiftRegistryAdmin initial={initial}/>);
   fireEvent.click(screen.getByRole('button',{name:/Anna Rossi/}));
-  expect(screen.getByRole('combobox',{name:'Categoria regalo'}).textContent).toBe('Cultura e musica. · Fatti una cultura');
+  expect(screen.getByRole('combobox',{name:'Categoria regalo'}).textContent).toBe('Cultura e musica.Fatti una cultura');
+  expect(screen.queryByText('Speciali automatici')).toBeNull();
+  expect(screen.queryByText('Amore reciproco')).toBeNull();
   expect((screen.getByLabelText('Note') as HTMLInputElement).value).toBe('Libro');
   expect((screen.getByText('Quanto mi costi!').closest('label')?.querySelector('input') as HTMLInputElement).checked).toBe(true);
   expect((screen.getByText('Tanti auguri!').closest('label')?.querySelector('input') as HTMLInputElement).checked).toBe(true);

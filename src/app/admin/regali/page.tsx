@@ -1,5 +1,4 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { Button, Stack } from '@mui/material';
 import EditionFrame from '@/components/EditionFrame';
 import { currentAccount } from '@/lib/auth';
@@ -14,8 +13,8 @@ export default async function GiftRegistryPage() {
   const initial = parseGiftRegistry(await officialFantaRpc('fanta_official_registry_admin'));
   return <EditionFrame title="Registrazione regali" wide>
     <Stack direction="row" justifyContent="space-between" mb={2}>
-      <Button component={Link} href="/admin" variant="text">Amministrazione</Button>
-      <Button component={Link} href="/admin/regolamento" variant="text">Regolamento e punteggi</Button>
+      <Button href="/admin" variant="text">Amministrazione</Button>
+      <Button href="/admin/regolamento" variant="text">Regolamento e punteggi</Button>
     </Stack>
     <GiftRegistryAdmin initial={initial}/>
   </EditionFrame>;

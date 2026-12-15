@@ -5,7 +5,8 @@ import { userClient } from "@/lib/supabase/server";
 import { parseParticipants, parseAdminEdition } from "@/lib/identity-contracts";
 import EditionFrame from "@/components/EditionFrame";
 import EditionAdmin from "./EditionAdmin";
-import Link from 'next/link';
+import { Button, Stack } from '@mui/material';
+import { fantaPrimaryButtonSx } from '@/theme/fantaPalette';
 import { secretRpc } from '@/lib/secret-santa';
 import { parseSecretStatus } from '@/lib/secret-santa-contracts';
 import { canPreviewFanta } from '@/lib/fanta-preview';
@@ -18,5 +19,11 @@ export default async function AdminPage() {
   const registration = await client.rpc("admin_registration"); if (registration.error) rpcFailure(registration.error);
   const secret = parseSecretStatus(await secretRpc('secret_admin_status', { p_game_id: null }));
   const fanta = parseOfficialAdmin(await officialFantaRpc('fanta_official_admin'));
-  return <EditionFrame title="Amministrazione" wide><p><Link href="/admin/utenti">Gestisci utenti</Link></p><p><Link href="/admin/simulazioni">Gestisci simulazioni</Link></p><p><Link href="/admin/fanta">Simulazioni Fanta</Link></p><p><Link href="/admin/regali">Registrazione regali</Link> · <Link href="/admin/regolamento">Regolamento e punteggi</Link></p><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /><FantaOfficialAdmin initial={fanta}/></EditionFrame>;
+  return <EditionFrame title="Amministrazione" wide><Stack direction={{xs:'column', sm:'row'}} flexWrap="wrap" gap={1.5} mb={3} alignItems={{xs:'stretch', sm:'center'}}>
+    <Button href="/admin/utenti" variant="contained" sx={fantaPrimaryButtonSx}>Gestisci utenti</Button>
+    <Button href="/admin/simulazioni" variant="contained" sx={fantaPrimaryButtonSx}>Gestisci simulazioni</Button>
+    <Button href="/admin/fanta" variant="contained" sx={fantaPrimaryButtonSx}>Simulazioni Fanta</Button>
+    <Button href="/admin/regali" variant="contained" sx={fantaPrimaryButtonSx}>Registrazione regali</Button>
+    <Button href="/admin/regolamento" variant="contained" sx={fantaPrimaryButtonSx}>Regolamento e punteggi</Button>
+  </Stack><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /><FantaOfficialAdmin initial={fanta}/></EditionFrame>;
 }

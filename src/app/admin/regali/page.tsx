@@ -12,7 +12,7 @@ export default async function GiftRegistryPage() {
   if (!account.isAdmin) redirect('/profilo');
   const initial = parseGiftRegistry(await officialFantaRpc('fanta_official_registry_admin'));
   return <EditionFrame title="Registrazione regali" wide>
-    <Stack direction="row" justifyContent="space-between" mb={2}>
+    <Stack direction="row" flexWrap="wrap" gap={0.5} justifyContent="space-between" mb={2}>
       <Button href="/admin" variant="text">Amministrazione</Button>
       <Button href="/admin/regolamento" variant="text">Regolamento e punteggi</Button>
     </Stack>

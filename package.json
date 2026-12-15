@@ -18,6 +18,7 @@
     "test:fanta:browser": "node scripts/test-fanta-browser.mjs build && node scripts/test-fanta-browser.mjs",
     "test:fanta:postgres": "node scripts/test-fanta-postgres.mjs",
     "test:admin-profile:postgres": "node scripts/test-admin-profile-postgres.mjs",
+    "test:gift-registry:postgres": "node tests/gift-registry-db.mjs",
     "test:avatars:postgres": "node scripts/test-avatars-postgres.mjs",
     "test:supabase": "node scripts/test-supabase-local.mjs",
     "db:local": "node scripts/supabase-local.mjs",

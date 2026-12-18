@@ -19,14 +19,14 @@ export const giftCategories: readonly ScoredRule[] = [
 ];
 
 export const classicPenalties: readonly ScoredRule[] = [
-  { id: 'price-tag', label: 'Quanto mi costi!', description: 'Prezzo ancora attaccato.', points: -5 },
-  { id: 'batteries', label: 'Non dà segni di vita', description: 'Batterie necessarie ma non incluse.', points: -4 },
-  { id: 'courier', label: 'Christmas Express', description: 'Presente il pacco Amazon o di un altro corriere.', points: -4 },
-  { id: 'missing-name', label: 'Amnesia natalizia', description: 'Nome del destinatario assente sul pacco.', points: -4 },
-  { id: 'absent-giver', label: "Chi l'ha visto?", description: 'Donatore assente durante lo scambio dei regali.', points: -3 },
-  { id: 'guessed-gift', label: 'Nostradamus', description: 'Il destinatario indovina il contenuto prima di scartarlo.', points: -3 },
+  { id: 'price-tag', label: 'Quanto mi costi!', description: 'Prezzo ancora attaccato.', points: -4 },
+  { id: 'batteries', label: 'Non dà segni di vita', description: 'Batterie necessarie ma non incluse.', points: -3 },
+  { id: 'courier', label: 'Christmas Express', description: 'Presente il pacco Amazon o di un altro corriere.', points: -3 },
+  { id: 'missing-name', label: 'Amnesia natalizia', description: 'Nome del destinatario assente sul pacco.', points: -3 },
+  { id: 'absent-giver', label: "Chi l'ha visto?", description: 'Donatore assente durante lo scambio dei regali.', points: -2 },
+  { id: 'guessed-gift', label: 'Nostradamus', description: 'Il destinatario indovina il contenuto prima di scartarlo.', points: -2 },
   { id: 'red-gift', label: 'Rosso di rabbia!', description: 'Regalo interamente rosso.', points: -2 },
-  { id: 'already-owned', label: "Ce l'ho già!", description: 'Il destinatario possiede già lo stesso oggetto.', points: -2 },
+  { id: 'already-owned', label: "Ce l'ho già!", description: "Il destinatario ha ricevuto lo stesso regalo l'anno scorso.", points: -2 },
 ];
 
 export const specialBonuses: readonly SpecialRule[] = [

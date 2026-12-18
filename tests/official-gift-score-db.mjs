@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const publicationMode=process.argv[2]==='--publication';
+const correctionsMode=process.argv[2]==='--corrections';
+const publicationMode=process.argv[2]==='--publication'||correctionsMode;
 const previewMode=process.argv[2]==='--preview'||publicationMode;
 const mvpMode=process.argv[2]==='--mvp'||previewMode;
 const fixtureContainer=mvpMode?undefined:process.argv[2];
@@ -234,6 +235,41 @@ const previewFiles=previewMode?(await readdir(new URL('../supabase/migrations/',
 if(previewMode&&previewFiles.length!==1)throw new Error('Exactly one private preview migration is required');
 const publicationFiles=publicationMode?(await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(file=>file.endsWith('_official_results_publication.sql')):[];
 if(publicationMode&&publicationFiles.length!==1)throw new Error('Exactly one publication migration is required');
+const correctionFiles=correctionsMode?(await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(file=>file.endsWith('_official_results_corrections.sql')):[];
+if(correctionsMode&&correctionFiles.length!==1)throw new Error('Exactly one corrections migration is required');
+const correctionChecks=correctionsMode?`
+${await migration(correctionFiles[0])}
+select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009901',true);set local role authenticated;
+do $$ begin
+  begin perform fc_api.fanta_official_corrections_start();raise exception 'Other admin started corrections';exception when insufficient_privilege then null;end;
+end $$;
+reset role;select set_config('request.jwt.claim.sub','c673253e-8eff-47da-a031-f24dfc976202',true);set local role authenticated;
+select fc_api.fanta_official_corrections_start();select fc_api.fanta_official_corrections_start();
+do $$ begin
+  if fc_api.fanta_official_publication_status()->>'published'<>'false' or fc_api.fanta_official_publication_status()->>'corrections'<>'true' then raise exception 'Correction status incorrect';end if;
+  begin perform fc_api.fanta_official_published_results();raise exception 'Hidden results exposed';exception when sqlstate 'PT423' then null;end;
+end $$;
+reset role;select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009901',true);set local role authenticated;
+do $$ begin
+  begin perform fc_api.fanta_official_gift_save('a1000000-0000-0000-0000-000000009902','delivered','culture','x',array[]::text[],array[]::text[],1);
+    raise exception 'Other admin edited gift during corrections';exception when insufficient_privilege then null;end;
+end $$;
+reset role;select set_config('request.jwt.claim.sub','c673253e-8eff-47da-a031-f24dfc976202',true);set local role authenticated;
+select fc_api.fanta_official_gift_save('a1000000-0000-0000-0000-000000009902','delivered','sport','corrected',array[]::text[],array[]::text[],1);
+do $$ begin
+  begin perform fc_api.fanta_official_results_publish();raise exception 'Stale correction published';exception when sqlstate 'PT423' then null;end;
+  perform fc_api.fanta_official_score_calculate();
+  perform fc_api.fanta_official_results_preview();
+  perform fc_api.fanta_official_results_publish();
+  if fc_api.fanta_official_publication_status()->>'published'<>'true' then raise exception 'Republication missing';end if;
+end $$;
+reset role;
+do $$ begin
+  if (select count(*) from fc_private.fanta_official_publication_history)<>1 then raise exception 'Previous publication not preserved';end if;
+  if has_table_privilege('authenticated','fc_private.fanta_official_publication_history','select') then raise exception 'History exposed';end if;
+end $$;
+select 'Correction checks passed';
+`:'';
 const publicationChecks=publicationMode?`
 ${await migration('20261218085845_official_secret_santa_admin_reveal.sql')}
 ${await migration(publicationFiles[0])}
@@ -273,6 +309,7 @@ do $$ begin
     or has_function_privilege('anon','fc_api.fanta_official_results_publish()','execute') then raise exception 'Anonymous publication access';end if;
 end $$;
 select 'Publication checks passed';
+${correctionChecks}
 `:'';
 const previewChecks=previewMode?`
 ${await migration(previewFiles[0])}
@@ -373,5 +410,5 @@ const args = ['--config',resolve('.local/fanta-work/docker'), ...(process.platfo
   'exec','-i',fixtureContainer||'supabase_db_fanta-claus-local','psql','-U','postgres','-d','postgres','-XAtq','-v','ON_ERROR_STOP=1'];
 const result=spawnSync('docker',args,{input:sql,encoding:'utf8',windowsHide:true,maxBuffer:1024*1024});
 if (result.status!==0) { process.stderr.write(result.stderr || String(result.error)); process.exitCode=1; }
-else if (!result.stdout.includes('Team scoring checks passed') || (mvpMode&&!result.stdout.includes('MVP checks passed')) || (previewMode&&!result.stdout.includes('Preview checks passed')) || (publicationMode&&!result.stdout.includes('Publication checks passed'))) { console.error('Test did not reach rollback marker'); process.exitCode=1; }
+else if (!result.stdout.includes('Team scoring checks passed') || (mvpMode&&!result.stdout.includes('MVP checks passed')) || (previewMode&&!result.stdout.includes('Preview checks passed')) || (publicationMode&&!result.stdout.includes('Publication checks passed')) || (correctionsMode&&!result.stdout.includes('Correction checks passed'))) { console.error('Test did not reach rollback marker'); process.exitCode=1; }
 else console.log(fixtureContainer?'Temporary concurrency fixture ready.':previewMode?'Official private preview checks passed; transaction rolled back.':mvpMode?'Official MVP checks passed; transaction rolled back.':'Official scoring checks passed; transaction rolled back.');

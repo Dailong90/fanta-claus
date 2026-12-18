@@ -14,6 +14,11 @@ const base=():GiftRegistry=>({revision:0,published:false,exchangeStarted:false,
 const response=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status});
 beforeEach(()=>{cleanup();vi.stubGlobal('fetch',vi.fn().mockResolvedValue(response(base())));vi.stubGlobal('confirm',vi.fn(()=>true));});
 
+it('prevents opening the editing form for a read-only administrator',()=>{
+  render(<GiftRegistryAdmin initial={base()} canEdit={false}/>);
+  expect((screen.getByRole('button',{name:/Anna Rossi/}) as HTMLButtonElement).disabled).toBe(true);
+});
+
 it('lists registration status and filters without rendering scoring data',()=>{
   const initial=base();initial.gifts=[{recipientId:a,delivery:'not_delivered',categoryKey:null,notes:'',malusKeys:[],manualSpecialKeys:[],revision:1}];
   render(<GiftRegistryAdmin initial={initial}/>);
@@ -29,7 +34,7 @@ it('lists registration status and filters without rendering scoring data',()=>{
 it('requires explicit non-delivery confirmation and saves only after confirmation',async()=>{
   render(<GiftRegistryAdmin initial={base()}/>);
   fireEvent.click(screen.getByRole('button',{name:/Anna Rossi/}));
-  fireEvent.click(screen.getByLabelText('Non consegnato'));
+  fireEvent.click(screen.getByRole('radio',{name:'Regalo non presente'}));
   const save=screen.getByRole('button',{name:'Salva registrazione'});
   expect((save as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(screen.getByLabelText('Confermo la mancata consegna'));
@@ -47,7 +52,7 @@ it('starts with no category and preserves current facts when correcting a regist
   expect(screen.getByRole('combobox',{name:'Categoria regalo'}).textContent).toBe('Cultura e musica.Fatti una cultura');
   expect(screen.queryByText('Speciali automatici')).toBeNull();
   expect(screen.queryByText('Amore reciproco')).toBeNull();
-  expect((screen.getByLabelText('Regalo ricevuto') as HTMLInputElement).value).toBe('Libro');
+  expect((screen.getByRole('textbox',{name:'Regalo ricevuto'}) as HTMLInputElement).value).toBe('Libro');
   expect((screen.getByText('Quanto mi costi!').closest('label')?.querySelector('input') as HTMLInputElement).checked).toBe(true);
   expect((screen.getByText('Tanti auguri!').closest('label')?.querySelector('input') as HTMLInputElement).checked).toBe(true);
   fireEvent.click(screen.getByRole('button',{name:"Torna all'elenco"}));

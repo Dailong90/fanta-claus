@@ -16,6 +16,7 @@ import FantaOfficialAdmin from './FantaOfficialAdmin';
 import { canViewSecretSantaPairs } from '@/lib/secret-santa-admin-reveal';
 import { parseVotingAdmin } from '@/lib/official-voting-contracts';
 import { parseOfficialScoreStatus } from '@/lib/official-scoring-contracts';
+import {resultsPublished} from '@/lib/official-publication';
 export default async function AdminPage() {
   const account = await currentAccount(); if (!account) redirect("/login"); if (!account.isAdmin) redirect("/profilo");
   const client = await userClient(); const { data, error } = await client.rpc("admin_participants"); if (error) rpcFailure(error);
@@ -24,6 +25,7 @@ export default async function AdminPage() {
   const fanta = parseOfficialAdmin(await officialFantaRpc('fanta_official_admin'));
   const voting = parseVotingAdmin(await officialFantaRpc('fanta_official_voting_admin'));
   const score = parseOfficialScoreStatus(await officialFantaRpc('fanta_official_score_status'));
+  const published=canViewSecretSantaPairs(account)&&await resultsPublished();
   return <EditionFrame title="Amministrazione" wide><Stack direction={{xs:'column', sm:'row'}} flexWrap="wrap" gap={1.5} mb={3} alignItems={{xs:'stretch', sm:'center'}}>
     <Button href="/admin/utenti" variant="contained" sx={fantaPrimaryButtonSx}>Gestisci utenti</Button>
     <Button href="/admin/simulazioni" variant="contained" sx={fantaPrimaryButtonSx}>Gestisci simulazioni</Button>
@@ -31,5 +33,5 @@ export default async function AdminPage() {
     <Button href="/admin/regali" variant="contained" sx={fantaPrimaryButtonSx}>Registrazione regali</Button>
     {canViewSecretSantaPairs(account) && <Button href="/admin/secret-santa" variant="contained" sx={fantaPrimaryButtonSx}>Secret Santa</Button>}
     <Button href="/admin/regolamento" variant="contained" sx={fantaPrimaryButtonSx}>Regolamento e punteggi</Button>
-  </Stack><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /><FantaOfficialAdmin initial={fanta} voting={voting} score={score} canPreview={canViewSecretSantaPairs(account)}/></EditionFrame>;
+  </Stack><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /><FantaOfficialAdmin initial={fanta} voting={voting} score={score} canPreview={canViewSecretSantaPairs(account)} published={published}/></EditionFrame>;
 }

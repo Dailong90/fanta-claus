@@ -10,7 +10,7 @@ type Filter = 'all' | 'pending' | 'registered';
 const EMPTY = { delivery: '' as ''|'delivered'|'not_delivered', categoryKey: '', notes: '', malusKeys: [] as string[], manualSpecialKeys: [] as string[], confirmMissing: false };
 const ids = (a: string[], key: string) => a.includes(key) ? a.filter(x => x !== key) : [...a, key];
 
-export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }) {
+export default function GiftRegistryAdmin({ initial,canEdit=true }: { initial: GiftRegistry;canEdit?:boolean }) {
   const [registry, setRegistry] = useState(initial), [selected, setSelected] = useState<string|null>(null);
   const [filter, setFilter] = useState<Filter>('all'), [search, setSearch] = useState(''), [busy, setBusy] = useState(false);
   const [error, setError] = useState(''), [conflict, setConflict] = useState(false), [saved, setSaved] = useState(''), [form, setForm] = useState(EMPTY);
@@ -77,10 +77,10 @@ export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }
     {visible.length === 0 ? <Typography color="text.secondary" sx={{py:3,textAlign:'center'}}>{registry.participants.length ? 'Nessun partecipante trovato.' : 'Nessun partecipante disponibile.'}</Typography> :
       <Stack component="ul" spacing={0} sx={{m:0,p:0,listStyle:'none'}}>{visible.map(p=>{
         const record=records.get(p.id), status=record?.delivery==='delivered'?'Consegnato':record?.delivery==='not_delivered'?'Mancata consegna confermata':'Non registrato';
-        return <li key={p.id}><Button onClick={()=>open(p.id)} fullWidth sx={{justifyContent:'flex-start',textAlign:'left',py:1.25,px:1,color:'text.primary',borderBottom:'1px solid',borderColor:'divider',borderRadius:0}}>
+        return <li key={p.id}><Button onClick={()=>open(p.id)} disabled={!canEdit} fullWidth sx={{justifyContent:'flex-start',textAlign:'left',py:1.25,px:1,color:'text.primary',borderBottom:'1px solid',borderColor:'divider',borderRadius:0}}>
           <Avatar sx={{width:42,height:42,mr:1.5,bgcolor:'transparent'}}><AvatarImage avatarId={p.avatarId} size={40}/></Avatar>
           <Box sx={{flex:1,minWidth:0}}><Typography fontWeight={600} noWrap>{p.firstName} {p.lastName}</Typography><Typography variant="body2" color={record?.delivery==='not_delivered'?'error.main':record?'success.main':'text.secondary'}>{status}</Typography></Box>
-          {record && <Chip size="small" label="Modifica" variant="outlined"/>}
+          {record && canEdit && <Chip size="small" label="Modifica" variant="outlined"/>}
         </Button></li>;
       })}</Stack>}
   </Stack>;

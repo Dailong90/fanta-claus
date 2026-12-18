@@ -65,7 +65,7 @@ export default function DetailedRules() {
           .map(rule => <li key={rule.key} className={styles.ruleItem}>
             <div className={styles.ruleItemHeading}>
               <h4>{rule.label}</h4>
-              {rule.points !== null && <span className={`${styles.rulePoints} ${styles[group.kind]}`}>{rule.points > 0 ? '+' : rule.points < 0 ? '−' : ''}{Math.abs(rule.points)} <span>punti</span></span>}
+              {rule.points !== null && <span className={`${styles.rulePoints} ${styles[group.kind === 'special' && rule.points !== 0 ? (rule.points > 0 ? 'bonus' : 'malus') : group.kind]}`}>{rule.points > 0 ? '+' : rule.points < 0 ? '−' : ''}{Math.abs(rule.points)} <span>punti</span></span>}
             </div>
             <p>{description(rule)}</p>
             {rule.kind === 'special' && detail(rule) && <p className={styles.ruleDetail}>{detail(rule)}</p>}

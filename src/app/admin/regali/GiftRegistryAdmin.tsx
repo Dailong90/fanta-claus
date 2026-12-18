@@ -96,9 +96,9 @@ export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }
     {error && <Alert severity="error" sx={{mb:2}}>{error}{conflict&&<Button size="small" onClick={()=>void reloadConflict()} disabled={busy} sx={{ml:1}}>Carica ultima versione</Button>}</Alert>}
     <Stack spacing={3} sx={{minWidth:0}}>
       <FormControl sx={{minWidth:0}}>
-        <FormLabel sx={{fontSize:'1rem',fontWeight:700,color:'text.primary'}}>Stato della consegna</FormLabel>
+        <FormLabel sx={{fontSize:'1rem',fontWeight:700,color:'text.primary'}}>Ha ricevuto il regalo?</FormLabel>
         <RadioGroup value={form.delivery} onChange={e=>{const d=e.target.value as typeof form.delivery; setForm(f=>({...f,delivery:d,categoryKey:d==='not_delivered'?'':f.categoryKey,malusKeys:d==='not_delivered'?[]:f.malusKeys,manualSpecialKeys:d==='not_delivered'?[]:f.manualSpecialKeys,confirmMissing:false}));}} sx={{gap:1,mt:1}}>
-          {([['delivered','Consegnato'],['not_delivered','Non consegnato']] as const).map(([value,label])=><FormControlLabel key={value} value={value} control={<Radio/>} label={label} sx={{m:0,minHeight:48,border:'1px solid',borderColor:form.delivery===value?'#15803d':'#d1d5db',borderRadius:2,bgcolor:form.delivery===value?'#f0fdf4':'#fff','& .MuiFormControlLabel-label':{fontWeight:600},'& .Mui-checked':{color:'#166534'}}}/>)}
+          {([['delivered','Regalo ricevuto'],['not_delivered','Regalo non presente']] as const).map(([value,label])=><FormControlLabel key={value} value={value} control={<Radio/>} label={label} sx={{m:0,minHeight:48,border:'1px solid',borderColor:form.delivery===value?'#15803d':'#d1d5db',borderRadius:2,bgcolor:form.delivery===value?'#f0fdf4':'#fff','& .MuiFormControlLabel-label':{fontWeight:600},'& .Mui-checked':{color:'#166534'}}}/>)}
         </RadioGroup>
         {form.delivery==='not_delivered' && <FormControlLabel control={<Checkbox checked={form.confirmMissing} onChange={e=>setField('confirmMissing',e.target.checked)}/>} label="Confermo la mancata consegna"/>}
       </FormControl>

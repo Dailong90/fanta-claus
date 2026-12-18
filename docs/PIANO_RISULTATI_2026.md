@@ -43,13 +43,13 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Il 18 dicembre verifiche concordate su PostgreSQL Docker con dati fittizi e rollback hanno coperto donatore, malus cumulati, capitano positivo/negativo, Cloni, Patatrac e parità, Tombola, Amore reciproco, voti ufficiali e pari merito, nessun voto, riservatezza, dati mancanti, correzioni e permessi. Passata una prova simultanea di calcolo durante una correzione poi annullata, in PostgreSQL temporaneo isolato e rimosso. TypeScript e 13 controlli mirati UI/API sono passati. Dopo la migrazione le impronte di sorteggio, 33 partecipanti, 24 squadre, regali, configurazione, regolamento e votazioni risultavano invariate; nessun calcolo eseguito. Verifica visiva ancora da effettuare.
 - Ordine concordato: votazioni, completamento del calcolo, MVP, anteprima privata, pubblicazione e gestione delle correzioni successive. Il calcolo si avvia dalla sezione Fanta dell'admin dopo la chiusura del voto e la registrazione dei regali; se non ci sono voti non si assegnano premi di voto.
 - Votazioni ufficiali pubblicate con migrazione `20261218101834_official_voting` e commit `5a6d81f`. Dopo l'applicazione le impronte di sorteggio, 33 partecipanti, 24 squadre, regali, configurazione e regolamento sono risultate invariate; nessuna votazione è stata aperta. Superati TypeScript, 23 controlli UI e test PostgreSQL locali con rollback. La riapertura di una finestra già chiusa non è disponibile.
-- MVP, anteprima privata, pubblicazione e correzioni dopo la pubblicazione rimangono blocchi successivi.
+- Anteprima privata, pubblicazione e correzioni dopo la pubblicazione rimangono blocchi successivi.
 
-### 5. MVP — implementato e verificato localmente
+### 5. MVP — pubblicato
 
 - Usare il punteggio individuale secondo le decisioni sopra, separandolo dagli effetti che valgono solo per la squadra. Tutti i partecipanti con il massimo punteggio sono MVP.
 - Verificare bonus, malus, esclusione del moltiplicatore del capitano e degli speciali situazionali, punteggi negativi ed ex aequo. Coordinare il blocco con il motore del punto 4.
-- Preparata la migrazione locale `20261218110044_official_mvp.sql`: deriva gli MVP dai punti individuali dello snapshot al momento del calcolo, senza esporre risultati. Eventuali snapshot precedenti rimangono invariati e risultano da ricalcolare. Verifiche PostgreSQL Docker locali con dati fittizi e rollback passate: bonus e malus, esclusione degli effetti di squadra e del capitano, punteggi negativi e mezzi punti, pari merito, riservatezza e ricalcolo. Non applicata online.
+- Migrazione `20261218110647_official_mvp.sql` applicata online: deriva gli MVP dai punti individuali dello snapshot al momento del calcolo, senza esporre risultati. Eventuali snapshot precedenti rimangono invariati e risultano da ricalcolare. Verifiche PostgreSQL Docker locali con dati fittizi e rollback passate: bonus e malus, esclusione degli effetti di squadra e del capitano, punteggi negativi e mezzi punti, pari merito, riservatezza e ricalcolo. Dati ufficiali invariati dopo l'applicazione; nessun risultato calcolato.
 
 ### 6. Anteprima privata — da realizzare
 
@@ -66,16 +66,16 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Consentire la correzione dei dati e un nuovo calcolo, con aggiornamento dei risultati pubblicati. Definire con l'utente gli eventuali dettagli ancora aperti del flusso di ripubblicazione.
 - Verificare che correzioni, ricalcolo e pubblicazione mantengano risultati coerenti e proteggano i dati della partita. L'attuale blocco di scrittura dopo il flag di pubblicazione va affrontato in questo blocco.
 
-## Prompt pronto per il punto 5
+## Prompt pronto per il punto 6
 
 ```text
-Lavora al punto 5 del piano in docs/PIANO_RISULTATI_2026.md: MVP ufficiale Fanta Claus 2026.
+Lavora al punto 6 del piano in docs/PIANO_RISULTATI_2026.md: anteprima privata dei risultati Fanta Claus 2026.
 
 Prima controlla lo stato dei punti precedenti e risolvi con me eventuali problemi che impediscono di proseguire. Leggi AGENTS.md, le specifiche e il codice pertinenti; usa esclusivamente i dati della partita ufficiale e preserva sorteggio, squadre, regali e storico.
 
-Usa il calcolo ufficiale esistente e le decisioni concordate: MVP è il partecipante con il punteggio individuale più alto, comprensivo di bonus e malus individuali e premi di voto, senza moltiplicatore del capitano né speciali situazionali di squadra; in caso di parità tutti i primi sono MVP. Conserva la precisione di interi o mezzi punti senza arrotondamenti.
+Riutilizza il calcolo e l'MVP ufficiali già pubblicati. L'anteprima deve permettermi di controllare privatamente classifica, squadre, punti dei membri, punteggi individuali e tutti gli MVP a pari merito. Non esporre risultati o abbinamenti ai partecipanti prima della pubblicazione; controlla i permessi anche lato server/database e impedisci di usare risultati da ricalcolare.
 
-Mantieni risultati e MVP riservati prima della pubblicazione; non implementare automaticamente anteprima, pubblicazione o correzioni dopo la pubblicazione, che restano blocchi separati. Chiedimi solo le decisioni realmente mancanti e risolvi prima eventuali problemi dei blocchi precedenti.
+Prima di creare la pagina, chiedimi soltanto i dettagli UI e di accesso non ancora concordati, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md. Non implementare automaticamente pubblicazione o correzioni dopo la pubblicazione, che restano blocchi separati. Risolvi prima eventuali problemi dei blocchi precedenti.
 
 Proponi prima i controlli mirati per questo flusso critico, indicando l'impatto atteso sul consumo, e attendi il mio accordo prima di eseguirli. Preferisco il PostgreSQL Docker locale con dati fittizi; non applicare migrazioni o modificare dati sul database remoto senza una mia richiesta esplicita.
 

@@ -60,7 +60,8 @@ export default function DetailedRules() {
       <h3 className={`${styles.ruleGroupTitle} ${styles[group.kind]}`}>{group.title}</h3>
       <ul className={styles.ruleList}>
         {rules.filter(rule => rule.active && rule.kind === group.ruleKind)
-          .sort((a, b) => a.order - b.order || a.key.localeCompare(b.key))
+          .sort((a, b) => (group.ruleKind === 'category' ? (b.points ?? -Infinity) - (a.points ?? -Infinity) : 0)
+            || a.order - b.order || a.key.localeCompare(b.key))
           .map(rule => <li key={rule.key} className={styles.ruleItem}>
             <div className={styles.ruleItemHeading}>
               <h4>{rule.label}</h4>

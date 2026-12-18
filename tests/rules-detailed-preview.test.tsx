@@ -72,6 +72,18 @@ it('reads fresh rules when the list is reopened', async () => {
   expect((await screen.findByText('Fatti una cultura')).parentElement?.textContent).toContain('+10 punti');
 });
 
+it('orders gift categories by descending points and uses admin order for ties', async () => {
+  const fixture = rulesRegistryFixture();
+  fixture.rules.find(rule => rule.key === 'culture')!.points = 16;
+  fixture.rules.find(rule => rule.key === 'office')!.points = 16;
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => fixture })));
+  render(await RulesPage());
+  const first = await screen.findByText('Fatti una cultura');
+  const list = first.closest('ul')!;
+  const titles = within(list).getAllByRole('heading', { level: 4 }).map(item => item.textContent);
+  expect(titles.slice(0, 3)).toEqual(['Fatti una cultura', 'Sopravvivenza in ufficio', 'Vietato ai minori']);
+});
+
 it.each([
   ['participant', { ...admin, isAdmin: false }],
   ['another admin', { ...admin, userId: '00000000-0000-0000-0000-000000000001' }],

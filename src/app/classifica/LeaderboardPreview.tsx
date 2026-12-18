@@ -1,6 +1,7 @@
+'use client';
 import Image from 'next/image';
 import Link from 'next/link';
-import type {CSSProperties,ReactNode} from 'react';
+import {useState,type CSSProperties,type ReactNode} from 'react';
 import {avatarImage} from '@/lib/avatars';
 import styles from './Leaderboard.module.css';
 
@@ -14,7 +15,8 @@ function Portrait({person,priority=false}:{person:LeaderboardPerson;priority?:bo
   const src=avatarImage(person.avatarId);
   return src?<Image src={src} alt="" width={240} height={260} unoptimized priority={priority}/>:null;
 }
-export default function LeaderboardPreview({people,children,teamDetails,preview=false}:{people:LeaderboardPerson[];children?:ReactNode;teamDetails?:Record<string,ReactNode>;preview?:boolean}) {
+export default function LeaderboardPreview({people,partials,secretSantas,teamDetails,preview=false}:{people:LeaderboardPerson[];partials?:ReactNode;secretSantas?:ReactNode;teamDetails?:Record<string,ReactNode>;preview?:boolean}) {
+  const [section,setSection]=useState<'fanta'|'partials'|'secret'>('fanta');
   const podium=people.slice(0,3);
   const rowContents=(person:LeaderboardPerson)=><>
     <span className={styles.rank}>{people.findIndex(p=>p.points===person.points)+1}<span className={styles.srOnly}>° posto</span></span>
@@ -29,8 +31,8 @@ export default function LeaderboardPreview({people,children,teamDetails,preview=
         {preview&&<span className={styles.preview}>Anteprima</span>}
       </nav>
       <div className={styles.lights} aria-hidden="true">{Array.from({length:13},(_,i)=><i key={i}/>)}</div>
-      <header className={styles.heading}><h1 id="leaderboard-title">Classifica<span>Fanta Claus</span></h1></header>
-      <div className={styles.scene}>
+      <header className={styles.heading}><h1 id="leaderboard-title">Classifica<span>{section==='fanta'?'Fanta Claus':section==='partials'?'Punteggi parziali':'Secret Santa'}</span></h1></header>
+      {section==='fanta'&&<div className={styles.scene}>
         <div className={styles.arch} aria-hidden="true"/>
         <Star className={`${styles.star} ${styles.starOne}`}/><Star className={`${styles.star} ${styles.starTwo}`}/><Star className={`${styles.star} ${styles.starThree}`}/>
         <div className={styles.confetti} aria-hidden="true">{Array.from({length:24},(_,i)=><i key={i} style={{'--i':i,'--left':`${(i*37+9)%100}%`,'--drift':`${(i%2?1:-1)*(20+i*3)}px`,'--fall-delay':`${(i%6)*90}ms`} as CSSProperties}/>)}</div>
@@ -48,17 +50,20 @@ export default function LeaderboardPreview({people,children,teamDetails,preview=
           </li>})}
         </ol>
         <div className={styles.stageFloor} aria-hidden="true"/>
-      </div>
+      </div>}
+      <nav className={styles.sectionNav} aria-label="Sezioni della classifica">
+        {([['fanta','Fanta Claus'],['partials','Punteggi parziali'],['secret','Secret Santa']] as const).map(([id,label])=><button key={id} type="button" className={`${styles.sectionButton} ${section===id?styles.sectionActive:''}`} aria-current={section===id?'page':undefined} onClick={()=>setSection(id)}>{label}</button>)}
+      </nav>
     </section>
-    <section className={styles.standings} aria-labelledby="standings-title">
+    <section className={styles.standings} aria-labelledby={section==='fanta'?'standings-title':section==='partials'?'participants-heading':'santas-heading'}>
       <div className={styles.standingsInner}>
-        <h2 id="standings-title">La classifica</h2>
+        {section==='fanta'?<><h2 id="standings-title">La classifica</h2>
         <ol className={styles.ranking}>
           {(preview&&!teamDetails?people.slice(3):people).map(person=>preview&&!teamDetails
             ? <li key={person.id} className={`${styles.row} ${person.isMe?styles.myRow:''}`} aria-current={person.isMe?'true':undefined}>{rowContents(person)}</li>
             : <li key={person.id}><details><summary className={`${styles.row} ${person.isMe?styles.myRow:''}`} aria-current={person.isMe?'true':undefined}>{rowContents(person)}</summary>{teamDetails?.[person.id]}</details></li>)}
         </ol>
-        {children}
+        </>:section==='partials'?partials:secretSantas}
         <Link href="/profilo" className={styles.profileButton}>Torna al profilo</Link>
       </div>
     </section>

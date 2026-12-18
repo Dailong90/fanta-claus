@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import { Box, Button, Typography } from '@mui/material';
 import { fantaRulesButtonSx } from '@/theme/fantaPalette';

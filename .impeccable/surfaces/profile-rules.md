@@ -8,6 +8,8 @@ related_targets:
 
 # Regole nel profilo
 
+Pubblicazione richiesta il 18 dicembre: la stessa lista dettagliata di regali e votazioni è accessibile a tutti, anche senza login; la home annuncia «Le categorie sono disponibili!» e collega «Scopri le categorie» alle regole. Resta invariato il disegno approvato dell'anteprima.
+
 Anteprima del 18 dicembre: nella sezione Votazioni aggiungere per il solo admin personale i nomi e i punti configurati nell'admin ufficiale, con la stessa struttura leggibile dei regali. Nessuna pubblicazione delle categorie di voto agli altri utenti.
 
 Anteprima richiesta il 18 dicembre: soltanto l'admin personale vede, al posto dei titoli mescolati, una lista con descrizioni e punti, divisa nell'ordine bonus, malus e speciali. Agli altri utenti resta la versione precedente; pubblicazione generale da concordare dopo il riscontro.

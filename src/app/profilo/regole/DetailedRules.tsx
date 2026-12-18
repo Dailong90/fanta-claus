@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { parseRulesRegistry, type OfficialRule } from '@/lib/gift-registry-contracts';
+import type { OfficialRule } from '@/lib/gift-registry-contracts';
+import { useRulebook } from './RulebookProvider';
 import styles from './Rules.module.css';
 
 const specialDetails: Record<string, string> = {
@@ -29,26 +29,11 @@ function description(rule: OfficialRule): string {
 }
 
 export default function DetailedRules() {
-  const [rules, setRules] = useState<OfficialRule[] | null>(null);
-  const [error, setError] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch('/api/admin/gift-rules', { cache: 'no-store', signal: controller.signal });
-        if (!response.ok) throw new Error('Regolamento non disponibile');
-        setRules(parseRulesRegistry(await response.json()).rules);
-      } catch {
-        if (!controller.signal.aborted) setError(true);
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, []);
+  const { data, error } = useRulebook();
 
   if (error) return <p role="alert">Impossibile caricare il regolamento.</p>;
-  if (!rules) return <p role="status">Caricamento…</p>;
+  if (!data) return <p role="status">Caricamento…</p>;
+  const { rules } = data;
 
   const groups = [
     { title: 'Bonus', kind: 'bonus', ruleKind: 'category' },

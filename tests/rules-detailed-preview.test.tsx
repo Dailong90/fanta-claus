@@ -36,7 +36,7 @@ beforeEach(() => {
   fixture.rules.find(rule => rule.key === 'greeting-card')!.description = 'Il regalo è accompagnato da un biglietto di auguri.';
   fixture.rules.find(rule => rule.key === 'clones')!.threshold = 5;
   fixture.rules.find(rule => rule.key === 'office')!.active = false;
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('voting') ? votingRegistryFixture() : fixture })));
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ rules: fixture.rules, awards: votingRegistryFixture().awards }) })));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -70,7 +70,7 @@ it('shows an error instead of stale values when the rules cannot be loaded', asy
 
 it('reads fresh rules when the list is reopened', async () => {
   const fixture = rulesRegistryFixture();
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('voting') ? votingRegistryFixture() : fixture })));
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ rules: fixture.rules, awards: votingRegistryFixture().awards }) })));
   const first = render(await RulesPage());
   expect((await screen.findByText('Fatti una cultura')).parentElement?.textContent).toContain('+9 punti');
   first.unmount();
@@ -83,7 +83,7 @@ it('orders gift categories by descending points and uses admin order for ties', 
   const fixture = rulesRegistryFixture();
   fixture.rules.find(rule => rule.key === 'culture')!.points = 16;
   fixture.rules.find(rule => rule.key === 'office')!.points = 16;
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('voting') ? votingRegistryFixture() : fixture })));
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ rules: fixture.rules, awards: votingRegistryFixture().awards }) })));
   render(await RulesPage());
   const first = await screen.findByText('Fatti una cultura');
   const list = first.closest('ul')!;
@@ -94,22 +94,19 @@ it('orders gift categories by descending points and uses admin order for ties', 
 it.each([
   ['participant', { ...admin, isAdmin: false }],
   ['another admin', { ...admin, userId: '00000000-0000-0000-0000-000000000001' }],
-])('keeps details hidden from %s in both entry points', async (_role, account) => {
+])('shows public details to %s in both entry points', async (_role, account) => {
   state.account = account;
   for (const page of [RulesPage, ProfiloPage]) {
     render(await page());
-    expect(screen.getByRole('list', { name: 'Bonus, malus e speciali' })).toBeTruthy();
-    expect(screen.queryByText("Il destinatario ha ricevuto lo stesso regalo l'anno scorso.")).toBeNull();
-    expect(screen.queryByText('Prezzo ancora attaccato.')).toBeNull();
-    expect(screen.queryByRole('list', { name: 'Categorie delle votazioni' })).toBeNull();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(await screen.findByText("Il destinatario ha ricevuto lo stesso regalo l'anno scorso.")).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Categorie delle votazioni' })).toBeTruthy();
     cleanup();
   }
 });
 
 it('reads updated voting awards when reopening the rules', async () => {
   const voting = votingRegistryFixture();
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('voting') ? voting : rulesRegistryFixture() })));
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ rules: rulesRegistryFixture().rules, awards: voting.awards }) })));
   const first = render(await RulesPage());
   expect((await screen.findByText('Pacco migliore')).parentElement?.textContent).toContain('+5 punti');
   first.unmount();
@@ -120,7 +117,7 @@ it('reads updated voting awards when reopening the rules', async () => {
 });
 
 it('reports a voting load error without showing old awards', async () => {
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => url.includes('voting') ? { ok: false } : { ok: true, json: async () => rulesRegistryFixture() }));
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false })));
   render(await RulesPage());
   expect(await screen.findByText('Impossibile caricare le categorie di voto.')).toBeTruthy();
   expect(screen.queryByText('Pacco migliore')).toBeNull();

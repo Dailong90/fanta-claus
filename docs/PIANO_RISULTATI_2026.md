@@ -43,7 +43,7 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Il 18 dicembre verifiche concordate su PostgreSQL Docker con dati fittizi e rollback hanno coperto donatore, malus cumulati, capitano positivo/negativo, Cloni, Patatrac e parità, Tombola, Amore reciproco, voti ufficiali e pari merito, nessun voto, riservatezza, dati mancanti, correzioni e permessi. Passata una prova simultanea di calcolo durante una correzione poi annullata, in PostgreSQL temporaneo isolato e rimosso. TypeScript e 13 controlli mirati UI/API sono passati. Dopo la migrazione le impronte di sorteggio, 33 partecipanti, 24 squadre, regali, configurazione, regolamento e votazioni risultavano invariate; nessun calcolo eseguito. Verifica visiva ancora da effettuare.
 - Ordine concordato: votazioni, completamento del calcolo, MVP, anteprima privata, pubblicazione e gestione delle correzioni successive. Il calcolo si avvia dalla sezione Fanta dell'admin dopo la chiusura del voto e la registrazione dei regali; se non ci sono voti non si assegnano premi di voto.
 - Votazioni ufficiali pubblicate con migrazione `20261218101834_official_voting` e commit `5a6d81f`. Dopo l'applicazione le impronte di sorteggio, 33 partecipanti, 24 squadre, regali, configurazione e regolamento sono risultate invariate; nessuna votazione è stata aperta. Superati TypeScript, 23 controlli UI e test PostgreSQL locali con rollback. La riapertura di una finestra già chiusa non è disponibile.
-- Anteprima privata, pubblicazione e correzioni dopo la pubblicazione rimangono blocchi successivi.
+- La pubblicazione e le correzioni dopo la pubblicazione rimangono blocchi successivi.
 
 ### 5. MVP — pubblicato
 
@@ -51,32 +51,34 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Verificare bonus, malus, esclusione del moltiplicatore del capitano e degli speciali situazionali, punteggi negativi ed ex aequo. Coordinare il blocco con il motore del punto 4.
 - Migrazione `20261218110647_official_mvp.sql` applicata online: deriva gli MVP dai punti individuali dello snapshot al momento del calcolo, senza esporre risultati. Eventuali snapshot precedenti rimangono invariati e risultano da ricalcolare. Verifiche PostgreSQL Docker locali con dati fittizi e rollback passate: bonus e malus, esclusione degli effetti di squadra e del capitano, punteggi negativi e mezzi punti, pari merito, riservatezza e ricalcolo. Dati ufficiali invariati dopo l'applicazione; nessun risultato calcolato.
 
-### 6. Anteprima privata — in lavorazione
+### 6. Anteprima privata — pubblicata
 
 - Prima della pubblicazione, consentire il controllo di classifica, squadre, punteggi dei membri, punteggi individuali e MVP. Gli abbinamenti sono già disponibili secondo le condizioni del punto 3.
 - Decisioni concordate: accesso dalla sezione Fanta dell'admin, esclusivamente con l'account personale autorizzato; mostrare anche bonus, malus e moltiplicatore del capitano. L'anteprima non è disponibile se i risultati devono essere ricalcolati.
-- Migrazione `20261218151914_official_results_preview.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; accesso anonimo escluso. Verifiche mirate superate: PostgreSQL Docker locale con dati fittizi e rollback per permessi, calcolo assente o non aggiornato, dettagli e speciali; test delle schermate e TypeScript. La verifica visiva e di utilizzo resta da effettuare dopo la pubblicazione del codice.
+- Migrazione `20261218151914_official_results_preview.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; accesso anonimo escluso. Verifiche mirate superate: PostgreSQL Docker locale con dati fittizi e rollback per permessi, calcolo assente o non aggiornato, dettagli e speciali; test delle schermate e TypeScript. Codice pubblicato con commit `58f4d6a`, deployment Vercel pronto. La verifica visiva e di utilizzo resta da effettuare.
 
-### 7. Pubblicazione dei risultati — da realizzare
+### 7. Pubblicazione dei risultati — rilascio del codice in corso
 
 - Pubblicare classifica delle squadre, dettaglio dei punteggi dei membri, punteggi individuali con MVP e sezione degli abbinamenti Secret Santa.
-- Concordare eventuali dettagli di pubblicazione e UI ancora aperti. Prima del comando esplicito, non esporre risultati o abbinamenti ai partecipanti; verificare permessi e coerenza dei dati pubblicati.
+- Decisioni concordate: pubblicazione unica di risultati e Secret Santa da parte del solo account personale amministratore; lettura per tutti gli utenti autenticati. Card in home e profilo visibili solo dopo la pubblicazione. Nella classifica, i totali sono visibili e le righe aprono i dettagli della squadra o del partecipante, inclusi bonus, malus e moltiplicatore.
+- Migrazione `20261218154237_official_results_publication.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; nessuna pubblicazione avviata e accesso anonimo escluso. Superate le prove locali su accessi, calcolo non aggiornato, pubblicazione congiunta, ripetizione del comando e blocco delle correzioni del registro, con dati fittizi e rollback; superati TypeScript e test mirati di classifica, anteprima, conferma e card. La prova in container isolato ha verificato che la pubblicazione attenda una correzione concorrente annullata e usi dati coerenti. Il rilascio del codice è in corso; verifica visiva e di utilizzo ancora da effettuare.
+- Nei controlli dei percorsi esistenti, un test preesistente della home si aspetta il link «Crea squadra», mentre il componente già presente su `main` mostra «Vai al profilo»; il rilievo è fuori dall'ambito di questo blocco. Gli altri controlli delle stesse due suite sono passati.
 
 ### 8. Correzioni dopo la pubblicazione — da realizzare
 
 - Consentire la correzione dei dati e un nuovo calcolo, con aggiornamento dei risultati pubblicati. Definire con l'utente gli eventuali dettagli ancora aperti del flusso di ripubblicazione.
 - Verificare che correzioni, ricalcolo e pubblicazione mantengano risultati coerenti e proteggano i dati della partita. L'attuale blocco di scrittura dopo il flag di pubblicazione va affrontato in questo blocco.
 
-## Prompt pronto per il punto 7
+## Prompt pronto per il punto 8
 
 ```text
-Lavora al punto 7 del piano in docs/PIANO_RISULTATI_2026.md: pubblicazione dei risultati Fanta Claus 2026.
+Lavora al punto 8 del piano in docs/PIANO_RISULTATI_2026.md: correzioni dopo la pubblicazione dei risultati Fanta Claus 2026.
 
 Prima controlla lo stato dei punti precedenti e risolvi con me eventuali problemi che impediscono di proseguire. Leggi AGENTS.md, le specifiche e il codice pertinenti; usa esclusivamente i dati della partita ufficiale e preserva sorteggio, squadre, regali e storico.
 
-Riutilizza il calcolo, l'MVP e l'anteprima privata ufficiali dopo averne verificato lo stato. Pubblica classifica, squadre, punti dei membri, punteggi individuali, tutti gli MVP a pari merito e abbinamenti Secret Santa solo su comando esplicito, impedendo la pubblicazione di risultati da ricalcolare. Mantieni riservati i dati fino alla pubblicazione.
+Verifica prima che la pubblicazione del punto 7 sia completata e risolvi eventuali problemi precedenti. Definiamo insieme come correggere i dati dopo la pubblicazione, ricalcolare e controllare privatamente i risultati e aggiornarli online, preservando la coerenza e i dati ufficiali. La pubblicazione attuale conserva una copia dei risultati e blocca le modifiche al registro.
 
-Prima di creare la pagina, chiedimi soltanto i dettagli UI e di accesso non ancora concordati, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md. Le correzioni dopo la pubblicazione restano un blocco separato. Risolvi prima eventuali problemi dei blocchi precedenti.
+Prima di intervenire chiedimi soltanto le decisioni mancanti sul flusso e sulla UI, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md.
 
 Proponi prima i controlli mirati per questo flusso critico, indicando l'impatto atteso sul consumo, e attendi il mio accordo prima di eseguirli. Preferisco il PostgreSQL Docker locale con dati fittizi; non applicare migrazioni o modificare dati sul database remoto senza una mia richiesta esplicita.
 

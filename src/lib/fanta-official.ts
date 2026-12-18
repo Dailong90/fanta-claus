@@ -4,7 +4,7 @@ import { userClient } from '@/lib/supabase/server';
 import type { Account } from '@/lib/identity-contracts';
 import { parseOfficialFanta, type OfficialFanta } from '@/lib/fanta-official-contracts';
 
-export async function officialFantaRpc(name: 'fanta_official_me' | 'fanta_official_save_team' | 'fanta_official_admin' | 'fanta_official_set_deadline' | 'fanta_official_registry_admin' | 'fanta_official_rules_admin' | 'fanta_official_gift_save' | 'fanta_official_rules_save' | 'fanta_official_secret_santa_admin_reveal' | 'fanta_official_voting_admin' | 'fanta_official_voting_configure' | 'fanta_official_voting_me' | 'fanta_official_ballot_submit' | 'fanta_official_score_status' | 'fanta_official_score_calculate' | 'fanta_official_results_preview', args?: Record<string, unknown>): Promise<unknown> {
+export async function officialFantaRpc(name: 'fanta_official_me' | 'fanta_official_save_team' | 'fanta_official_admin' | 'fanta_official_set_deadline' | 'fanta_official_registry_admin' | 'fanta_official_rules_admin' | 'fanta_official_gift_save' | 'fanta_official_rules_save' | 'fanta_official_secret_santa_admin_reveal' | 'fanta_official_voting_admin' | 'fanta_official_voting_configure' | 'fanta_official_voting_me' | 'fanta_official_ballot_submit' | 'fanta_official_score_status' | 'fanta_official_score_calculate' | 'fanta_official_results_preview' | 'fanta_official_results_publish' | 'fanta_official_publication_status' | 'fanta_official_published_results', args?: Record<string, unknown>): Promise<unknown> {
   const client = await userClient();
   const { data, error } = await client.rpc(name, args);
   if (error) {

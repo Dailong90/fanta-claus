@@ -14,6 +14,7 @@ import RulesContent from './regole/RulesContent';
 import rulesStyles from './regole/Rules.module.css';
 import { officialFantaRpc } from '@/lib/fanta-official';
 import { parseOfficialVoting } from '@/lib/official-voting-contracts';
+import {resultsPublished} from '@/lib/official-publication';
 export default async function ProfiloPage() {
   const account = await currentAccount(); if (!account) redirect("/login");
   const simulationsRead=simulationRpc('my_simulations').then(parseSimulations);
@@ -28,6 +29,6 @@ export default async function ProfiloPage() {
     formation: { participants: official.participants, members: official.team?.members ?? [], captainId: official.team?.captainId ?? null, now: official.now, closesAt: official.teamClosesAt },
     locked: official.phase !== 'teams', phase: official.phase,
   } : preview ? profileFantaTeam(preview) : undefined;
-  const editor=<ProfileEditor key={official?.id ?? preview?.sim.id} initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={teamPreview} votingPreview={votingPreview}/>;
+  const editor=<ProfileEditor key={official?.id ?? preview?.sim.id} initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={teamPreview} votingPreview={votingPreview} resultsPublished={await resultsPublished()}/>;
   return official || preview ? <ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent prefetchProfile={false} contentId="regole-contenuto"/></div>}>{editor}</ProfileRulesView> : editor;
 }

@@ -7,6 +7,8 @@ import {currentAccount} from '@/lib/auth';
 import {officialFantaRpc} from '@/lib/fanta-official';
 import {canViewSecretSantaPairs} from '@/lib/secret-santa-admin-reveal';
 import {parseResultsPreview,type ResultsPreview} from '@/lib/official-results-preview';
+import {resultsPublished} from '@/lib/official-publication';
+import PublishResults from './PublishResults';
 
 export const dynamic='force-dynamic';
 const format=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
@@ -20,9 +22,11 @@ export default async function ResultsPreviewPage(){
   try{preview=parseResultsPreview(await officialFantaRpc('fanta_official_results_preview'));}
   catch(e){if(!(e instanceof ApiError)||e.status!==409)throw e;}
   const teams=preview?ranking(preview.teams):[],participants=preview?ranking(preview.participants):[];
+  const published=await resultsPublished();
   return <EditionFrame title="Anteprima risultati" wide>
     <Button href="/admin" variant="text" sx={{mb:2}}>Amministrazione</Button>
     {!preview?<Alert severity="info">Calcolo non disponibile o da aggiornare.</Alert>:<Stack spacing={4}>
+      <PublishResults published={published}/>
       <Box component="section" aria-labelledby="teams-heading">
         <Typography id="teams-heading" component="h2" variant="h5" fontWeight={700} mb={1}>Classifica squadre</Typography>
         <Stack component="ol" spacing={1} sx={{m:0,p:0,listStyle:'none'}}>{teams.map(team=>{

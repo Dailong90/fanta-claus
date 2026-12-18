@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type {ReactNode} from 'react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+vi.mock('@/lib/official-publication',()=>({resultsPublished:async()=>false}));
 import {cleanup,fireEvent,render,screen} from '@testing-library/react';
 import type {Account} from '@/lib/identity-contracts';
 import type {Fanta} from '@/lib/fanta-contracts';

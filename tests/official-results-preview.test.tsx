@@ -5,7 +5,8 @@ const state=vi.hoisted(()=>({account:null as null|{userId:string;isAdmin:boolean
 vi.mock('server-only',()=>({}));
 vi.mock('@/lib/auth',()=>({currentAccount:async()=>state.account}));
 vi.mock('@/lib/fanta-official',()=>({officialFantaRpc:state.rpc}));
-vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error(`redirect:${url}`);}}));
+vi.mock('@/lib/official-publication',()=>({resultsPublished:async()=>false}));
+vi.mock('next/navigation',()=>({redirect:(url:string)=>{throw new Error(`redirect:${url}`);},useRouter:()=>({refresh:vi.fn()})}));
 import ResultsPreviewPage from '@/app/admin/fanta/anteprima/page';
 
 const owner='c673253e-8eff-47da-a031-f24dfc976202';

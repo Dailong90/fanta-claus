@@ -19,9 +19,12 @@ import { giftDeliveryStatus } from '@/lib/gift-delivery';
 import GiftDeliveryPreview from '@/components/secret-santa/GiftDeliveryPreview';
 import Stack from '@mui/material/Stack';
 import RulesAnnouncement from '@/components/RulesAnnouncement';
+import OfficialResultsCard from '@/components/OfficialResultsCard';
+import {resultsPublished} from '@/lib/official-publication';
 export const dynamic = 'force-dynamic';
 export default async function HomePage() {
   const [edition, account] = await Promise.all([currentEdition(), currentAccount()]);
+  const results=account&&await resultsPublished()?<OfficialResultsCard/>:null;
   let fanta;
   if (account) {
     const pending = await invitationContext(true);
@@ -36,15 +39,15 @@ export default async function HomePage() {
     if (account.participating) {
       if (official) {
         const delivery = await giftDeliveryStatus(null);
-        return <EditionFrame title="Fanta Claus 2026" home><Stack spacing={3}><RulesAnnouncement/><FantaHomeOfficial game={official}/>{delivery && <GiftDeliveryPreview initial={delivery} endpoint="/api/profile/secret-santa/delivery"/>}</Stack></EditionFrame>;
+        return <EditionFrame title="Fanta Claus 2026" home><Stack spacing={3}>{results}<RulesAnnouncement/><FantaHomeOfficial game={official}/>{delivery && <GiftDeliveryPreview initial={delivery} endpoint="/api/profile/secret-santa/delivery"/>}</Stack></EditionFrame>;
       }
       const [initial, delivery] = await Promise.all([secretRpc('my_secret_home').then(parseSharedGame), giftDeliveryStatus(null)]);
-      return <EditionFrame title="Fanta Claus 2026" home><Stack spacing={3}><RulesAnnouncement/><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta} delivery={delivery}/></Stack></EditionFrame>;
+      return <EditionFrame title="Fanta Claus 2026" home><Stack spacing={3}>{results}<RulesAnnouncement/><SecretSantaHome initial={initial} endpoint="/api/profile/secret-santa-home" profileHref="/profilo#secret-santa" fanta={fanta} delivery={delivery}/></Stack></EditionFrame>;
     }
   }
   // eslint-disable-next-line react-hooks/purity -- Dynamic Server Component: serialize one request timestamp for identical SSR and hydration.
   const initialNow = Date.now();
-  return <EditionFrame title="Fanta Claus 2026" home hideHeader={!fanta}><Stack spacing={3}><RulesAnnouncement/>{fanta ?? <SecretSantaWelcome headingLevel="h1">
+  return <EditionFrame title="Fanta Claus 2026" home hideHeader={!fanta}><Stack spacing={3}>{results}<RulesAnnouncement/>{fanta ?? <SecretSantaWelcome headingLevel="h1">
     <RegistrationWelcome initialEdition={edition} initialNow={initialNow} signedIn={Boolean(account)} isAdmin={account?.isAdmin ?? false}/>
   </SecretSantaWelcome>}</Stack></EditionFrame>;
 }

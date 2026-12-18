@@ -18,7 +18,8 @@ import GiftDeliveryPreview from '@/components/secret-santa/GiftDeliveryPreview';
 import type {GiftDeliveryStatus} from '@/lib/gift-delivery-contracts';
 import type {VotingAward} from '@/lib/official-voting-contracts';
 import {ProfileVotingCard} from './votazioni/VotingAwards';
-export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview,votingPreview }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]};votingPreview?:{id?:string;awards:VotingAward[]} }) {
+import OfficialResultsCard from '@/components/OfficialResultsCard';
+export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview,votingPreview,resultsPublished=false }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]};votingPreview?:{id?:string;awards:VotingAward[]};resultsPublished?:boolean }) {
   const [account,setAccount]=useState(initialAccount); const [firstName,setFirstName]=useState(''); const [lastName,setLastName]=useState('');
   const [avatarId,setAvatarId]=useState<ChristmasAvatarId | null>(account.profile ? avatarKey(account.profile.avatarId) : null);
   const [editingAvatar,setEditingAvatar]=useState(false);
@@ -60,6 +61,7 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
     {available && <Button disabled={busy || loadingAvatars} onClick={()=>void loadAvatars()}>Aggiorna</Button>}
   </Stack>;
   const content=<Stack spacing={3}>
+    {resultsPublished&&<OfficialResultsCard/>}
     {!account.profile && <Stack component="form" spacing={2} onSubmit={save}>
       <Typography component="h2" variant="h6">Completa il profilo</Typography><TextField required label="Nome" autoComplete="given-name" value={firstName} onChange={e=>setFirstName(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:80}}}/><TextField required label="Cognome" autoComplete="family-name" value={lastName} onChange={e=>setLastName(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:80}}}/>
       {selector}<Button variant="outlined" color="secondary" type="submit" disabled={!canSave}>{saving?'Salvataggio…':'Salva profilo'}</Button>

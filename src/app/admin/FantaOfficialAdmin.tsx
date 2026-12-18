@@ -4,8 +4,10 @@ import { Alert, Button, Chip, Stack, TextField, Typography } from '@mui/material
 import { requestJson } from '@/lib/clientApi';
 import { parseOfficialAdmin, type OfficialAdmin } from '@/lib/fanta-official-contracts';
 import { eventDate, localDate } from '@/components/secret-santa/SecretSantaAdmin';
+import type { VotingAdmin } from '@/lib/official-voting-contracts';
+import OfficialVotingAdmin from './OfficialVotingAdmin';
 
-export default function FantaOfficialAdmin({ initial }: { initial: OfficialAdmin }) {
+export default function FantaOfficialAdmin({ initial, voting }: { initial: OfficialAdmin; voting: VotingAdmin | null }) {
   const [game, setGame] = useState(initial);
   const [deadline, setDeadline] = useState(initial.teamClosesAt ? localDate(initial.teamClosesAt) : '');
   const [saving, setSaving] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState('');
@@ -36,6 +38,7 @@ export default function FantaOfficialAdmin({ initial }: { initial: OfficialAdmin
   }
   return <Stack component="section" spacing={2} sx={{ p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 4 }}>
     <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>Fanta Claus</Typography>
+    {voting&&<OfficialVotingAdmin initial={voting}/>}
     <Stack component="form" spacing={1.5} onSubmit={event => void submit(event)}>
       <TextField required type="datetime-local" label="Scadenza squadre (ora del dispositivo)" value={deadline}
         onChange={event => setDeadline(event.target.value)} disabled={saving} slotProps={{ inputLabel: { shrink: true } }}/>

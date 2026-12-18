@@ -16,9 +16,9 @@ import EditionFrame from '@/components/EditionFrame';
 import ProfileTeamHeader,{type ProfileTeamPreview} from './ProfileTeamHeader';
 import GiftDeliveryPreview from '@/components/secret-santa/GiftDeliveryPreview';
 import type {GiftDeliveryStatus} from '@/lib/gift-delivery-contracts';
-import type {FantaAward} from '@/lib/fanta-contracts';
+import type {VotingAward} from '@/lib/official-voting-contracts';
 import {ProfileVotingCard} from './votazioni/VotingAwards';
-export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview,votingPreview }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]};votingPreview?:{id:string;awards:FantaAward[]} }) {
+export default function ProfileEditor({ initialAccount, edition, initialSimulations = [], trialMode = false,teamPreview,deliveryPreview,votingPreview }: { initialAccount: Account; edition: EditionStatus; initialSimulations?: SimulationSummary[]; trialMode?: boolean;teamPreview?:ProfileTeamPreview;deliveryPreview?:{official:GiftDeliveryStatus|null;simulations:GiftDeliveryStatus[]};votingPreview?:{id?:string;awards:VotingAward[]} }) {
   const [account,setAccount]=useState(initialAccount); const [firstName,setFirstName]=useState(''); const [lastName,setLastName]=useState('');
   const [avatarId,setAvatarId]=useState<ChristmasAvatarId | null>(account.profile ? avatarKey(account.profile.avatarId) : null);
   const [editingAvatar,setEditingAvatar]=useState(false);
@@ -68,7 +68,7 @@ export default function ProfileEditor({ initialAccount, edition, initialSimulati
       <Stack component="form" onSubmit={save} sx={{minHeight:0}}><DialogTitle id="avatar-dialog-title">Cambia avatar</DialogTitle><DialogContent>{selector}</DialogContent><DialogActions><Button disabled={saving} onClick={()=>setEditingAvatar(false)}>Annulla</Button><Button type="submit" variant="contained" sx={fantaPrimaryButtonSx} disabled={!canSave}>{saving?'Salvataggio…':'Salva avatar'}</Button></DialogActions></Stack>
     </Dialog>
     {saved && <Alert severity="success" role="status">{saved}</Alert>}{error && account.profile && !editingAvatar && <Alert severity="error">{error}</Alert>}
-    {account.isAdmin&&votingPreview&&<ProfileVotingCard {...votingPreview}/>}
+    {votingPreview&&<ProfileVotingCard {...votingPreview}/>}
     {!trialMode && !account.participating && edition.registrationsOpen && <Button variant="contained" onClick={()=>void join()} disabled={busy || !account.profile}>Iscriviti al 2026</Button>}
     {account.isAdmin && <Button component={Link} href="/admin" color="secondary">Amministrazione 2026</Button>}
     {account.participating && <Stack id="secret-santa" component="section" spacing={2} sx={{ scrollMarginTop: '6rem' }}>{deliveryPreview?.official&&<GiftDeliveryPreview initial={deliveryPreview.official} endpoint="/api/profile/secret-santa/delivery"/>}<RecipientReveal embedded initiallyClosed/></Stack>}

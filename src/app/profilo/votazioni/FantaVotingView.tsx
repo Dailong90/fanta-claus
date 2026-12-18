@@ -7,30 +7,41 @@ import AvatarImage from '@/components/AvatarImage';
 import AlbumMemberCard from '@/components/team-album/AlbumMemberCard';
 import album from '@/components/team-album/TeamAlbum.module.css';
 import { requestJson } from '@/lib/clientApi';
-import { parseFanta, type AwardCode, type Fanta } from '@/lib/fanta-contracts';
+import { parseFanta, type AwardCode, type Fanta, type FantaPerson } from '@/lib/fanta-contracts';
+import { parseOfficialVoting, type OfficialVoting, type VotingAward as Award } from '@/lib/official-voting-contracts';
 import { useHydrated } from '@/lib/useHydrated';
 import {VotingAward} from './VotingAwards';
 import styles from './Voting.module.css';
 
 const name=(p:{firstName:string;lastName:string})=>`${p.firstName} ${p.lastName}`;
 const date=new Intl.DateTimeFormat('it-IT',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Rome'});
-export default function FantaVotingView({initial,voterId}:{initial:Fanta;voterId:string}) {
-  const [sim,setSim]=useState(initial);
-  const [choices,setChoices]=useState<Partial<Record<AwardCode,string>>>(()=>Object.fromEntries(initial.votes.filter(v=>v.voterId===voterId).map(v=>[v.code,v.targetId])));
+type BallotState={closesAt:string;open:boolean;confirmed:boolean;awards:Award[];participants:FantaPerson[];votes:{code:AwardCode;targetId:string}[];revision:number};
+type Props={initial:Fanta;voterId:string;official?:false}|{initial:OfficialVoting;voterId:string;participants:FantaPerson[];official:true};
+function fromTrial(sim:Fanta,voterId:string):BallotState{return {closesAt:sim.votingClosesAt,open:sim.phase==='votes',confirmed:sim.ballots.some(b=>b.voterId===voterId),awards:sim.awards,participants:sim.participants,votes:sim.votes.filter(v=>v.voterId===voterId),revision:sim.revision};}
+function fromOfficial(value:OfficialVoting,participants:FantaPerson[]):BallotState{return {...value,participants};}
+export default function FantaVotingView(props:Props) {
+  const {voterId}=props;
+  const [sim,setSim]=useState<BallotState>(()=>props.official?fromOfficial(props.initial,props.participants):fromTrial(props.initial,voterId));
+  const [choices,setChoices]=useState<Partial<Record<AwardCode,string>>>(()=>Object.fromEntries(sim.votes.map(v=>[v.code,v.targetId])));
   const [step,setStep]=useState(0),[saving,setSaving]=useState(false),[stale,setStale]=useState(false),[error,setError]=useState('');
   const inFlight=useRef(false),heading=useRef<HTMLHeadingElement>(null),interacted=useRef(false),hydrated=useHydrated();
-  const confirmed=sim.ballots.some(b=>b.voterId===voterId),closed=sim.phase!=='votes';
+  const confirmed=sim.confirmed,closed=!sim.open;
   const people=[...sim.participants].filter(p=>p.id!==voterId).sort((a,b)=>a.lastName.localeCompare(b.lastName,'it')||a.firstName.localeCompare(b.firstName,'it'));
   const complete=sim.awards.every(a=>people.some(p=>p.id===choices[a.code]));
   const review=step===3,award=sim.awards[Math.min(step,2)],disabled=!hydrated||saving||stale||closed||confirmed;
-  const path=`/api/admin/fanta/${sim.id}`;
+  const path=props.official?'/api/fanta/voting':`/api/admin/fanta/${props.initial.id}`;
+  async function loadBallot(method:'GET'|'POST'):Promise<BallotState>{
+    if(props.official){const data=await requestJson(path,parseOfficialVoting,method==='POST'?{method:'POST',body:JSON.stringify({revision:sim.revision,votes:sim.awards.map(a=>({code:a.code,targetId:choices[a.code]}))})}:undefined);if(!data)throw new Error('Votazioni non disponibili.');return fromOfficial(data,props.participants);}
+    const data=await requestJson(path,parseFanta,method==='POST'?{method:'PATCH',body:JSON.stringify({revision:sim.revision,action:'ballot',payload:{voterId,votes:sim.awards.map(a=>({code:a.code,targetId:choices[a.code]}))}})}:undefined);
+    return fromTrial(data,voterId);
+  }
   useEffect(()=>{if(interacted.current)heading.current?.focus();},[step,confirmed,closed]);
   function navigate(next:number) { interacted.current=true;setStep(next); }
   async function submit() {
     if(inFlight.current||disabled||!complete)return;
     inFlight.current=true;setSaving(true);setError('');
     try {
-      const saved=await requestJson(path,parseFanta,{method:'PATCH',body:JSON.stringify({revision:sim.revision,action:'ballot',payload:{voterId,votes:sim.awards.map(a=>({code:a.code,targetId:choices[a.code]}))}})});
+      const saved=await loadBallot('POST');
       interacted.current=true;setSim(saved);
     } catch(e) {setError(e instanceof Error?e.message:'Conferma non riuscita.');setStale(true);}
     finally {inFlight.current=false;setSaving(false);}
@@ -38,8 +49,8 @@ export default function FantaVotingView({initial,voterId}:{initial:Fanta;voterId
   async function reload() {
     if(inFlight.current)return;inFlight.current=true;setSaving(true);
     try {
-      const saved=await requestJson(path,parseFanta);setSim(saved);setStale(false);setError('');
-      if(saved.ballots.some(b=>b.voterId===voterId))setChoices(Object.fromEntries(saved.votes.filter(v=>v.voterId===voterId).map(v=>[v.code,v.targetId])));
+      const saved=await loadBallot('GET');setSim(saved);setStale(false);setError('');
+      if(saved.confirmed)setChoices(Object.fromEntries(saved.votes.map(v=>[v.code,v.targetId])));
     } catch(e) {setError(e instanceof Error?e.message:'Aggiornamento non riuscito.');}
     finally {inFlight.current=false;setSaving(false);}
   }
@@ -57,7 +68,7 @@ export default function FantaVotingView({initial,voterId}:{initial:Fanta;voterId
       <div className={styles.heroMain}>
       <div className={styles.heading}>
       <h1>Votazioni</h1>
-      {!confirmed&&!closed&&<p className={styles.deadline}>Fino al <time dateTime={sim.votingClosesAt}>{date.format(new Date(sim.votingClosesAt))}</time></p>}
+      {!confirmed&&!closed&&<p className={styles.deadline}>Fino al <time dateTime={sim.closesAt}>{date.format(new Date(sim.closesAt))}</time></p>}
       </div>
       {!confirmed&&!closed&&<nav className={styles.awards} aria-label="Premi da votare">{sim.awards.map((a,i)=>{
         const selected=sim.participants.find(p=>p.id===choices[a.code]);

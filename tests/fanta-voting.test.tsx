@@ -37,6 +37,17 @@ it('keeps choices local, excludes self, reviews all three and submits one defini
   finish(new Response(JSON.stringify(confirmed(sim))));await screen.findByRole('heading',{name:'Voti confermati'});
   expect(screen.queryByRole('radio')).toBeNull();expect(screen.queryByRole('button',{name:/Modifica/})).toBeNull();
 });
+it('submits the official ballot without a voter id or simulated game data',async()=>{
+  const sim=trial();
+  const initial={revision:1,closesAt:sim.votingClosesAt,open:true,confirmed:false,awards:sim.awards.map(({code,label})=>({code,label})),votes:[]};
+  const votes=sim.awards.map((a,i)=>({code:a.code,targetId:fantaId(i+2)}));
+  const fetch=vi.fn().mockResolvedValue(new Response(JSON.stringify({...initial,confirmed:true,votes})));vi.stubGlobal('fetch',fetch);
+  render(<FantaVotingView initial={initial} voterId={voterId} participants={sim.participants} official/>);
+  chooseAll();expect(fetch).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Conferma voti definitivi'}));
+  await screen.findByRole('heading',{name:'Voti confermati'});
+  expect(fetch.mock.calls[0][0]).toBe('/api/fanta/voting');
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({revision:1,votes});
+});
 it('supports revising local choices before final confirmation',()=>{
   vi.stubGlobal('fetch',vi.fn());render(<FantaVotingView initial={trial()} voterId={voterId}/>);chooseAll();
   fireEvent.click(screen.getByRole('button',{name:'Modifica voto: Pacco migliore'}));

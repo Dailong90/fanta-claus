@@ -38,6 +38,9 @@ Web app del gioco natalizio Fanta Claus, utilizzata nel 2025 e da preparare per 
 - [Architettura](docs/ARCHITECTURE.md): struttura e flussi effettivamente rilevati.
 - [Audit](docs/AUDIT_REPORT.md): problemi, evidenze, verifiche e limiti dell'analisi.
 - [Roadmap](docs/ROADMAP.md): blocchi di lavoro, dipendenze e criteri di completamento.
+- [Piano risultati 2026](docs/PIANO_RISULTATI_2026.md): stato e prossimo blocco del percorso regali, punteggi, MVP e pubblicazione.
+
+Per il percorso del piano risultati, dopo ogni blocco concluso aggiornare la lista in base alle evidenze e preparare all'utente un prompt dedicato al blocco successivo. Eventuali problemi dei blocchi precedenti hanno priorità; non segnarli come risolti senza verifica. Rispettare le autorizzazioni e i limiti di questa guida.
 
 Il codice corrente è autorevole per il comportamento implementato. I documenti descrivono requisiti, decisioni e stato: non sostituiscono la lettura dei file reali. Le proposte 2026 non sono funzionalità già disponibili.
 

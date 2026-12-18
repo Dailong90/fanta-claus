@@ -51,10 +51,11 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Verificare bonus, malus, esclusione del moltiplicatore del capitano e degli speciali situazionali, punteggi negativi ed ex aequo. Coordinare il blocco con il motore del punto 4.
 - Migrazione `20261218110647_official_mvp.sql` applicata online: deriva gli MVP dai punti individuali dello snapshot al momento del calcolo, senza esporre risultati. Eventuali snapshot precedenti rimangono invariati e risultano da ricalcolare. Verifiche PostgreSQL Docker locali con dati fittizi e rollback passate: bonus e malus, esclusione degli effetti di squadra e del capitano, punteggi negativi e mezzi punti, pari merito, riservatezza e ricalcolo. Dati ufficiali invariati dopo l'applicazione; nessun risultato calcolato.
 
-### 6. Anteprima privata — da realizzare
+### 6. Anteprima privata — in lavorazione
 
 - Prima della pubblicazione, consentire il controllo di classifica, squadre, punteggi dei membri, punteggi individuali e MVP. Gli abbinamenti sono già disponibili secondo le condizioni del punto 3.
-- Concordare gli eventuali dettagli UI ancora aperti. Proteggere l'anteprima anche lato server/database e mantenere privati i risultati per i partecipanti.
+- Decisioni concordate: accesso dalla sezione Fanta dell'admin, esclusivamente con l'account personale autorizzato; mostrare anche bonus, malus e moltiplicatore del capitano. L'anteprima non è disponibile se i risultati devono essere ricalcolati.
+- Migrazione `20261218151914_official_results_preview.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; accesso anonimo escluso. Verifiche mirate superate: PostgreSQL Docker locale con dati fittizi e rollback per permessi, calcolo assente o non aggiornato, dettagli e speciali; test delle schermate e TypeScript. La verifica visiva e di utilizzo resta da effettuare dopo la pubblicazione del codice.
 
 ### 7. Pubblicazione dei risultati — da realizzare
 
@@ -66,16 +67,16 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Consentire la correzione dei dati e un nuovo calcolo, con aggiornamento dei risultati pubblicati. Definire con l'utente gli eventuali dettagli ancora aperti del flusso di ripubblicazione.
 - Verificare che correzioni, ricalcolo e pubblicazione mantengano risultati coerenti e proteggano i dati della partita. L'attuale blocco di scrittura dopo il flag di pubblicazione va affrontato in questo blocco.
 
-## Prompt pronto per il punto 6
+## Prompt pronto per il punto 7
 
 ```text
-Lavora al punto 6 del piano in docs/PIANO_RISULTATI_2026.md: anteprima privata dei risultati Fanta Claus 2026.
+Lavora al punto 7 del piano in docs/PIANO_RISULTATI_2026.md: pubblicazione dei risultati Fanta Claus 2026.
 
 Prima controlla lo stato dei punti precedenti e risolvi con me eventuali problemi che impediscono di proseguire. Leggi AGENTS.md, le specifiche e il codice pertinenti; usa esclusivamente i dati della partita ufficiale e preserva sorteggio, squadre, regali e storico.
 
-Riutilizza il calcolo e l'MVP ufficiali già pubblicati. L'anteprima deve permettermi di controllare privatamente classifica, squadre, punti dei membri, punteggi individuali e tutti gli MVP a pari merito. Non esporre risultati o abbinamenti ai partecipanti prima della pubblicazione; controlla i permessi anche lato server/database e impedisci di usare risultati da ricalcolare.
+Riutilizza il calcolo, l'MVP e l'anteprima privata ufficiali dopo averne verificato lo stato. Pubblica classifica, squadre, punti dei membri, punteggi individuali, tutti gli MVP a pari merito e abbinamenti Secret Santa solo su comando esplicito, impedendo la pubblicazione di risultati da ricalcolare. Mantieni riservati i dati fino alla pubblicazione.
 
-Prima di creare la pagina, chiedimi soltanto i dettagli UI e di accesso non ancora concordati, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md. Non implementare automaticamente pubblicazione o correzioni dopo la pubblicazione, che restano blocchi separati. Risolvi prima eventuali problemi dei blocchi precedenti.
+Prima di creare la pagina, chiedimi soltanto i dettagli UI e di accesso non ancora concordati, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md. Le correzioni dopo la pubblicazione restano un blocco separato. Risolvi prima eventuali problemi dei blocchi precedenti.
 
 Proponi prima i controlli mirati per questo flusso critico, indicando l'impatto atteso sul consumo, e attendi il mio accordo prima di eseguirli. Preferisco il PostgreSQL Docker locale con dati fittizi; non applicare migrazioni o modificare dati sul database remoto senza una mia richiesta esplicita.
 

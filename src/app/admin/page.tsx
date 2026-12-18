@@ -31,5 +31,5 @@ export default async function AdminPage() {
     <Button href="/admin/regali" variant="contained" sx={fantaPrimaryButtonSx}>Registrazione regali</Button>
     {canViewSecretSantaPairs(account) && <Button href="/admin/secret-santa" variant="contained" sx={fantaPrimaryButtonSx}>Secret Santa</Button>}
     <Button href="/admin/regolamento" variant="contained" sx={fantaPrimaryButtonSx}>Regolamento e punteggi</Button>
-  </Stack><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /><FantaOfficialAdmin initial={fanta} voting={voting} score={score}/></EditionFrame>;
+  </Stack><EditionAdmin initialEdition={parseAdminEdition(registration.data)} initialParticipants={parseParticipants(data)} initialSecret={secret} deliveryPreview={canPreviewFanta(account)} /><FantaOfficialAdmin initial={fanta} voting={voting} score={score} canPreview={canViewSecretSantaPairs(account)}/></EditionFrame>;
 }

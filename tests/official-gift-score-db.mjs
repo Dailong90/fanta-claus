@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const mvpMode=process.argv[2]==='--mvp';
+const previewMode=process.argv[2]==='--preview';
+const mvpMode=process.argv[2]==='--mvp'||previewMode;
 const fixtureContainer=mvpMode?undefined:process.argv[2];
 if (fixtureContainer && !/^fanta-claus-score-race-[0-9]+$/.test(fixtureContainer)) throw new Error('Temporary concurrency container required');
 const migration = async file => (await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'))
@@ -228,6 +229,65 @@ const scoringFiles = (await readdir(new URL('../supabase/migrations/', import.me
 if (scoringFiles.length!==1) throw new Error('Exactly one official scoring migration is required');
 const mvpFiles=mvpMode?(await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(file=>file.endsWith('_official_mvp.sql')):[];
 if(mvpMode&&mvpFiles.length!==1)throw new Error('Exactly one official MVP migration is required');
+const previewFiles=previewMode?(await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(file=>file.endsWith('_official_results_preview.sql')):[];
+if(previewMode&&previewFiles.length!==1)throw new Error('Exactly one private preview migration is required');
+const previewChecks=previewMode?`
+${await migration(previewFiles[0])}
+insert into fc_private.auth_bootstrap values ('preview-owner@example.test',now()+interval '1 hour');
+insert into auth.users(id,email,email_confirmed_at) values ('c673253e-8eff-47da-a031-f24dfc976202','preview-owner@example.test',now());
+select set_config('request.jwt.claim.sub','c673253e-8eff-47da-a031-f24dfc976202',true);
+set local role authenticated; select fc_api.create_profile('Preview','Owner','elf'); reset role;
+call fc_private.set_edition_admin('c673253e-8eff-47da-a031-f24dfc976202',2026,true);
+savepoint preview_without_calculation;
+delete from fc_private.fanta_official_score_snapshots;
+set local role authenticated;
+do $$ begin
+  begin perform fc_api.fanta_official_results_preview();raise exception 'Missing calculation accepted';exception when sqlstate 'PT423' then null;end;
+end $$;
+rollback to savepoint preview_without_calculation;
+select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009901',true);set local role authenticated;
+do $$ begin
+  begin perform fc_api.fanta_official_results_preview();raise exception 'Other admin accessed preview';exception when insufficient_privilege then null;end;
+end $$;
+reset role;select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009902',true);set local role authenticated;
+do $$ begin
+  begin perform fc_api.fanta_official_results_preview();raise exception 'Other participant accessed preview';exception when insufficient_privilege then null;end;
+end $$;
+reset role;select set_config('request.jwt.claim.sub','c673253e-8eff-47da-a031-f24dfc976202',true);set local role authenticated;
+do $$ declare r jsonb;begin
+  r:=fc_api.fanta_official_results_preview();
+  if jsonb_array_length(r->'participants')<>8 or jsonb_array_length(r->'teams')<>2 then raise exception 'Missing preview data';end if;
+  if r::text ~* 'recipientId|giverId|voterId|assignments' then raise exception 'Unexpected secret mapping or individual votes';end if;
+  if not exists(select 1 from jsonb_array_elements(r->'participants') p where p->>'mvp'='true') then raise exception 'Missing MVP';end if;
+  if exists(select 1 from jsonb_array_elements(r->'participants') p where (p->>'points')::numeric is distinct from
+    (select coalesce(sum((d->>'points')::numeric),0) from jsonb_array_elements(p->'details') d)) then raise exception 'Individual details do not add up';end if;
+  if not exists(select 1 from jsonb_array_elements(r->'participants') p cross join lateral jsonb_array_elements(p->'details') d
+    where p->>'id'='a1000000-0000-0000-0000-000000009904' and (d->>'points')::numeric=5) then raise exception 'Missing vote award detail';end if;
+  if not exists(select 1 from jsonb_array_elements(r->'teams') t cross join lateral jsonb_array_elements(t->'bonuses') b where b->>'label'='Tombola!') then raise exception 'Missing team bonus detail';end if;
+end $$;
+reset role;call fc_private.set_edition_admin('c673253e-8eff-47da-a031-f24dfc976202',2026,false);
+set local role authenticated;
+do $$ begin
+  begin perform fc_api.fanta_official_results_preview();raise exception 'Former admin accessed preview';exception when insufficient_privilege then null;end;
+end $$;
+reset role;call fc_private.set_edition_admin('c673253e-8eff-47da-a031-f24dfc976202',2026,true);
+update fc_private.fanta_official_gifts set category_key='culture' where giver_id in ('a1000000-0000-0000-0000-000000009903','a1000000-0000-0000-0000-000000009904','a1000000-0000-0000-0000-000000009905');
+update fc_private.fanta_official_gifts set manual_special_keys=array['broken-gift'] where giver_id='a1000000-0000-0000-0000-000000009904';
+set local role authenticated;
+do $$ declare r jsonb;begin
+  begin perform fc_api.fanta_official_results_preview();raise exception 'Stale preview accepted';exception when sqlstate 'PT423' then null;end;
+  perform fc_api.fanta_official_score_calculate();
+  r:=fc_api.fanta_official_results_preview();
+  if not exists(select 1 from jsonb_array_elements(r->'teams') t cross join lateral jsonb_array_elements(t->'members') m where (m->>'clonePoints')::numeric=-2) then raise exception 'Missing clones detail';end if;
+  if not exists(select 1 from jsonb_array_elements(r->'teams') t cross join lateral jsonb_array_elements(t->'members') m where (m->>'patatrac')::numeric<0) then raise exception 'Missing Patatrac detail';end if;
+  if not exists(select 1 from jsonb_array_elements(r->'teams') t cross join lateral jsonb_array_elements(t->'members') m where m->>'captain'='true') then raise exception 'Missing captain detail';end if;
+end $$;
+reset role;
+do $$ begin
+  if has_function_privilege('anon','fc_api.fanta_official_results_preview()','execute') then raise exception 'Anonymous execute allowed';end if;
+end $$;
+select 'Preview checks passed';
+`:'';
 const mvpChecks=mvpMode?`
 create temporary table mvp_snapshot_before as select results from fc_private.fanta_official_score_snapshots;
 ${await migration(mvpFiles[0])}
@@ -256,6 +316,7 @@ do $$ declare r jsonb;begin
   if r->'mvp' is distinct from fc_private.fanta_official_mvp(r->'participants') then raise exception 'Snapshot MVP incorrect';end if;
 end $$;
 select 'MVP checks passed';
+${previewChecks}
 `:'';
 const finalCases=mvpMode?teamCases.replace("select 'Team scoring checks passed';",()=>`${mvpChecks}\nselect 'Team scoring checks passed';`):teamCases;
 const sql = [setup,
@@ -268,5 +329,5 @@ const args = ['--config',resolve('.local/fanta-work/docker'), ...(process.platfo
   'exec','-i',fixtureContainer||'supabase_db_fanta-claus-local','psql','-U','postgres','-d','postgres','-XAtq','-v','ON_ERROR_STOP=1'];
 const result=spawnSync('docker',args,{input:sql,encoding:'utf8',windowsHide:true,maxBuffer:1024*1024});
 if (result.status!==0) { process.stderr.write(result.stderr || String(result.error)); process.exitCode=1; }
-else if (!result.stdout.includes('Team scoring checks passed') || (mvpMode&&!result.stdout.includes('MVP checks passed'))) { console.error('Test did not reach rollback marker'); process.exitCode=1; }
-else console.log(fixtureContainer?'Temporary concurrency fixture ready.':mvpMode?'Official MVP checks passed; transaction rolled back.':'Official scoring checks passed; transaction rolled back.');
+else if (!result.stdout.includes('Team scoring checks passed') || (mvpMode&&!result.stdout.includes('MVP checks passed')) || (previewMode&&!result.stdout.includes('Preview checks passed'))) { console.error('Test did not reach rollback marker'); process.exitCode=1; }
+else console.log(fixtureContainer?'Temporary concurrency fixture ready.':previewMode?'Official private preview checks passed; transaction rolled back.':mvpMode?'Official MVP checks passed; transaction rolled back.':'Official scoring checks passed; transaction rolled back.');

@@ -9,7 +9,7 @@ import OfficialVotingAdmin from './OfficialVotingAdmin';
 import OfficialScoreAdmin from './OfficialScoreAdmin';
 import type {OfficialScoreStatus} from '@/lib/official-scoring-contracts';
 
-export default function FantaOfficialAdmin({ initial, voting, score }: { initial: OfficialAdmin; voting: VotingAdmin | null; score: OfficialScoreStatus }) {
+export default function FantaOfficialAdmin({ initial, voting, score, canPreview }: { initial: OfficialAdmin; voting: VotingAdmin | null; score: OfficialScoreStatus; canPreview: boolean }) {
   const [game, setGame] = useState(initial);
   const [deadline, setDeadline] = useState(initial.teamClosesAt ? localDate(initial.teamClosesAt) : '');
   const [saving, setSaving] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState('');
@@ -41,7 +41,7 @@ export default function FantaOfficialAdmin({ initial, voting, score }: { initial
   return <Stack component="section" spacing={2} sx={{ p: { xs: 2, sm: 3 }, border: '1px solid', borderColor: 'divider', borderRadius: 4 }}>
     <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>Fanta Claus</Typography>
     {voting&&<OfficialVotingAdmin initial={voting}/>}
-    <OfficialScoreAdmin initial={score}/>
+    <OfficialScoreAdmin initial={score} canPreview={canPreview}/>
     <Stack component="form" spacing={1.5} onSubmit={event => void submit(event)}>
       <TextField required type="datetime-local" label="Scadenza squadre (ora del dispositivo)" value={deadline}
         onChange={event => setDeadline(event.target.value)} disabled={saving} slotProps={{ inputLabel: { shrink: true } }}/>

@@ -1,5 +1,7 @@
 # Fanta Claus — specifiche funzionali
 
+**Nomi votazioni — 18 dicembre 2026:** i nomi predefiniti sono «Pacco meglio realizzato» e «Pacco peggio realizzato». Migrazione `20261218141939_official_voting_default_names` applicata; punti predefiniti invariati, nessuna scadenza impostata e nessuna votazione aperta. Superata prova PGlite su nomi, punti, permessi, configurazione esistente e rollback; confermata online l'assenza di configurazioni e schede salvate.
+
 **Anteprima premi delle votazioni — 18 dicembre 2026:** nella sezione Votazioni del regolamento il solo account admin personale vede le categorie e i punti della configurazione ufficiale, riletti a ogni apertura tramite l'API admin. Partecipanti e altri admin mantengono la pagina precedente; pubblicazione generale da concordare dopo il riscontro.
 
 **Anteprima regole dettagliate — 18 dicembre 2026:** il solo account admin personale vede nel profilo e su `/profilo/regole` le categorie con descrizioni e punti, ordinate in bonus, malus e speciali. Le categorie regalo sono ordinate per punteggio decrescente, usando l'ordine admin in caso di parità. Gli altri account continuano a vedere i soli titoli mescolati. L'anteprima rilegge il regolamento ufficiale dal percorso admin a ogni apertura, mostrando soltanto le voci attive; in caso di errore non mostra valori precedenti. Le spiegazioni degli effetti speciali restano nel codice. Pubblicazione agli altri partecipanti da concordare dopo il riscontro dell'utente.

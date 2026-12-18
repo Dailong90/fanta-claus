@@ -8,7 +8,7 @@ import type { Account } from '@/lib/identity-contracts';
 import RulesPage from '@/app/profilo/regole/page';
 import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from '@/app/profilo/regole/rulebook';
 import { fantaFixture, fantaId } from './fanta-fixture';
-import { rulesRegistryFixture } from './rules-registry-fixture';
+import { rulesRegistryFixture, votingRegistryFixture } from './rules-registry-fixture';
 
 vi.mock('@/lib/auth', () => ({ currentAccount: vi.fn() }));
 vi.mock('@/lib/fanta-official', () => ({ availableOfficialFanta: async () => null }));
@@ -22,7 +22,7 @@ const admin: Account = { userId: FANTA_PREVIEW_ACCOUNT_ID, email: 'admin@example
 beforeEach(() => {
   vi.mocked(currentAccount).mockResolvedValue(admin);
   vi.mocked(myFantaPreview).mockResolvedValue({ sim: fantaFixture(), ownerId: fantaId(1) });
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => rulesRegistryFixture() })));
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({ ok: true, json: async () => url.includes('voting') ? votingRegistryFixture() : rulesRegistryFixture() })));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 

@@ -1,5 +1,7 @@
 # Fanta Claus — specifiche funzionali
 
+**Anteprima premi delle votazioni — 18 dicembre 2026:** nella sezione Votazioni del regolamento il solo account admin personale vede le categorie e i punti della configurazione ufficiale, riletti a ogni apertura tramite l'API admin. Partecipanti e altri admin mantengono la pagina precedente; pubblicazione generale da concordare dopo il riscontro.
+
 **Anteprima regole dettagliate — 18 dicembre 2026:** il solo account admin personale vede nel profilo e su `/profilo/regole` le categorie con descrizioni e punti, ordinate in bonus, malus e speciali. Le categorie regalo sono ordinate per punteggio decrescente, usando l'ordine admin in caso di parità. Gli altri account continuano a vedere i soli titoli mescolati. L'anteprima rilegge il regolamento ufficiale dal percorso admin a ogni apertura, mostrando soltanto le voci attive; in caso di errore non mostra valori precedenti. Le spiegazioni degli effetti speciali restano nel codice. Pubblicazione agli altri partecipanti da concordare dopo il riscontro dell'utente.
 
 **Malus ufficiali — 18 dicembre 2026:** aggiornati i valori da −5 a −4, da −4 a −3 e da −3 a −2; «Ce l'ho già!» riguarda chi ha ricevuto lo stesso regalo l'anno scorso. Modifica applicata al regolamento ufficiale non pubblicato, prima di registrare regali, con revisione incrementata; script una tantum in `scripts/update-official-maluses-2026.sql`. I valori predefiniti nella migrazione storica rimangono invariati.

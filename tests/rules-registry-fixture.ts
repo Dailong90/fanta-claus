@@ -14,3 +14,11 @@ export function rulesRegistryFixture() {
     ...map(giftCategories, 'category'), ...map(classicPenalties, 'malus'), ...map([...specialBonuses, ...specialPenalties], 'special'),
   ] };
 }
+
+export function votingRegistryFixture() {
+  return { revision: 1, closesAt: null, openedAt: null, awards: [
+    { code: 'best_wrapping', label: 'Pacco migliore', points: 5 },
+    { code: 'worst_wrapping', label: 'Pacco peggiore', points: -5 },
+    { code: 'most_fitting', label: 'Regalo più azzeccato', points: 10 },
+  ] };
+}

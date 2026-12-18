@@ -3,6 +3,7 @@ import Image from 'next/image';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import RulesBackButton from './RulesBackButton';
 import DetailedRules from './DetailedRules';
+import VotingRules from './VotingRules';
 import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from './rulebook';
 import styles from './Rules.module.css';
 
@@ -78,8 +79,9 @@ export default function RulesContent({ prefetchProfile = true, contentId = 'cont
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">
         <div className={styles.sectionHeading}>
           <h2 id="voting-title">Pronto a votare?</h2>
-          <p>Quando si apriranno le votazioni, la parola passerà a voi: potrai votare un collega per ciascun premio. Cosa votare sarà svelato più avanti. Se più colleghi arriveranno primi a pari voti, ognuno riceverà per intero il bonus o il malus previsto.</p>
+          <p>Quando si apriranno le votazioni, la parola passerà a voi: potrai votare un collega per ciascun premio.{!showDetailedRules && ' Cosa votare sarà svelato più avanti.'} Se più colleghi arriveranno primi a pari voti, ognuno riceverà per intero il bonus o il malus previsto.</p>
         </div>
+        {showDetailedRules && <VotingRules />}
       </section>
 
       <footer className={styles.footer}><RulesBackButton prefetch={prefetchProfile}/></footer>

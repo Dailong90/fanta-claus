@@ -65,7 +65,7 @@ do $$ begin
   if (select count(*) from fc_private.fanta_official_votes)<>3 then raise exception 'Unexpected ballot count'; end if;
 end $$;
 select 'Voting checks passed'; rollback;`;
-const sql=[setup,await migration('20261214225212_fanta_official_teams.sql'),await migration('20261218100234_official_voting.sql'),cases].join('\n');
+const sql=[setup,await migration('20261214225212_fanta_official_teams.sql'),await migration('20261218101834_official_voting.sql'),cases].join('\n');
 const args=['--config',resolve('.local/fanta-work/docker'),...(process.platform==='win32'?['--host','npipe:////./pipe/dockerDesktopLinuxEngine']:[]),'exec','-i','supabase_db_fanta-claus-local','psql','-U','postgres','-d','postgres','-XAtq','-v','ON_ERROR_STOP=1'];
 const result=spawnSync('docker',args,{input:sql,encoding:'utf8',windowsHide:true,maxBuffer:1024*1024});
 if(result.status!==0){process.stderr.write(result.stderr||String(result.error));process.exitCode=1;}

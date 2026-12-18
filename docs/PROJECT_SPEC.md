@@ -1,5 +1,7 @@
 # Fanta Claus — specifiche funzionali
 
+**Anteprima regole dettagliate — 18 dicembre 2026:** il solo account admin personale vede nel profilo e su `/profilo/regole` le categorie con descrizioni e punti, ordinate in bonus, malus e speciali. Gli altri account continuano a vedere i soli titoli mescolati. L'anteprima usa il catalogo `rulebook.ts`, confrontato con i valori ufficiali al momento della modifica: successive modifiche dal pannello non lo aggiornano automaticamente. Pubblicazione agli altri partecipanti da concordare dopo il riscontro dell'utente.
+
 **Malus ufficiali — 18 dicembre 2026:** aggiornati i valori da −5 a −4, da −4 a −3 e da −3 a −2; «Ce l'ho già!» riguarda chi ha ricevuto lo stesso regalo l'anno scorso. Modifica applicata al regolamento ufficiale non pubblicato, prima di registrare regali, con revisione incrementata; script una tantum in `scripts/update-official-maluses-2026.sql`. I valori predefiniti nella migrazione storica rimangono invariati.
 
 **MVP ufficiale — 18 dicembre 2026:** migrazione `20261218110647_official_mvp.sql` applicata. Al calcolo, lo snapshot privato assegna il titolo a tutti i primi per somma di punti individuali del regalo e dei voti, escludendo moltiplicatore del capitano e speciali di squadra. Snapshot preesistenti non vengono modificati e richiedono ricalcolo. Verifiche PostgreSQL Docker con rollback passate; impronte dei dati ufficiali invariate dopo la migrazione, nessun risultato calcolato. Anteprima e pubblicazione rimangono blocchi separati.

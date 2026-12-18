@@ -8,6 +8,8 @@ related_targets:
 
 # Regole nel profilo
 
+Anteprima richiesta il 18 dicembre: soltanto l'admin personale vede, al posto dei titoli mescolati, una lista con descrizioni e punti, divisa nell'ordine bonus, malus e speciali. Agli altri utenti resta la versione precedente; pubblicazione generale da concordare dopo il riscontro.
+
 Target: `src/app/profilo/regole/page.tsx`; collegamento nella hero `ProfileTeamHeader`.
 Modalità: Read. Contenuti richiesti il 10 dicembre 2026: composizione squadra, categorie dei regali e punti; accesso limitato al collaudo admin esistente. Categorie e premi dalla stessa prova personale, senza cataloghi fittizi o nuove regole.
 

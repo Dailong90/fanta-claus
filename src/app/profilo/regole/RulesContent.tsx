@@ -32,7 +32,7 @@ function RuleOrnament({ kind }: { kind: 'bell' | 'bauble' | 'candy' }) {
   </svg>;
 }
 
-export default function RulesContent({ prefetchProfile = true, contentId = 'contenuto' }: { prefetchProfile?: boolean; contentId?: string }) {
+export default function RulesContent({ prefetchProfile = true, contentId = 'contenuto', showDetailedRules = false }: { prefetchProfile?: boolean; contentId?: string; showDetailedRules?: boolean }) {
   return <main id={contentId} className={styles.rules}>
     <header className={styles.hero}>
       <div className={styles.heroInner}>
@@ -63,15 +63,33 @@ export default function RulesContent({ prefetchProfile = true, contentId = 'cont
       <section id="regali" className={styles.gifts} aria-labelledby="gifts-title">
         <div className={styles.sectionHeading}>
           <h2 id="gifts-title">Regali e punti</h2>
-          <p>I regali dei colleghi che hai scelto possono farti guadagnare o perdere punti. Per ogni regalo si applica una sola categoria positiva; sullo stesso regalo possono però aggiungersi categorie negative e speciali. I punti si attribuiscono a chi fa il regalo, non a chi lo riceve. Quanto vale ogni categoria lo sveleremo più avanti: per ora, spazio alle ipotesi!</p>
+          <p>I regali dei colleghi che hai scelto possono farti guadagnare o perdere punti. Per ogni regalo si applica una sola categoria positiva; sullo stesso regalo possono però aggiungersi categorie negative e speciali. I punti si attribuiscono a chi fa il regalo, non a chi lo riceve.{!showDetailedRules && ' Quanto vale ogni categoria lo sveleremo più avanti: per ora, spazio alle ipotesi!'}</p>
         </div>
-        <ul className={styles.wordCloud} aria-label="Bonus, malus e speciali">
+        {showDetailedRules ? <div className={styles.ruleGroups}>
+          {[
+            { title: 'Bonus', kind: 'bonus', rules: giftCategories },
+            { title: 'Malus', kind: 'malus', rules: classicPenalties },
+            { title: 'Speciali', kind: 'special', rules: [...specialBonuses, ...specialPenalties] },
+          ].map(group => <div key={group.title} className={styles.ruleGroup}>
+            <h3 className={`${styles.ruleGroupTitle} ${styles[group.kind]}`}>{group.title}</h3>
+            <ul className={styles.ruleList}>
+              {group.rules.map(rule => <li key={rule.id} className={styles.ruleItem}>
+                <div className={styles.ruleItemHeading}>
+                  <h4>{rule.label}</h4>
+                  {rule.points !== null && <span className={`${styles.rulePoints} ${styles[group.kind]}`}>{rule.points > 0 ? '+' : '−'}{Math.abs(rule.points)} <span>punti</span></span>}
+                </div>
+                <p>{rule.description}</p>
+                {'detail' in rule && <p className={styles.ruleDetail}>{rule.detail}</p>}
+              </li>)}
+            </ul>
+          </div>)}
+        </div> : <ul className={styles.wordCloud} aria-label="Bonus, malus e speciali">
           {ruleNames.map((rule, index) => <li key={rule.id} className={`${styles.word} ${styles[rule.kind]}`}>
               <span className={styles.visuallyHidden}>{rule.kindLabel}: </span>
               <span>{rule.label}</span>
               {ornaments[index] && <span className={`${styles.ornament} ${styles[ornaments[index]]}`} aria-hidden="true"><RuleOrnament kind={ornaments[index]} /></span>}
             </li>)}
-        </ul>
+        </ul>}
       </section>
 
       <section id="votazioni" className={styles.voting} aria-labelledby="voting-title">

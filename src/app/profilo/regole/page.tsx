@@ -11,7 +11,7 @@ export default async function RulesPage() {
   const account = await currentAccount();
   if (!account) redirect('/login');
   const official = await availableOfficialFanta(account);
-  if (official) return <div className={styles.page}><MainNavbar variant="team"/><RulesContent/></div>;
+  if (official) return <div className={styles.page}><MainNavbar variant="team"/><RulesContent showDetailedRules={canPreviewFanta(account)}/></div>;
   if (!canPreviewFanta(account)) redirect('/profilo');
 
   try {
@@ -23,6 +23,6 @@ export default async function RulesPage() {
 
   return <div className={styles.page}>
     <MainNavbar variant="team" />
-    <RulesContent />
+    <RulesContent showDetailedRules />
   </div>;
 }

@@ -10,6 +10,7 @@ import { giftCategories, classicPenalties, specialBonuses, specialPenalties } fr
 import { fantaFixture, fantaId } from './fanta-fixture';
 
 vi.mock('@/lib/auth', () => ({ currentAccount: vi.fn() }));
+vi.mock('@/lib/fanta-official', () => ({ availableOfficialFanta: async () => null }));
 vi.mock('@/lib/fanta-preview', async importOriginal => ({
   ...await importOriginal<typeof import('@/lib/fanta-preview')>(), myFantaPreview: vi.fn(),
 }));
@@ -33,34 +34,30 @@ it.each([
   expect(myFantaPreview).not.toHaveBeenCalled();
 });
 
-it('shows only rule names without revealing points, descriptions or budget', async () => {
+it('shows the detailed rulebook in the personal preview', async () => {
   const sim = fantaFixture();
   sim.categories = [{ id: fantaId(70), label: 'Categoria aggiornata', points: -7 }];
   sim.awards[0] = { code: 'best_wrapping', label: 'Premio aggiornato', points: 12 };
   vi.mocked(myFantaPreview).mockResolvedValue({ sim, ownerId: fantaId(1) });
   render(await RulesPage());
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('RegoleFanta Claus');
-  const cloud = screen.getByRole('list', { name: 'Bonus, malus e speciali' });
-  expect(within(cloud).getAllByRole('listitem')).toHaveLength(26);
+  const gifts = document.getElementById('regali')!;
+  expect(within(gifts).getAllByRole('listitem')).toHaveLength(26);
   for (const rule of [...giftCategories, ...classicPenalties, ...specialBonuses, ...specialPenalties]) {
-    expect(within(cloud).getByText(rule.label)).not.toBeNull();
-    expect(document.body.innerHTML).not.toContain(rule.description);
-    if ('detail' in rule) expect(document.body.innerHTML).not.toContain(rule.detail);
+    expect(within(gifts).getByText(rule.label)).not.toBeNull();
+    expect(within(gifts).getByText(rule.description)).not.toBeNull();
+    if ('detail' in rule) expect(within(gifts).getByText(rule.detail)).not.toBeNull();
   }
-  expect(cloud.textContent).not.toMatch(/[0-9]/);
   expect(screen.getByText('Non dà segni di vita')).not.toBeNull();
   expect(screen.getByText('Patatrac!')).not.toBeNull();
   expect(screen.getByText("Ce l'ho già!")).not.toBeNull();
   expect(screen.queryByText('Categoria aggiornata')).toBeNull();
-  expect(screen.getByText('Premio aggiornato')).not.toBeNull();
-  expect(document.body.textContent).not.toMatch(/[+−-]\d/);
   expect(screen.getByRole('link', { name: 'Torna al profilo' }).getAttribute('href')).toBe('/profilo');
   expect(screen.getByRole('heading', { name: /Nomina il capitano/ }).textContent).toContain('×1,5');
   expect(screen.getByRole('img', { name: /Sette colleghi preparano insieme/ })).not.toBeNull();
   expect(document.body.textContent).not.toContain('20 €');
   expect(screen.getByText(/una sola categoria/)).not.toBeNull();
   expect(screen.queryByText(/il malus più pesante/)).toBeNull();
-  expect(screen.getByText(/tutti i partecipanti a pari merito/)).not.toBeNull();
   expect(document.body.textContent).not.toContain('admin@example.test');
   expect(document.body.textContent).not.toContain('Persona 1');
 });

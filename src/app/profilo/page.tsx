@@ -29,5 +29,5 @@ export default async function ProfiloPage() {
     locked: official.phase !== 'teams', phase: official.phase,
   } : preview ? profileFantaTeam(preview) : undefined;
   const editor=<ProfileEditor key={official?.id ?? preview?.sim.id} initialAccount={account} edition={edition} initialSimulations={simulations} trialMode={!!invitation || simulations.some(s => s.shared)} deliveryPreview={delivery} teamPreview={teamPreview} votingPreview={votingPreview}/>;
-  return official || preview ? <ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent prefetchProfile={false} contentId="regole-contenuto"/></div>}>{editor}</ProfileRulesView> : editor;
+  return official || preview ? <ProfileRulesView rules={<div className={rulesStyles.page}><MainNavbar variant="team"/><RulesContent prefetchProfile={false} contentId="regole-contenuto" showDetailedRules={canPreviewFanta(account)}/></div>}>{editor}</ProfileRulesView> : editor;
 }

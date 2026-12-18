@@ -45,10 +45,11 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 - Votazioni ufficiali pubblicate con migrazione `20261218101834_official_voting` e commit `5a6d81f`. Dopo l'applicazione le impronte di sorteggio, 33 partecipanti, 24 squadre, regali, configurazione e regolamento sono risultate invariate; nessuna votazione è stata aperta. Superati TypeScript, 23 controlli UI e test PostgreSQL locali con rollback. La riapertura di una finestra già chiusa non è disponibile.
 - MVP, anteprima privata, pubblicazione e correzioni dopo la pubblicazione rimangono blocchi successivi.
 
-### 5. MVP — da realizzare
+### 5. MVP — implementato e verificato localmente
 
 - Usare il punteggio individuale secondo le decisioni sopra, separandolo dagli effetti che valgono solo per la squadra. Tutti i partecipanti con il massimo punteggio sono MVP.
 - Verificare bonus, malus, esclusione del moltiplicatore del capitano e degli speciali situazionali, punteggi negativi ed ex aequo. Coordinare il blocco con il motore del punto 4.
+- Preparata la migrazione locale `20261218110044_official_mvp.sql`: deriva gli MVP dai punti individuali dello snapshot al momento del calcolo, senza esporre risultati. Eventuali snapshot precedenti rimangono invariati e risultano da ricalcolare. Verifiche PostgreSQL Docker locali con dati fittizi e rollback passate: bonus e malus, esclusione degli effetti di squadra e del capitano, punteggi negativi e mezzi punti, pari merito, riservatezza e ricalcolo. Non applicata online.
 
 ### 6. Anteprima privata — da realizzare
 

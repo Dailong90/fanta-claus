@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-const fixtureContainer=process.argv[2];
+const mvpMode=process.argv[2]==='--mvp';
+const fixtureContainer=mvpMode?undefined:process.argv[2];
 if (fixtureContainer && !/^fanta-claus-score-race-[0-9]+$/.test(fixtureContainer)) throw new Error('Temporary concurrency container required');
 const migration = async file => (await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'))
   .replace(/^\s*(begin|commit)\s*;\s*$/gim, '');
@@ -225,15 +226,47 @@ rollback;
 
 const scoringFiles = (await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(file=>file.endsWith('_official_scoring.sql'));
 if (scoringFiles.length!==1) throw new Error('Exactly one official scoring migration is required');
+const mvpFiles=mvpMode?(await readdir(new URL('../supabase/migrations/', import.meta.url))).filter(file=>file.endsWith('_official_mvp.sql')):[];
+if(mvpMode&&mvpFiles.length!==1)throw new Error('Exactly one official MVP migration is required');
+const mvpChecks=mvpMode?`
+create temporary table mvp_snapshot_before as select results from fc_private.fanta_official_score_snapshots;
+${await migration(mvpFiles[0])}
+do $$ declare result jsonb;begin
+  if (select results from mvp_snapshot_before) is distinct from (select results from fc_private.fanta_official_score_snapshots) then raise exception 'Previous snapshot changed';end if;
+  result:=fc_private.fanta_official_mvp('[{"id":"a","giftPoints":10,"votePoints":2,"captainMultiplier":1.5},{"id":"b","giftPoints":12,"votePoints":0,"clonePoints":-2},{"id":"c","giftPoints":13,"votePoints":-4}]'::jsonb);
+  if result<>'{"points":12,"winners":["a","b"]}'::jsonb then raise exception 'Wrong tied MVP';end if;
+  result:=fc_private.fanta_official_mvp('[{"id":"a","giftPoints":-12,"votePoints":0},{"id":"b","giftPoints":-5,"votePoints":-2}]'::jsonb);
+  if result<>'{"points":-7,"winners":["b"]}'::jsonb then raise exception 'Wrong negative MVP';end if;
+  result:=fc_private.fanta_official_mvp('[{"id":"a","giftPoints":1,"votePoints":0.5},{"id":"b","giftPoints":1,"votePoints":0}]'::jsonb);
+  if result<>'{"points":1.5,"winners":["a"]}'::jsonb then raise exception 'Wrong half-point MVP';end if;
+  begin perform fc_private.fanta_official_mvp('[{"id":"a","giftPoints":1.25,"votePoints":0}]'::jsonb);raise exception 'Invalid precision accepted';exception when sqlstate 'PT423' then null;end;
+  begin perform fc_private.fanta_official_mvp('[{"id":"a","giftPoints":1,"votePoints":0},{"id":"a","giftPoints":2,"votePoints":0}]'::jsonb);raise exception 'Duplicate participant accepted';exception when sqlstate 'PT423' then null;end;
+  if has_function_privilege('authenticated','fc_private.fanta_official_mvp(jsonb)','execute') or has_function_privilege('anon','fc_private.fanta_official_mvp(jsonb)','execute') then raise exception 'MVP helper exposed';end if;
+end $$;
+select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009901',true);set local role authenticated;
+do $$ declare status jsonb;begin
+  status:=fc_api.fanta_official_score_status();
+  if status<>'{"calculated":true,"current":false}'::jsonb then raise exception 'Old snapshot should require recalculation';end if;
+  status:=fc_api.fanta_official_score_calculate();
+  if status<>'{"calculated":true,"current":true}'::jsonb then raise exception 'Unexpected or sensitive calculation response';end if;
+end $$;
+reset role;
+do $$ declare r jsonb;begin
+  select results into r from fc_private.fanta_official_score_snapshots;
+  if r->'mvp' is distinct from fc_private.fanta_official_mvp(r->'participants') then raise exception 'Snapshot MVP incorrect';end if;
+end $$;
+select 'MVP checks passed';
+`:'';
+const finalCases=mvpMode?teamCases.replace("select 'Team scoring checks passed';",()=>`${mvpChecks}\nselect 'Team scoring checks passed';`):teamCases;
 const sql = [setup,
   await migration('20261214225212_fanta_official_teams.sql'),
   await migration('20261215113305_official_gift_registry_and_rules.sql'),
   await migration('20261218084033_official_gift_registry_by_recipient.sql'),
   await migration('20261218101834_official_voting.sql'),
-  await migration(scoringFiles[0]), cases, fixtureContainer?teamCases.replace(/rollback;\s*$/i,'commit;'):teamCases].join('\n');
+  await migration(scoringFiles[0]), cases, fixtureContainer?finalCases.replace(/rollback;\s*$/i,'commit;'):finalCases].join('\n');
 const args = ['--config',resolve('.local/fanta-work/docker'), ...(process.platform==='win32'?['--host','npipe:////./pipe/dockerDesktopLinuxEngine']:[]),
   'exec','-i',fixtureContainer||'supabase_db_fanta-claus-local','psql','-U','postgres','-d','postgres','-XAtq','-v','ON_ERROR_STOP=1'];
 const result=spawnSync('docker',args,{input:sql,encoding:'utf8',windowsHide:true,maxBuffer:1024*1024});
 if (result.status!==0) { process.stderr.write(result.stderr || String(result.error)); process.exitCode=1; }
-else if (!result.stdout.includes('Team scoring checks passed')) { console.error('Test did not reach rollback marker'); process.exitCode=1; }
-else console.log(fixtureContainer?'Temporary concurrency fixture ready.':'Official scoring checks passed; transaction rolled back.');
+else if (!result.stdout.includes('Team scoring checks passed') || (mvpMode&&!result.stdout.includes('MVP checks passed'))) { console.error('Test did not reach rollback marker'); process.exitCode=1; }
+else console.log(fixtureContainer?'Temporary concurrency fixture ready.':mvpMode?'Official MVP checks passed; transaction rolled back.':'Official scoring checks passed; transaction rolled back.');

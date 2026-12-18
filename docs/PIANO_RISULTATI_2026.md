@@ -61,26 +61,27 @@ Aggiornato il 18 dicembre 2026. Questo piano riguarda **la partita ufficiale**, 
 
 - Pubblicare classifica delle squadre, dettaglio dei punteggi dei membri, punteggi individuali con MVP e sezione degli abbinamenti Secret Santa.
 - Decisioni concordate: pubblicazione unica di risultati e Secret Santa da parte del solo account personale amministratore; lettura per tutti gli utenti autenticati. Card in home e profilo visibili solo dopo la pubblicazione. Nella classifica, i totali sono visibili e le righe aprono i dettagli della squadra o del partecipante, inclusi bonus, malus e moltiplicatore.
+- Aggiornamento richiesto: una sezione MVP dedicata nella classifica e un'anteprima personale con dati di esempio, righe delle squadre apribili e sezione MVP. Superati i controlli mirati di accesso, rendering e apertura delle righe, oltre a TypeScript; rilascio del codice in corso e verifica visiva a cura dell'utente.
 - Migrazione `20261218154237_official_results_publication.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; nessuna pubblicazione avviata e accesso anonimo escluso. Superate le prove locali su accessi, calcolo non aggiornato, pubblicazione congiunta, ripetizione del comando e blocco delle correzioni del registro, con dati fittizi e rollback; superati TypeScript e test mirati di classifica, anteprima, conferma e card. La prova in container isolato ha verificato che la pubblicazione attenda una correzione concorrente annullata e usi dati coerenti. Codice pubblicato con commit `25098ab`, deployment Vercel pronto; verifica visiva e di utilizzo ancora da effettuare.
 - Nei controlli dei percorsi esistenti, un test preesistente della home si aspetta il link «Crea squadra», mentre il componente già presente su `main` mostra «Vai al profilo»; il rilievo è fuori dall'ambito di questo blocco. Gli altri controlli delle stesse due suite sono passati.
 
-### 8. Correzioni dopo la pubblicazione — rilascio del codice in corso
+### 8. Correzioni dopo la pubblicazione — pubblicata
 
 - Consentire la correzione dei dati e un nuovo calcolo, con aggiornamento dei risultati pubblicati. Definire con l'utente gli eventuali dettagli ancora aperti del flusso di ripubblicazione.
 - Verificare che correzioni, ricalcolo e pubblicazione mantengano risultati coerenti e proteggano i dati della partita. L'attuale blocco di scrittura dopo il flag di pubblicazione va affrontato in questo blocco.
 - Decisioni concordate: solo l'account personale amministratore può avviare le correzioni, modificare i regali durante quella fase e ripubblicare; la classifica viene nascosta durante le correzioni fino alla ripubblicazione. Il comando di avvio è nella sezione Fanta dell'amministrazione.
-- Migrazione `20261218155416_official_results_corrections.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; nessuna pubblicazione avviata, accesso anonimo escluso e storico non accessibile direttamente agli utenti. La pubblicazione precedente resta conservata e viene sostituita soltanto alla ripubblicazione. Superate le prove PostgreSQL locali con dati fittizi e rollback su permessi, classifica nascosta, ricalcolo obbligatorio dopo modifiche, ripubblicazione e conservazione della versione precedente; prova di concorrenza superata con avvio correzioni annullato e modifica concorrente bloccata. Superati TypeScript e controlli mirati dell'interfaccia e del registro. Il rilascio del codice è in corso.
+- Migrazione `20261218155416_official_results_corrections.sql` applicata online: conteggi di assegnazioni, squadre, regali e risultati invariati; nessuna pubblicazione avviata, accesso anonimo escluso e storico non accessibile direttamente agli utenti. La pubblicazione precedente resta conservata e viene sostituita soltanto alla ripubblicazione. Superate le prove PostgreSQL locali con dati fittizi e rollback su permessi, classifica nascosta, ricalcolo obbligatorio dopo modifiche, ripubblicazione e conservazione della versione precedente; prova di concorrenza superata con avvio correzioni annullato e modifica concorrente bloccata. Superati TypeScript e controlli mirati dell'interfaccia e del registro. Codice pubblicato con commit `a4d01d6`; verifica visiva e di utilizzo ancora da effettuare.
 
-## Prompt pronto per il punto 8
+## Prompt pronto per una verifica finale
 
 ```text
-Lavora al punto 8 del piano in docs/PIANO_RISULTATI_2026.md: correzioni dopo la pubblicazione dei risultati Fanta Claus 2026.
+Aiutami a preparare una verifica finale dei flussi Fanta Claus 2026 prima della partita, partendo dal piano in docs/PIANO_RISULTATI_2026.md.
 
 Prima controlla lo stato dei punti precedenti e risolvi con me eventuali problemi che impediscono di proseguire. Leggi AGENTS.md, le specifiche e il codice pertinenti; usa esclusivamente i dati della partita ufficiale e preserva sorteggio, squadre, regali e storico.
 
-Verifica prima che la pubblicazione del punto 7 sia completata e risolvi eventuali problemi precedenti. Definiamo insieme come correggere i dati dopo la pubblicazione, ricalcolare e controllare privatamente i risultati e aggiornarli online, preservando la coerenza e i dati ufficiali. La pubblicazione attuale conserva una copia dei risultati e blocca le modifiche al registro.
+Riutilizza le verifiche già documentate e individua solo le lacune concrete dei flussi ufficiali: registro regali, votazioni, calcolo, anteprima, pubblicazione e correzioni. Preserva i dati ufficiali e non aprire le votazioni, registrare regali o pubblicare risultati reali per prova.
 
-Prima di intervenire chiedimi soltanto le decisioni mancanti sul flusso e sulla UI, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md.
+Concorda con me eventuali interventi e le sole decisioni mancanti sulla UI, rispettando le decisioni già prese e le istruzioni UX in AGENTS.md.
 
 Proponi prima i controlli mirati per questo flusso critico, indicando l'impatto atteso sul consumo, e attendi il mio accordo prima di eseguirli. Preferisco il PostgreSQL Docker locale con dati fittizi; non applicare migrazioni o modificare dati sul database remoto senza una mia richiesta esplicita.
 

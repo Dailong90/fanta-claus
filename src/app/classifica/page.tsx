@@ -7,7 +7,7 @@ import {officialFantaRpc} from '@/lib/fanta-official';
 import {parsePublishedResults,resultsPublished} from '@/lib/official-publication';
 import LeaderboardPreview from './LeaderboardPreview';
 import {canPreviewFanta,myFantaPreview,demoFantaTeam} from '@/lib/fanta-preview';
-import {leaderboardExample} from './preview-data';
+import {resultsExample} from './preview-data';
 import {ApiError} from '@/lib/api';
 
 export const dynamic='force-dynamic';
@@ -16,18 +16,21 @@ const nameOrder=(a:{firstName:string;lastName:string},b:{firstName:string;lastNa
 
 export default async function ClassificaPage(){
   const account=await currentAccount();if(!account)redirect('/login');
-  if(!await resultsPublished()){
+  const published=await resultsPublished();
+  let data:ReturnType<typeof parsePublishedResults>;
+  if(!published){
     if(canPreviewFanta(account)&&account.profile){
       let total=39.5;
       try{total=demoFantaTeam(await myFantaPreview(account)).result.total;}
       catch(error){if(!(error instanceof ApiError)||![403,404].includes(error.status))throw error;}
-      return <LeaderboardPreview preview people={leaderboardExample({...account.profile,points:total})}/>;
+      data=resultsExample({...account.profile,points:total});
+    }else{
+      return <><MainNavbar/><EditionFrame title="Classifica 2026"><Typography>Classifica non ancora pubblicata.</Typography></EditionFrame></>;
     }
-    return <><MainNavbar/><EditionFrame title="Classifica 2026"><Typography>Classifica non ancora pubblicata.</Typography></EditionFrame></>;
-  }
-  const {results,secretSantas}=parsePublishedResults(await officialFantaRpc('fanta_official_published_results'));
+  }else data=parsePublishedResults(await officialFantaRpc('fanta_official_published_results'));
+  const {results,secretSantas}=data;
   const teams=[...results.teams].sort((a,b)=>b.points-a.points||nameOrder(a,b));
-  const people=teams.map(t=>({id:t.ownerId,firstName:t.firstName,lastName:t.lastName,avatarId:t.avatarId,points:t.points,isMe:t.ownerId===account.userId}));
+  const people=teams.map(t=>({id:t.ownerId,firstName:t.firstName,lastName:t.lastName,avatarId:t.avatarId,points:t.points,isMe:t.ownerId===(published?account.userId:'me')}));
   const participants=[...results.participants].sort((a,b)=>b.points-a.points||nameOrder(a,b));
   const signed=(n:number)=>`${n>0?'+':''}${format.format(n)}`;
   const teamDetails=Object.fromEntries(teams.map(team=>[team.ownerId,<Box key={team.ownerId} sx={{p:2}}>
@@ -39,8 +42,12 @@ export default async function ClassificaPage(){
       {member.patatrac!==0&&<Typography variant="body2">{results.patatracLabel}: {signed(member.patatrac)}</Typography>}
     </Box>)}</Stack>{team.bonuses.map((bonus,i)=><Typography key={i} sx={{mt:1}}>{bonus.label}: {signed(bonus.points)}</Typography>)}
   </Box>]));
-  return <LeaderboardPreview people={people} teamDetails={teamDetails}>
+  return <LeaderboardPreview preview={!published} people={people} teamDetails={teamDetails}>
     <Stack spacing={4} sx={{mt:5}}>
+      <Box component="section" aria-labelledby="mvp-heading">
+        <Typography id="mvp-heading" component="h2" variant="h5" fontWeight={800} mb={2}>MVP</Typography>
+        <Stack divider={<Divider flexItem/>}>{participants.filter(person=>person.mvp).map(person=><Stack key={person.id} direction="row" alignItems="center" spacing={1} sx={{py:1.5}}><Typography sx={{flex:1}} fontWeight={700}>{person.firstName} {person.lastName}</Typography><Typography fontWeight={700}>{format.format(person.points)} punti</Typography></Stack>)}</Stack>
+      </Box>
       <Box component="section" aria-labelledby="participants-heading">
         <Typography id="participants-heading" component="h2" variant="h5" fontWeight={800} mb={2}>Partecipanti</Typography>
         <Stack divider={<Divider flexItem/>}>{participants.map(person=><Box component="details" key={person.id}>

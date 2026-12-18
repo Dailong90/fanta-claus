@@ -54,7 +54,7 @@ export default function LeaderboardPreview({people,children,teamDetails,preview=
       <div className={styles.standingsInner}>
         <h2 id="standings-title">La classifica</h2>
         <ol className={styles.ranking}>
-          {(preview?people.slice(3):people).map(person=>preview
+          {(preview&&!teamDetails?people.slice(3):people).map(person=>preview&&!teamDetails
             ? <li key={person.id} className={`${styles.row} ${person.isMe?styles.myRow:''}`} aria-current={person.isMe?'true':undefined}>{rowContents(person)}</li>
             : <li key={person.id}><details><summary className={`${styles.row} ${person.isMe?styles.myRow:''}`} aria-current={person.isMe?'true':undefined}>{rowContents(person)}</summary>{teamDetails?.[person.id]}</details></li>)}
         </ol>

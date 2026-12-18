@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import RulesBackButton from './RulesBackButton';
+import DetailedRules from './DetailedRules';
 import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from './rulebook';
 import styles from './Rules.module.css';
 
@@ -65,25 +66,7 @@ export default function RulesContent({ prefetchProfile = true, contentId = 'cont
           <h2 id="gifts-title">Regali e punti</h2>
           <p>I regali dei colleghi che hai scelto possono farti guadagnare o perdere punti. Per ogni regalo si applica una sola categoria positiva; sullo stesso regalo possono però aggiungersi categorie negative e speciali. I punti si attribuiscono a chi fa il regalo, non a chi lo riceve.{!showDetailedRules && ' Quanto vale ogni categoria lo sveleremo più avanti: per ora, spazio alle ipotesi!'}</p>
         </div>
-        {showDetailedRules ? <div className={styles.ruleGroups}>
-          {[
-            { title: 'Bonus', kind: 'bonus', rules: giftCategories },
-            { title: 'Malus', kind: 'malus', rules: classicPenalties },
-            { title: 'Speciali', kind: 'special', rules: [...specialBonuses, ...specialPenalties] },
-          ].map(group => <div key={group.title} className={styles.ruleGroup}>
-            <h3 className={`${styles.ruleGroupTitle} ${styles[group.kind]}`}>{group.title}</h3>
-            <ul className={styles.ruleList}>
-              {group.rules.map(rule => <li key={rule.id} className={styles.ruleItem}>
-                <div className={styles.ruleItemHeading}>
-                  <h4>{rule.label}</h4>
-                  {rule.points !== null && <span className={`${styles.rulePoints} ${styles[group.kind]}`}>{rule.points > 0 ? '+' : '−'}{Math.abs(rule.points)} <span>punti</span></span>}
-                </div>
-                <p>{rule.description}</p>
-                {'detail' in rule && <p className={styles.ruleDetail}>{rule.detail}</p>}
-              </li>)}
-            </ul>
-          </div>)}
-        </div> : <ul className={styles.wordCloud} aria-label="Bonus, malus e speciali">
+        {showDetailedRules ? <DetailedRules /> : <ul className={styles.wordCloud} aria-label="Bonus, malus e speciali">
           {ruleNames.map((rule, index) => <li key={rule.id} className={`${styles.word} ${styles[rule.kind]}`}>
               <span className={styles.visuallyHidden}>{rule.kindLabel}: </span>
               <span>{rule.label}</span>

@@ -8,6 +8,7 @@ import type { Account } from '@/lib/identity-contracts';
 import RulesPage from '@/app/profilo/regole/page';
 import { giftCategories, classicPenalties, specialBonuses, specialPenalties } from '@/app/profilo/regole/rulebook';
 import { fantaFixture, fantaId } from './fanta-fixture';
+import { rulesRegistryFixture } from './rules-registry-fixture';
 
 vi.mock('@/lib/auth', () => ({ currentAccount: vi.fn() }));
 vi.mock('@/lib/fanta-official', () => ({ availableOfficialFanta: async () => null }));
@@ -21,8 +22,9 @@ const admin: Account = { userId: FANTA_PREVIEW_ACCOUNT_ID, email: 'admin@example
 beforeEach(() => {
   vi.mocked(currentAccount).mockResolvedValue(admin);
   vi.mocked(myFantaPreview).mockResolvedValue({ sim: fantaFixture(), ownerId: fantaId(1) });
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => rulesRegistryFixture() })));
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 it.each([
   { account: null, target: '/login' },
@@ -40,13 +42,14 @@ it('shows the detailed rulebook in the personal preview', async () => {
   sim.awards[0] = { code: 'best_wrapping', label: 'Premio aggiornato', points: 12 };
   vi.mocked(myFantaPreview).mockResolvedValue({ sim, ownerId: fantaId(1) });
   render(await RulesPage());
+  await screen.findByText('Vietato ai minori');
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('RegoleFanta Claus');
   const gifts = document.getElementById('regali')!;
   expect(within(gifts).getAllByRole('listitem')).toHaveLength(26);
   for (const rule of [...giftCategories, ...classicPenalties, ...specialBonuses, ...specialPenalties]) {
     expect(within(gifts).getByText(rule.label)).not.toBeNull();
-    expect(within(gifts).getByText(rule.description)).not.toBeNull();
-    if ('detail' in rule) expect(within(gifts).getByText(rule.detail)).not.toBeNull();
+    if ('detail' in rule) expect(gifts.textContent).toContain(rule.detail);
+    else expect(within(gifts).getByText(rule.description)).not.toBeNull();
   }
   expect(screen.getByText('Non dà segni di vita')).not.toBeNull();
   expect(screen.getByText('Patatrac!')).not.toBeNull();

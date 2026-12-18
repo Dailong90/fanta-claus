@@ -14,7 +14,7 @@ export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }
   const [registry, setRegistry] = useState(initial), [selected, setSelected] = useState<string|null>(null);
   const [filter, setFilter] = useState<Filter>('all'), [search, setSearch] = useState(''), [busy, setBusy] = useState(false);
   const [error, setError] = useState(''), [conflict, setConflict] = useState(false), [saved, setSaved] = useState(''), [form, setForm] = useState(EMPTY);
-  const records = useMemo(() => new Map(registry.gifts.map(g => [g.giverId,g])), [registry.gifts]);
+  const records = useMemo(() => new Map(registry.gifts.map(g => [g.recipientId,g])), [registry.gifts]);
   const person = registry.participants.find(p => p.id === selected);
   const base = selected ? records.get(selected) : undefined;
   const isDirty = selected !== null && JSON.stringify(form) !== JSON.stringify(base ? { delivery: base.delivery, categoryKey: base.categoryKey ?? '', notes: base.notes, malusKeys: base.malusKeys, manualSpecialKeys: base.manualSpecialKeys, confirmMissing: base.delivery === 'not_delivered' } : EMPTY);
@@ -49,7 +49,7 @@ export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }
     setBusy(true); setError(''); setConflict(false); setSaved('');
     try {
       const next = await requestJson('/api/admin/gift-registry', parseGiftRegistry, { method: 'PUT', body: JSON.stringify({
-        giverId: selected, delivery: form.delivery, categoryKey: form.delivery === 'delivered' ? form.categoryKey : null,
+        recipientId: selected, delivery: form.delivery, categoryKey: form.delivery === 'delivered' ? form.categoryKey : null,
         notes: form.notes, malusKeys: form.delivery === 'delivered' ? form.malusKeys : [], manualSpecialKeys: form.delivery === 'delivered' ? form.manualSpecialKeys : [], revision: base?.revision ?? null,
       }) });
       setRegistry(next); setSelected(null); setSaved('Registrazione salvata.');
@@ -59,14 +59,14 @@ export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }
   async function reloadConflict() {
     if(!selected||busy||!window.confirm('Caricare l’ultima registrazione salvata e sostituire le modifiche locali?'))return;
     setBusy(true);setError('');
-    try { const latest=await requestJson('/api/admin/gift-registry',parseGiftRegistry);setRegistry(latest);const current=latest.gifts.find(g=>g.giverId===selected);setForm(current?{delivery:current.delivery,categoryKey:current.categoryKey??'',notes:current.notes,malusKeys:current.malusKeys,manualSpecialKeys:current.manualSpecialKeys,confirmMissing:current.delivery==='not_delivered'}:EMPTY);setConflict(false); }
+    try { const latest=await requestJson('/api/admin/gift-registry',parseGiftRegistry);setRegistry(latest);const current=latest.gifts.find(g=>g.recipientId===selected);setForm(current?{delivery:current.delivery,categoryKey:current.categoryKey??'',notes:current.notes,malusKeys:current.malusKeys,manualSpecialKeys:current.manualSpecialKeys,confirmMissing:current.delivery==='not_delivered'}:EMPTY);setConflict(false); }
     catch(reason){setError(reason instanceof Error?reason.message:'Aggiornamento non riuscito.');}
     finally{setBusy(false);}
   }
 
   if (!person) return <Stack spacing={2}>
     <Stack direction={{xs:'column',sm:'row'}} gap={1} alignItems={{sm:'center'}}>
-      <Box sx={{flex:1,minWidth:0}}><Typography component="h2" sx={{fontSize:'1rem',fontWeight:700}}>Partecipanti</Typography><Typography color="text.secondary" sx={{fontSize:'.875rem',overflowWrap:'anywhere'}}>{registry.participants.length} totali · {registered} registrati · {remaining} rimanenti</Typography></Box>
+      <Box sx={{flex:1,minWidth:0}}><Typography component="h2" sx={{fontSize:'1rem',fontWeight:700}}>Destinatari</Typography><Typography color="text.secondary" sx={{fontSize:'.875rem',overflowWrap:'anywhere'}}>{registry.participants.length} totali · {registered} registrati · {remaining} rimanenti</Typography></Box>
       <TextField size="small" label="Cerca nome o cognome" value={search} onChange={e=>setSearch(e.target.value)} inputProps={{'aria-label':'Cerca per nome e cognome'}} sx={{width:{xs:'100%',sm:260}}}/>
     </Stack>
     <LinearProgress variant="determinate" value={registry.participants.length ? registered/registry.participants.length*100 : 0} aria-label="Avanzamento registrazioni"/>
@@ -108,7 +108,7 @@ export default function GiftRegistryAdmin({ initial }: { initial: GiftRegistry }
           slotProps={{inputLabel:{shrink:true},select:{displayEmpty:true,renderValue:(value:unknown)=>{const category=categories.find(r=>r.key===value);return category?<Box sx={{minWidth:0}}><Typography component="span" sx={{display:'block',fontSize:'1rem',fontWeight:700,lineHeight:1.4,color:'#14532d'}}>{category.description}</Typography><Typography component="span" sx={{display:'block',fontSize:'.875rem',lineHeight:1.4,color:'#7c2d12'}}>{category.label}</Typography></Box>:<Box component="span" sx={{color:'#713f12'}}>Seleziona una categoria</Box>;},MenuProps:{slotProps:{paper:{sx:{maxWidth:'calc(100vw - 32px)',width:{xs:'calc(100vw - 32px)',sm:480},maxHeight:'min(65vh, 560px)'},},list:{sx:{p:0}}}}}}}>
           {categories.map(r=><MenuItem key={r.key} value={r.key} sx={{whiteSpace:'normal',overflowWrap:'anywhere',alignItems:'flex-start',py:1.5,borderBottom:'1px solid #e5e7eb','&.Mui-selected':{bgcolor:'#dcfce7'},'&.Mui-selected:hover':{bgcolor:'#bbf7d0'}}}><Box sx={{minWidth:0}}><Typography sx={{fontSize:'1rem',fontWeight:700,lineHeight:1.4,color:'#14532d'}}>{r.description}</Typography><Typography sx={{fontSize:'.875rem',lineHeight:1.4,color:'#7c2d12',mt:.25}}>{r.label}</Typography></Box></MenuItem>)}
         </TextField>
-        <TextField label="Note" multiline minRows={2} maxRows={4} value={form.notes} onChange={e=>setField('notes',e.target.value.slice(0,1000))} placeholder="Facoltative" inputProps={{maxLength:1000}}/>
+        <TextField label="Regalo ricevuto" multiline minRows={2} maxRows={4} value={form.notes} onChange={e=>setField('notes',e.target.value.slice(0,1000))} placeholder="Facoltativo" inputProps={{maxLength:1000}}/>
         <Box sx={{minWidth:0}}><Typography component="h3" sx={{fontSize:'1rem',fontWeight:700,mb:.5}}>Malus</Typography><Stack divider={<Divider flexItem/>}>{maluses.map(r=><FormControlLabel key={r.key} sx={{m:0,minWidth:0,minHeight:52,alignItems:'flex-start',py:.5,'& .MuiFormControlLabel-label':{minWidth:0,overflowWrap:'anywhere'}}} control={<Checkbox checked={form.malusKeys.includes(r.key)} onChange={()=>setField('malusKeys',ids(form.malusKeys,r.key))}/>} label={<Box sx={{py:.5}}><Typography sx={{fontSize:'1rem',lineHeight:1.4}}>{r.label}</Typography><Typography variant="body2" color="text.secondary" sx={{lineHeight:1.4}}>{r.description}</Typography></Box>}/>)}</Stack></Box>
         <Box sx={{minWidth:0}}><Typography component="h3" sx={{fontSize:'1rem',fontWeight:700,mb:.5}}>Speciali manuali</Typography><Stack divider={<Divider flexItem/>}>{manual.map(r=><FormControlLabel key={r.key} sx={{m:0,minWidth:0,minHeight:52,alignItems:'flex-start',py:.5,'& .MuiFormControlLabel-label':{minWidth:0,overflowWrap:'anywhere'}}} control={<Checkbox checked={form.manualSpecialKeys.includes(r.key)} onChange={()=>setField('manualSpecialKeys',ids(form.manualSpecialKeys,r.key))}/>} label={<Box sx={{py:.5}}><Typography sx={{fontSize:'1rem',lineHeight:1.4}}>{r.label}</Typography><Typography variant="body2" color="text.secondary" sx={{lineHeight:1.4}}>{r.description}</Typography></Box>}/>)}</Stack></Box>
       </>}

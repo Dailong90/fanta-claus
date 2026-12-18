@@ -7,7 +7,7 @@ export type RuleKind = 'category' | 'malus' | 'special';
 export type RuleContent = { key: string; kind: RuleKind; label: string; description: string; active: boolean; order: number };
 export type GiftRule = RuleContent;
 export type OfficialRule = RuleContent & { points: number | null; threshold: number | null };
-export type GiftRecord = { giverId: string; delivery: 'delivered' | 'not_delivered'; categoryKey: string | null; notes: string; malusKeys: string[]; manualSpecialKeys: string[]; revision: number };
+export type GiftRecord = { recipientId: string; delivery: 'delivered' | 'not_delivered'; categoryKey: string | null; notes: string; malusKeys: string[]; manualSpecialKeys: string[]; revision: number };
 export type GiftRegistry = { revision: number; published: boolean; exchangeStarted: boolean; participants: RegistryPerson[]; gifts: GiftRecord[]; rules: GiftRule[] };
 export type RulesRegistry = { revision: number; published: boolean; exchangeStarted: boolean; rules: OfficialRule[] };
 
@@ -30,8 +30,8 @@ function content(v: unknown, hideEffects = false): RuleContent {
 }
 function gift(v: unknown): GiftRecord {
   const r = obj(v);
-  if (!isUuid(r.giverId) || !['delivered','not_delivered'].includes(String(r.delivery)) || (r.categoryKey !== null && typeof r.categoryKey !== 'string')) bad();
-  return { giverId: r.giverId, delivery: r.delivery as GiftRecord['delivery'], categoryKey: r.categoryKey as string | null,
+  if (!isUuid(r.recipientId) || !['delivered','not_delivered'].includes(String(r.delivery)) || (r.categoryKey !== null && typeof r.categoryKey !== 'string')) bad();
+  return { recipientId: r.recipientId, delivery: r.delivery as GiftRecord['delivery'], categoryKey: r.categoryKey as string | null,
     notes: typeof r.notes === 'string' ? r.notes : bad(), malusKeys: list(r.malusKeys, x => text(x,40)),
     manualSpecialKeys: list(r.manualSpecialKeys, x => text(x,40)), revision: integer(r.revision,1) };
 }
@@ -48,7 +48,7 @@ export function parseGiftRegistry(v: unknown): GiftRegistry {
   const r = obj(v), base = registryBase(v,true);
   if (typeof r.exchangeStarted !== 'boolean') bad();
   const gifts = list(r.gifts, gift);
-  if (new Set(gifts.map(x => x.giverId)).size !== gifts.length || gifts.some(x => !base.participants.some(p => p.id === x.giverId))) bad();
+  if (new Set(gifts.map(x => x.recipientId)).size !== gifts.length || gifts.some(x => !base.participants.some(p => p.id === x.recipientId))) bad();
   return { ...base, exchangeStarted: r.exchangeStarted, gifts, rules: base.rules };
 }
 export function parseRulesRegistry(v: unknown): RulesRegistry {

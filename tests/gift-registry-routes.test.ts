@@ -24,6 +24,16 @@ it('returns no points or scoring data to the gift registration client',async()=>
   expect(JSON.stringify(body)).not.toMatch(/[+]4/);
 });
 
+it('returns recipient facts without forwarding an unexpected giver field',async()=>{
+  const data={...raw(),gifts:[{recipientId:id,giverId:'81000000-0000-0000-0000-000000000002',delivery:'delivered',categoryKey:'culture',notes:'Libro',malusKeys:[],manualSpecialKeys:[],revision:1}]};
+  state.rpc.mockResolvedValue(data);
+  const response=await GET(new Request('https://game.test/api/admin/gift-registry'));
+  const body=await response.json();
+  expect(response.status).toBe(200);
+  expect(body.gifts[0].recipientId).toBe(id);
+  expect(body.gifts[0]).not.toHaveProperty('giverId');
+});
+
 it('keeps the rule editor payload separate from participant and gift facts',async()=>{
   const response=await GET_RULES(new Request('https://game.test/api/admin/gift-rules'));
   expect(response.status).toBe(200);
@@ -33,14 +43,15 @@ it('keeps the rule editor payload separate from participant and gift facts',asyn
 });
 
 it('validates and delegates a participant fact with optimistic revision',async()=>{
-  const response=await PUT(req({giverId:id,delivery:'delivered',categoryKey:'culture',notes:'Libro',malusKeys:['price-tag'],manualSpecialKeys:['greeting-card'],revision:4}));
+  const response=await PUT(req({recipientId:id,delivery:'delivered',categoryKey:'culture',notes:'Libro',malusKeys:['price-tag'],manualSpecialKeys:['greeting-card'],revision:4}));
   expect(response.status).toBe(200);
-  expect(state.rpc).toHaveBeenCalledWith('fanta_official_gift_save',{p_giver:id,p_delivery:'delivered',p_category:'culture',p_notes:'Libro',p_malus:['price-tag'],p_specials:['greeting-card'],p_revision:4});
+  expect(state.rpc).toHaveBeenCalledWith('fanta_official_gift_save',{p_recipient:id,p_delivery:'delivered',p_category:'culture',p_notes:'Libro',p_malus:['price-tag'],p_specials:['greeting-card'],p_revision:4});
 });
 
 it('rejects duplicate selections, extra fields and non-admin callers',async()=>{
-  expect((await PUT(req({giverId:id,delivery:'delivered',categoryKey:'culture',notes:'',malusKeys:['price-tag','price-tag'],manualSpecialKeys:[],revision:null}))).status).toBe(400);
-  expect((await PUT(req({giverId:id,delivery:'delivered',categoryKey:'culture',notes:'',malusKeys:[],manualSpecialKeys:[],revision:null,ownerId:id}))).status).toBe(400);
+  expect((await PUT(req({recipientId:id,delivery:'delivered',categoryKey:'culture',notes:'',malusKeys:['price-tag','price-tag'],manualSpecialKeys:[],revision:null}))).status).toBe(400);
+  expect((await PUT(req({recipientId:id,delivery:'delivered',categoryKey:'culture',notes:'',malusKeys:[],manualSpecialKeys:[],revision:null,ownerId:id}))).status).toBe(400);
+  expect((await PUT(req({recipientId:id,giverId:id,delivery:'delivered',categoryKey:'culture',notes:'',malusKeys:[],manualSpecialKeys:[],revision:null}))).status).toBe(400);
   state.admin=false;
   expect((await GET(new Request('https://game.test/api/admin/gift-registry'))).status).toBe(403);
   expect(state.rpc).not.toHaveBeenCalled();

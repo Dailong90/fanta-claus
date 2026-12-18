@@ -19,7 +19,7 @@ export default function RulesAdmin({ initial }: { initial: RulesRegistry }) {
   const locked = server.exchangeStarted;
   const immutable = locked || server.published;
   const valid = draft.every(r=>r.label.trim().length>0 && r.label.length<=100 && r.description.trim().length>0 && r.description.length<=400
-    && (r.points===null || (Number.isFinite(r.points)&&Math.abs(r.points)<=999999)) && (r.kind==='special'||r.points!==null)
+    && (r.points===null || (Number.isInteger(r.points)&&Math.abs(r.points)<=999999)) && (r.kind==='special'||r.points!==null)
     && (r.threshold===null || (Number.isInteger(r.threshold)&&r.threshold>0&&r.threshold<=100)) && Number.isInteger(r.order)&&r.order>=0&&r.order<=999)
     && new Set(draft.map(r=>r.key)).size===draft.length;
   function change(key: string, update: Partial<OfficialRule>) { setDraft(current=>current.map(r=>r.key===key?{...r,...update}:r)); setSaved(''); }
@@ -51,7 +51,7 @@ export default function RulesAdmin({ initial }: { initial: RulesRegistry }) {
         </Stack>
         <TextField label="Descrizione" value={rule.description} onChange={e=>change(rule.key,{description:e.target.value})} disabled={immutable} size="small" fullWidth multiline minRows={2} sx={{mt:1.25}}/>
         <Stack direction={{xs:'column',sm:'row'}} gap={1} mt={1.25}>
-          <TextField label={rule.kind==='special'?'Valore numerico':'Punti'} type="number" value={rule.points ?? ''} onChange={e=>change(rule.key,{points:e.target.value===''?null:Number(e.target.value)})} inputProps={{step:'0.1'}} disabled={server.published} size="small" sx={{width:{xs:'100%',sm:180}}}/>
+          <TextField label={rule.kind==='special'?'Valore numerico':'Punti'} type="number" value={rule.points ?? ''} onChange={e=>change(rule.key,{points:e.target.value===''?null:Number(e.target.value)})} inputProps={{step:1}} disabled={server.published} size="small" sx={{width:{xs:'100%',sm:180}}}/>
           {rule.key==='clones' && <TextField label="Soglia" type="number" value={rule.threshold ?? ''} onChange={e=>change(rule.key,{threshold:e.target.value===''?null:Number(e.target.value)})} inputProps={{step:1,min:1,max:100}} disabled={server.published} size="small" sx={{width:{xs:'100%',sm:180}}}/>}
         </Stack>
       </Box>)}

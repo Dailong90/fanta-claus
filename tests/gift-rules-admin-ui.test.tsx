@@ -36,6 +36,14 @@ it('prevents structural changes after registration while leaving numeric values 
   expect((screen.getByRole('button',{name:'Salva regolamento'}) as HTMLButtonElement).disabled).toBe(false);
 });
 
+it('prevents saving fractional base points without rounding them',()=>{
+  render(<RulesAdmin initial={initial()}/>);
+  fireEvent.change(screen.getByLabelText('Punti'),{target:{value:'9.5'}});
+  expect((screen.getByLabelText('Punti') as HTMLInputElement).value).toBe('9.5');
+  expect((screen.getByRole('button',{name:'Salva regolamento'}) as HTMLButtonElement).disabled).toBe(true);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
 it('limits automatic special editing to the coded threshold field',()=>{
   render(<RulesAdmin initial={initial()}/>);
   fireEvent.click(screen.getByRole('tab',{name:'Speciali'}));

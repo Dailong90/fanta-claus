@@ -20,7 +20,7 @@ export const PUT = api(async (req: Request) => {
         || typeof r.key !== 'string' || typeof r.kind !== 'string' || typeof r.label !== 'string' || r.label.trim().length < 1 || r.label.length > 100
         || typeof r.description !== 'string' || r.description.trim().length < 1 || r.description.length > 400
         || typeof r.active !== 'boolean' || typeof r.order !== 'number' || !Number.isInteger(r.order) || r.order < 0 || r.order > 999
-        || (r.points !== null && (typeof r.points !== 'number' || !Number.isFinite(r.points) || Math.abs(r.points) > 999999))
+        || (r.points !== null && (typeof r.points !== 'number' || !Number.isInteger(r.points) || Math.abs(r.points) > 999999))
         || (r.threshold !== null && (typeof r.threshold !== 'number' || !Number.isInteger(r.threshold) || r.threshold < 1 || r.threshold > 100))) throw new ApiError(400, 'Voce del regolamento non valida.');
   }
   return json(parseRulesRegistry(await officialFantaRpc('fanta_official_rules_save', { p_revision: body.revision, p_rules: body.rules })));

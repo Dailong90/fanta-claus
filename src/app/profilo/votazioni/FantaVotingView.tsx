@@ -26,12 +26,12 @@ export default function FantaVotingView(props:Props) {
   const [step,setStep]=useState(0),[saving,setSaving]=useState(false),[stale,setStale]=useState(false),[error,setError]=useState('');
   const inFlight=useRef(false),heading=useRef<HTMLHeadingElement>(null),interacted=useRef(false),hydrated=useHydrated();
   const confirmed=sim.confirmed,closed=!sim.open;
-  const people=[...sim.participants].filter(p=>p.id!==voterId).sort((a,b)=>a.lastName.localeCompare(b.lastName,'it')||a.firstName.localeCompare(b.firstName,'it'));
+  const people=[...sim.participants].filter(p=>props.official||p.id!==voterId).sort((a,b)=>a.lastName.localeCompare(b.lastName,'it')||a.firstName.localeCompare(b.firstName,'it'));
   const complete=sim.awards.every(a=>people.some(p=>p.id===choices[a.code]));
   const review=step===3,award=sim.awards[Math.min(step,2)],disabled=!hydrated||saving||stale||closed||confirmed;
   const path=props.official?'/api/fanta/voting':`/api/admin/fanta/${props.initial.id}`;
   async function loadBallot(method:'GET'|'POST'):Promise<BallotState>{
-    if(props.official){const data=await requestJson(path,parseOfficialVoting,method==='POST'?{method:'POST',body:JSON.stringify({revision:sim.revision,votes:sim.awards.map(a=>({code:a.code,targetId:choices[a.code]}))})}:undefined);if(!data)throw new Error('Votazioni non disponibili.');return fromOfficial(data,props.participants);}
+    if(props.official){const data=await requestJson(path,parseOfficialVoting,method==='POST'?{method:'POST',body:JSON.stringify({revision:sim.revision,target:'recipient',votes:sim.awards.map(a=>({code:a.code,targetId:choices[a.code]}))})}:undefined);if(!data)throw new Error('Votazioni non disponibili.');return fromOfficial(data,props.participants);}
     const data=await requestJson(path,parseFanta,method==='POST'?{method:'PATCH',body:JSON.stringify({revision:sim.revision,action:'ballot',payload:{voterId,votes:sim.awards.map(a=>({code:a.code,targetId:choices[a.code]}))}})}:undefined);
     return fromTrial(data,voterId);
   }
@@ -80,6 +80,7 @@ export default function FantaVotingView(props:Props) {
     </div></header>
     <section className={`${album.collection} ${styles.sheet}`} aria-labelledby="vote-heading">
       <h2 id="vote-heading" ref={heading} tabIndex={-1}>{confirmed?'Voti confermati':closed?'Votazioni chiuse':review?'I tuoi voti':award.label}</h2>
+      {props.official&&!confirmed&&!closed&&!review&&<p>Chi ha ricevuto questo regalo?</p>}
       {error&&<div role="alert" className={styles.error}><span>{error}</span><button type="button" onClick={()=>void reload()} disabled={saving}>Aggiorna</button></div>}
       {confirmed?<><div className={styles.receipt} aria-hidden="true"><CheckRounded/></div>{summary}</>:closed?null:review?<>
         {summary}

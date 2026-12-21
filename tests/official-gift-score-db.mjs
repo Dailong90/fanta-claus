@@ -3,9 +3,10 @@ import { spawnSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
+const recipientMode=process.argv[2]==='--recipients';
 const correctionsMode=process.argv[2]==='--corrections';
 const publicationMode=process.argv[2]==='--publication'||correctionsMode;
-const previewMode=process.argv[2]==='--preview'||publicationMode;
+const previewMode=process.argv[2]==='--preview'||publicationMode||recipientMode;
 const mvpMode=process.argv[2]==='--mvp'||previewMode;
 const fixtureContainer=mvpMode?undefined:process.argv[2];
 if (fixtureContainer && !/^fanta-claus-score-race-[0-9]+$/.test(fixtureContainer)) throw new Error('Temporary concurrency container required');
@@ -312,7 +313,7 @@ select 'Publication checks passed';
 ${correctionChecks}
 `:'';
 const previewChecks=previewMode?`
-${await migration(previewFiles[0])}
+${recipientMode?'':await migration(previewFiles[0])}
 insert into fc_private.auth_bootstrap values ('preview-owner@example.test',now()+interval '1 hour');
 insert into auth.users(id,email,email_confirmed_at) values ('c673253e-8eff-47da-a031-f24dfc976202','preview-owner@example.test',now());
 select set_config('request.jwt.claim.sub','c673253e-8eff-47da-a031-f24dfc976202',true);
@@ -399,7 +400,37 @@ end $$;
 select 'MVP checks passed';
 ${previewChecks}
 `:'';
-const finalCases=mvpMode?teamCases.replace("select 'Team scoring checks passed';",()=>`${mvpChecks}\nselect 'Team scoring checks passed';`):teamCases;
+let finalCases=mvpMode?teamCases.replace("select 'Team scoring checks passed';",()=>`${mvpChecks}\nselect 'Team scoring checks passed';`):teamCases;
+if (recipientMode) {
+  const marker="select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009901',true);set local role authenticated;\ndo $$ declare r jsonb;begin\n  r:=fc_api.fanta_official_score_calculate();";
+  if (!finalCases.includes(marker)) throw new Error('Recipient test fixture marker missing');
+  const cutover=`${await migration(previewFiles[0])}
+${await migration('20261221084348_official_vote_recipients.sql')}
+`;
+  finalCases=finalCases.replace(marker,()=>cutover+marker);
+  const recipients={'9903':'9901','9904':'9905','9905':'9904','9906':'9907'};
+  finalCases=finalCases.replace(/('(?:best_wrapping|worst_wrapping|most_fitting)','a1000000-0000-0000-0000-00000000)(990[3-6])('::uuid)/g,(_,a,id,b)=>a+recipients[id]+b);
+  const selfVote=`savepoint recipient_ballot;
+update fc_private.fanta_official_voting set closes_at=clock_timestamp()+interval '1 hour';
+select set_config('request.jwt.claim.sub','a1000000-0000-0000-0000-000000009907',true);set local role authenticated;
+do $$ declare r jsonb; begin
+  if has_function_privilege('authenticated','fc_api.fanta_official_ballot_submit(integer,jsonb)','execute') then raise exception 'Old ballot endpoint remains available'; end if;
+  r:=fc_api.fanta_official_recipient_ballot_submit(1,'[{"code":"best_wrapping","targetId":"a1000000-0000-0000-0000-000000009907"},{"code":"worst_wrapping","targetId":"a1000000-0000-0000-0000-000000009904"},{"code":"most_fitting","targetId":"a1000000-0000-0000-0000-000000009905"}]'::jsonb);
+  if r->>'confirmed'<>'true' then raise exception 'Own received gift could not be voted'; end if;
+end $$;
+reset role;
+do $guard$ begin
+  begin
+    execute $migration$${await migration('20261221084348_official_vote_recipients.sql')}$migration$;
+    raise exception 'Cutover accepted an existing ballot';
+  exception when raise_exception then
+    if sqlerrm <> 'Existing ballots require a separate decision' then raise; end if;
+  end;
+end $guard$;
+rollback to savepoint recipient_ballot;
+`;
+  finalCases=finalCases.replace(marker,()=>selfVote+marker);
+}
 const sql = [setup,
   await migration('20261214225212_fanta_official_teams.sql'),
   await migration('20261215113305_official_gift_registry_and_rules.sql'),

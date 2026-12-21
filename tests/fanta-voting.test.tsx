@@ -43,10 +43,12 @@ it('submits the official ballot without a voter id or simulated game data',async
   const votes=sim.awards.map((a,i)=>({code:a.code,targetId:fantaId(i+2)}));
   const fetch=vi.fn().mockResolvedValue(new Response(JSON.stringify({...initial,confirmed:true,votes})));vi.stubGlobal('fetch',fetch);
   render(<FantaVotingView initial={initial} voterId={voterId} participants={sim.participants} official/>);
+  expect(screen.getByText('Chi ha ricevuto questo regalo?')).toBeTruthy();
+  expect(screen.getByRole('radio',{name:'Persona 1 Prova'})).toBeTruthy();
   chooseAll();expect(fetch).not.toHaveBeenCalled();fireEvent.click(screen.getByRole('button',{name:'Conferma voti definitivi'}));
   await screen.findByRole('heading',{name:'Voti confermati'});
   expect(fetch.mock.calls[0][0]).toBe('/api/fanta/voting');
-  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({revision:1,votes});
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({revision:1,target:'recipient',votes});
 });
 it('supports revising local choices before final confirmation',()=>{
   vi.stubGlobal('fetch',vi.fn());render(<FantaVotingView initial={trial()} voterId={voterId}/>);chooseAll();

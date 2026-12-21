@@ -24,8 +24,9 @@ export default function FantaVotingView(props:Props) {
   const [sim,setSim]=useState<BallotState>(()=>props.official?fromOfficial(props.initial,props.participants):fromTrial(props.initial,voterId));
   const [choices,setChoices]=useState<Partial<Record<AwardCode,string>>>(()=>Object.fromEntries(sim.votes.map(v=>[v.code,v.targetId])));
   const [step,setStep]=useState(0),[saving,setSaving]=useState(false),[stale,setStale]=useState(false),[error,setError]=useState('');
+  const [editing,setEditing]=useState(false);
   const inFlight=useRef(false),heading=useRef<HTMLHeadingElement>(null),interacted=useRef(false),hydrated=useHydrated();
-  const confirmed=sim.confirmed,closed=!sim.open;
+  const closed=!sim.open,confirmed=sim.confirmed&&!editing;
   const people=[...sim.participants].filter(p=>props.official||p.id!==voterId).sort((a,b)=>a.lastName.localeCompare(b.lastName,'it')||a.firstName.localeCompare(b.firstName,'it'));
   const complete=sim.awards.every(a=>people.some(p=>p.id===choices[a.code]));
   const review=step===3,award=sim.awards[Math.min(step,2)],disabled=!hydrated||saving||stale||closed||confirmed;
@@ -42,7 +43,7 @@ export default function FantaVotingView(props:Props) {
     inFlight.current=true;setSaving(true);setError('');
     try {
       const saved=await loadBallot('POST');
-      interacted.current=true;setSim(saved);
+      interacted.current=true;setSim(saved);setEditing(false);
     } catch(e) {setError(e instanceof Error?e.message:'Conferma non riuscita.');setStale(true);}
     finally {inFlight.current=false;setSaving(false);}
   }
@@ -82,9 +83,9 @@ export default function FantaVotingView(props:Props) {
       <h2 id="vote-heading" ref={heading} tabIndex={-1}>{confirmed?'Voti confermati':closed?'Votazioni chiuse':review?'I tuoi voti':award.label}</h2>
       {props.official&&!confirmed&&!closed&&!review&&<p>Chi ha ricevuto questo regalo?</p>}
       {error&&<div role="alert" className={styles.error}><span>{error}</span><button type="button" onClick={()=>void reload()} disabled={saving}>Aggiorna</button></div>}
-      {confirmed?<><div className={styles.receipt} aria-hidden="true"><CheckRounded/></div>{summary}</>:closed?null:review?<>
+      {confirmed?<><div className={styles.receipt} aria-hidden="true"><CheckRounded/></div>{summary}{props.official&&!closed&&<div className={styles.confirm}><button type="button" className={styles.primary} disabled={!hydrated||saving} onClick={()=>{setEditing(true);navigate(3);}}>Modifica voti</button></div>}</>:closed?null:review?<>
         {summary}
-        <div className={styles.confirm}><button type="button" className={styles.primary} disabled={disabled||!complete} onClick={()=>void submit()}>{saving?'Conferma…':'Conferma voti definitivi'}</button></div>
+        <div className={styles.confirm}><button type="button" className={styles.primary} disabled={disabled||!complete} onClick={()=>void submit()}>{saving?'Conferma…':props.official?'Conferma voti':'Conferma voti definitivi'}</button></div>
       </>:<>
         <div role="radiogroup" aria-labelledby="vote-heading" className={album.roster}>{people.map(person=>{
           const checked=choices[award.code]===person.id;

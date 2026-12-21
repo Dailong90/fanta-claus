@@ -1,0 +1,43 @@
+﻿import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+const db=new PGlite();
+const game='10000000-0000-0000-0000-000000000001', a='10000000-0000-0000-0000-000000000002', b='10000000-0000-0000-0000-000000000003', c='10000000-0000-0000-0000-000000000004';
+const ballot=(target)=>JSON.stringify(['best_wrapping','worst_wrapping','most_fitting'].map(code=>({code,targetId:target})));
+const scalar=async(q,p)=>(await db.query(q,p)).rows[0];
+try {
+ await db.exec(`create role authenticated; create role anon; create schema fc_private; create schema fc_api; grant usage on schema fc_api to authenticated,anon;
+ create table fc_private.fanta_official_config(id uuid,edition_id integer,source_game_id uuid,team_closes_at timestamptz);
+ create table fc_private.fanta_official_voting(fanta_id uuid,revision integer,opened_at timestamptz,closes_at timestamptz);
+ create table fc_private.fanta_official_score_snapshots(fanta_id uuid);
+ create table fc_private.fanta_official_publications(fanta_id uuid);
+ create table fc_private.fanta_official_teams(fanta_id uuid,owner_id uuid,members uuid[],captain_id uuid);
+ create table fc_private.secret_roster(game_id uuid,participant_id uuid);
+ create table fc_private.fanta_official_ballots(fanta_id uuid,voter_id uuid,confirmed_at timestamptz default clock_timestamp(),primary key(fanta_id,voter_id));
+ create table fc_private.fanta_official_votes(fanta_id uuid,voter_id uuid,code text,target_id uuid,primary key(fanta_id,voter_id,code),foreign key(fanta_id,voter_id) references fc_private.fanta_official_ballots(fanta_id,voter_id));
+ create function fc_private.verified_user() returns uuid language plpgsql as $$ declare u uuid; begin u:=nullif(current_setting('request.jwt.claim.sub',true),'')::uuid; if u is null then raise insufficient_privilege; end if; return u; end $$;
+ create function fc_private.fanta_official_voting_view(u uuid) returns jsonb language sql as $$ select jsonb_build_object('confirmed',exists(select 1 from fc_private.fanta_official_ballots where voter_id=u),'votes',(select jsonb_agg(jsonb_build_object('code',code,'targetId',target_id)) from fc_private.fanta_official_votes where voter_id=u)) $$;
+ insert into fc_private.fanta_official_config values('${game}',2026,'${game}',clock_timestamp()-interval '1 hour');
+ insert into fc_private.fanta_official_voting values('${game}',2,clock_timestamp()-interval '1 hour',clock_timestamp()+interval '1 hour');
+ insert into fc_private.fanta_official_teams values('${game}','${a}',array_fill('${c}'::uuid,array[7]),'${c}'),('${game}','${b}',array_fill('${c}'::uuid,array[7]),'${c}');
+ insert into fc_private.secret_roster values('${game}','${a}'),('${game}','${b}'),('${game}','${c}');`);
+ await db.exec(await readFile(new URL('../supabase/migrations/20261221120748_official_ballot_editing.sql',import.meta.url),'utf8'));
+ await db.exec(`revoke all on function fc_api.fanta_official_recipient_ballot_submit(integer,jsonb) from public; grant execute on function fc_api.fanta_official_recipient_ballot_submit(integer,jsonb) to authenticated;`);
+ const actor=async(id)=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);await db.exec('set role authenticated')};
+ const submit=(data,rev=2)=>db.query('select fc_api.fanta_official_recipient_ballot_submit($1,$2::jsonb) as result',[rev,data]);
+ await actor(a); await submit(ballot(b)); await submit(ballot(c));
+ await db.exec('reset role');
+ assert.equal(Number((await scalar('select count(*) as n from fc_private.fanta_official_votes where voter_id=$1 and target_id=$2',[a,c])).n),3,'replacement persists');
+ await actor(b); await submit(ballot(a));
+ await actor(a); await assert.rejects(submit(ballot('10000000-0000-0000-0000-000000000099')), e=>e.code==='22023');
+ await db.exec('reset role');
+ assert.equal(Number((await scalar('select count(*) as n from fc_private.fanta_official_votes where voter_id=$1 and target_id=$2',[a,c])).n),3,'invalid replacement keeps old votes');
+ assert.equal(Number((await scalar('select count(*) as n from fc_private.fanta_official_votes where voter_id=$1 and target_id=$2',[b,a])).n),3,'other ballot unchanged');
+ await actor(a); await assert.rejects(submit(ballot(b),1), e=>e.code==='PT409');
+ await db.exec('reset role'); await db.exec("update fc_private.fanta_official_voting set closes_at=clock_timestamp()-interval '1 second'");
+ await actor(a); await assert.rejects(submit(ballot(b)), e=>e.code==='PT423');
+ await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub','',false)"); await db.exec('set role anon');
+ await assert.rejects(submit(ballot(b)),e=>e.code==='42501');
+ console.log('Ballot editing checks passed: replacement, rollback, isolation, revision, deadline, anonymous access.');
+} finally { await db.close(); }
+
